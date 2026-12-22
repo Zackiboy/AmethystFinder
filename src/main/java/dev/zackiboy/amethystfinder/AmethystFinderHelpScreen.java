@@ -20,7 +20,7 @@ public final class AmethystFinderHelpScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         int left = this.width / 2 - 190;
         int y = 58;
@@ -43,6 +43,5 @@ public final class AmethystFinderHelpScreen extends Screen {
             graphics.drawString(this.font, line, left, y, 0xE0E0E0);
             y += 20;
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
