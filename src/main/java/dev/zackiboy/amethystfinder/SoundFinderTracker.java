@@ -7,8 +7,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.client.resources.sounds.WeighedSoundEvents;
+import net.minecraft.client.sounds.WeighedSoundEvents;
 
 /**
  * Remembers only spatial sound events that Minecraft plays on this client.
