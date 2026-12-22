@@ -3,7 +3,7 @@
   "id": "amethystfinder",
   "version": "${version}",
   "name": "AmethystFinder",
-  "description": "Client-side amethyst geode helper and configurable block highlighter for permitted worlds.",
+  "description": "Client-side amethyst finder, configurable block highlighter, and audible sound-event locator.",
   "authors": ["Zackiboy"],
   "contact": {
     "sources": "https://github.com/Zackiboy/AmethystFinder"
