@@ -21,11 +21,12 @@ public final class AmethystFinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         AmethystFinderRenderer.register();
+        Minecraft.getInstance().getSoundManager().addListener(SoundFinderTracker::onSoundPlayed);
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("amethystfinder", "general"));
-        KeyMapping openBlockEsp = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.open_block_esp",
+        KeyMapping openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_O,
                 category
@@ -33,7 +34,6 @@ public final class AmethystFinderClient implements ClientModInitializer {
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             // Chunk-load callbacks may arrive before END_CLIENT_TICK on the first world tick.
-            // Reset here first so the just-loaded chunk is not discarded by the tick handler.
             handleWorldChange(world);
 
             if (world.dimension() == Level.OVERWORLD) {
@@ -52,17 +52,15 @@ public final class AmethystFinderClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             handleWorldChange(client.level);
 
-            while (openBlockEsp.consumeClick()) {
+            while (openMenu.consumeClick()) {
                 if (client.player != null && client.screen == null) {
-                    client.setScreen(new BlockEspScreen());
+                    client.setScreen(new AmethystFinderMenuScreen());
                 }
             }
 
             BlockEspScanner.tick();
-
-            // The amethyst scanner processes at most one loaded chunk per tick
-            // and handles its own periodic validation and full-area rescan.
             AmethystChunkScanner.refreshKnownClusters(client);
+            SoundFinderTracker.getRecentMarkers(); // Expire old pings while the world is active.
         });
 
         HudElementRegistry.addLast(
@@ -81,6 +79,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             lastLevel = level;
             BlockEspScanner.clear();
             AmethystChunkScanner.clear();
+            SoundFinderTracker.clear();
             AmethystFinderRenderer.resetWorldState();
         }
     }
