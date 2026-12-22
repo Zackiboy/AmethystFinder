@@ -158,7 +158,7 @@ public final class BlockEspScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
         int left = this.width / 2 - 190;
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 18, 0xFFFFFF);
         graphics.drawString(this.font,
@@ -189,7 +189,6 @@ public final class BlockEspScreen extends Screen {
                 + " / " + pageCount + "   Matches: " + filtered.size()
                 + " / " + BLOCKS.size(),
                 left + 170, this.height - 32, 0xB8B8B8);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private record BlockEntry(Block block, String id) {
