@@ -28,24 +28,24 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
                     hudEnabled = !hudEnabled;
                     Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
                 })
-                .bounds(this.width / 2 - 115, this.height - 97, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 121, 230, 22).build());
         addRenderableWidget(Button.builder(
                 Component.literal("Auto Totem: " + (AutoTotem.isEnabled() ? "ON" : "OFF")),
                 button -> {
                     AutoTotem.setEnabled(!AutoTotem.isEnabled());
                     Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
                 })
-                .bounds(this.width / 2 - 115, this.height - 67, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 93, 230, 22).build());
         addRenderableWidget(Button.builder(
                 Component.literal("Totem threshold: " + AutoTotem.getThreshold() + " HP"),
                 button -> {
                     AutoTotem.cycleThreshold();
                     Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
                 })
-                .bounds(this.width / 2 - 115, this.height - 37, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 65, 230, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Back to main menu"),
                 button -> Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen()))
-                .bounds(this.width / 2 - 115, this.height - 7, 230, 20).build());
+                .bounds(this.width / 2 - 115, this.height - 37, 230, 22).build());
     }
 
     @Override
