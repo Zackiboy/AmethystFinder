@@ -64,6 +64,8 @@ public final class AmethystFinderRenderer {
             int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
             drawCircle(lines, pose, camera, centerX, surfaceY + 0.12, centerZ);
         }
+
+        drawBlockHighlights(lines, pose, camera);
     }
 
     private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
@@ -82,4 +84,59 @@ public final class AmethystFinderRenderer {
             lines.addVertex(pose, bx, relativeY, bz).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
     }
+    private static void drawBlockHighlights(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
+        final double maxDistanceSquared = 112.0 * 112.0;
+        final int maxRenderedBlocks = 1200;
+        int rendered = 0;
+
+        for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
+            BlockPos pos = highlight.position();
+            double centerX = pos.getX() + 0.5;
+            double centerY = pos.getY() + 0.5;
+            double centerZ = pos.getZ() + 0.5;
+            if (camera.distanceToSqr(centerX, centerY, centerZ) > maxDistanceSquared) {
+                continue;
+            }
+
+            drawBlockBox(lines, pose, camera, pos, highlight.argb());
+            if (++rendered >= maxRenderedBlocks) {
+                break;
+            }
+        }
+    }
+
+    private static void drawBlockBox(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
+                                     BlockPos pos, int argb) {
+        float x0 = (float) (pos.getX() - camera.x);
+        float y0 = (float) (pos.getY() - camera.y);
+        float z0 = (float) (pos.getZ() - camera.z);
+        float x1 = x0 + 1.0f;
+        float y1 = y0 + 1.0f;
+        float z1 = z0 + 1.0f;
+
+        float red = (argb >> 16) & 0xFF;
+        float green = (argb >> 8) & 0xFF;
+        float blue = argb & 0xFF;
+        float alpha = (argb >>> 24) & 0xFF;
+
+        float[][] vertices = {
+                {x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1},
+                {x0, y1, z0}, {x1, y1, z0}, {x1, y1, z1}, {x0, y1, z1}
+        };
+        int[][] edges = {
+                {0, 1}, {1, 2}, {2, 3}, {3, 0},
+                {4, 5}, {5, 6}, {6, 7}, {7, 4},
+                {0, 4}, {1, 5}, {2, 6}, {3, 7}
+        };
+
+        for (int[] edge : edges) {
+            float[] a = vertices[edge[0]];
+            float[] b = vertices[edge[1]];
+            lines.addVertex(pose, a[0], a[1], a[2]).setColor((int) red, (int) green,
+                    (int) blue, (int) alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+            lines.addVertex(pose, b[0], b[1], b[2]).setColor((int) red, (int) green,
+                    (int) blue, (int) alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+        }
+    }
+
 }
