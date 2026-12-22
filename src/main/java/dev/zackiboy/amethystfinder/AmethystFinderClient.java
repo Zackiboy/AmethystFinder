@@ -56,6 +56,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             BlockEspScanner.tick();
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
+            AutoTotem.tick(client);
         });
 
         HudElementRegistry.addLast(
