@@ -129,7 +129,7 @@ public final class BlockEspScreen extends Screen {
                 .bounds(left + 90, this.height - 38, 70, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"),
-                        button -> Minecraft.getInstance().setScreen(null))
+                        button -> Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen()))
                 .bounds(left + 239, this.height - 38, 75, 20).build());
     }
 
