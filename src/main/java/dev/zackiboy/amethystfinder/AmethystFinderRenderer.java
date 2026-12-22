@@ -53,6 +53,7 @@ public final class AmethystFinderRenderer {
         VertexConsumer lines = consumers.getBuffer(RenderTypes.lines());
         Set<Long> renderedChunks = new HashSet<>();
 
+        if (AmethystFinderConfig.areMarkersVisible()) {
         for (BlockPos cluster : AmethystChunkScanner.getFoundClusters()) {
             int chunkX = cluster.getX() >> 4;
             int chunkZ = cluster.getZ() >> 4;
@@ -83,8 +84,10 @@ public final class AmethystFinderRenderer {
             int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
             drawCircle(lines, pose, camera, centerX, surfaceY + 0.12, centerZ);
         }
+        }
 
         drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
+        drawSoundMarkers(lines, pose, camera);
     }
 
     private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
@@ -103,6 +106,38 @@ public final class AmethystFinderRenderer {
             lines.addVertex(pose, bx, relativeY, bz).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
     }
+
+    private static void drawSoundMarkers(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
+        final int segments = 28;
+        final float radius = 1.65f;
+        final double maxDistanceSquared = 128.0 * 128.0;
+
+        for (SoundFinderTracker.SoundMarker marker : SoundFinderTracker.getRecentMarkers()) {
+            BlockPos source = marker.position();
+            double centerX = source.getX() + 0.5;
+            double centerY = source.getY() + 0.15;
+            double centerZ = source.getZ() + 0.5;
+            if (camera.distanceToSqr(centerX, centerY, centerZ) > maxDistanceSquared) {
+                continue;
+            }
+
+            for (int i = 0; i < segments; i++) {
+                double a = (Math.PI * 2.0 * i) / segments;
+                double b = (Math.PI * 2.0 * (i + 1)) / segments;
+                float ax = (float) (centerX + Math.cos(a) * radius - camera.x);
+                float az = (float) (centerZ + Math.sin(a) * radius - camera.z);
+                float bx = (float) (centerX + Math.cos(b) * radius - camera.x);
+                float bz = (float) (centerZ + Math.sin(b) * radius - camera.z);
+                float y = (float) (centerY - camera.y);
+
+                lines.addVertex(pose, ax, y, az).setColor(60, 220, 255, 235)
+                        .setNormal(pose, 0.0f, 1.0f, 0.0f);
+                lines.addVertex(pose, bx, y, bz).setColor(60, 220, 255, 235)
+                        .setNormal(pose, 0.0f, 1.0f, 0.0f);
+            }
+        }
+    }
+
     private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose,
                                              Vec3 camera, BlockPos playerPos) {
         final double maxDistanceSquared = 112.0 * 112.0;
