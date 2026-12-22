@@ -32,6 +32,10 @@ public final class AmethystFinderClient implements ClientModInitializer {
         ));
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
+            // Chunk-load callbacks may arrive before END_CLIENT_TICK on the first world tick.
+            // Reset here first so the just-loaded chunk is not discarded by the tick handler.
+            handleWorldChange(world);
+
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
                 BlockEspScanner.onChunkLoaded(chunk);
@@ -39,17 +43,14 @@ public final class AmethystFinderClient implements ClientModInitializer {
         });
 
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
-            AmethystChunkScanner.onChunkUnloaded(chunk);
-            BlockEspScanner.onChunkUnloaded(chunk);
+            if (world.dimension() == Level.OVERWORLD) {
+                AmethystChunkScanner.onChunkUnloaded(chunk);
+                BlockEspScanner.onChunkUnloaded(chunk);
+            }
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.level != lastLevel) {
-                lastLevel = client.level;
-                BlockEspScanner.clear();
-                AmethystChunkScanner.clear();
-                AmethystFinderRenderer.resetWorldState();
-            }
+            handleWorldChange(client.level);
 
             while (openBlockEsp.consumeClick()) {
                 if (client.player != null && client.screen == null) {
@@ -59,9 +60,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
 
             BlockEspScanner.tick();
 
-            // Re-check previously discovered clusters so mined crystals disappear.
             // The amethyst scanner processes at most one loaded chunk per tick
-            // and handles its own periodic mined-cluster validation.
+            // and handles its own periodic validation and full-area rescan.
             AmethystChunkScanner.refreshKnownClusters(client);
         });
 
@@ -74,5 +74,14 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     }
                 }
         );
+    }
+
+    private static void handleWorldChange(Level level) {
+        if (lastLevel != level) {
+            lastLevel = level;
+            BlockEspScanner.clear();
+            AmethystChunkScanner.clear();
+            AmethystFinderRenderer.resetWorldState();
+        }
     }
 }
