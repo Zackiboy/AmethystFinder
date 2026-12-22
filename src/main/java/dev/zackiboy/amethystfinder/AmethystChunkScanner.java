@@ -9,9 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
@@ -21,7 +19,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class AmethystChunkScanner {
     private static final int MIN_SCAN_Y = -64;
     private static final int MAX_SCAN_Y_EXCLUSIVE = 32;
-    private static final int RESCAN_RADIUS = 3;
 
     private static final Map<Long, List<BlockPos>> FOUND_BY_CHUNK = new ConcurrentHashMap<>();
 
@@ -36,24 +33,30 @@ public final class AmethystChunkScanner {
         FOUND_BY_CHUNK.remove(chunk.getPos().toLong());
     }
 
-    public static void rescanAround(Minecraft client) {
+    /**
+     * Revalidates only positions discovered in chunks that were already loaded.
+     * This makes mined clusters disappear without requesting or scanning other chunks.
+     */
+    public static void refreshKnownClusters(Minecraft client) {
         if (client.level == null || client.player == null
                 || client.level.dimension() != Level.OVERWORLD) {
             FOUND_BY_CHUNK.clear();
             return;
         }
 
-        int centerX = client.player.chunkPosition().x;
-        int centerZ = client.player.chunkPosition().z;
-        for (int x = centerX - RESCAN_RADIUS; x <= centerX + RESCAN_RADIUS; x++) {
-            for (int z = centerZ - RESCAN_RADIUS; z <= centerZ + RESCAN_RADIUS; z++) {
-                // false is important: this only returns chunks already present client-side.
-                LevelChunk chunk = client.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
-                if (chunk != null) {
-                    scanChunk(chunk);
-                } else {
-                    FOUND_BY_CHUNK.remove(ChunkPos.asLong(x, z));
+        for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
+            List<BlockPos> stillPresent = new ArrayList<>();
+            for (BlockPos pos : entry.getValue()) {
+                if (client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
+                    stillPresent.add(pos);
                 }
+            }
+
+            if (stillPresent.isEmpty()) {
+                FOUND_BY_CHUNK.remove(entry.getKey(), entry.getValue());
+            } else if (stillPresent.size() != entry.getValue().size()) {
+                FOUND_BY_CHUNK.replace(entry.getKey(), entry.getValue(),
+                        Collections.unmodifiableList(stillPresent));
             }
         }
     }
