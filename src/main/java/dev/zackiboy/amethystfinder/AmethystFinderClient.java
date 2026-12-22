@@ -1,16 +1,16 @@
 package dev.zackiboy.amethystfinder;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 
-/**
- * Client entry point for AmethystFinder.
- *
- * The project is deliberately starting with a clean, compile-focused
- * scaffold. World scanning and rendering will be added as separate modules.
- */
+/** Client entry point for AmethystFinder. */
 public final class AmethystFinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        // Client modules are registered here.
+        ClientChunkEvents.CHUNK_LOAD.register((world, chunk) ->
+                AmethystChunkScanner.onChunkLoaded(chunk));
+
+        ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) ->
+                AmethystChunkScanner.onChunkUnloaded(chunk));
     }
 }
