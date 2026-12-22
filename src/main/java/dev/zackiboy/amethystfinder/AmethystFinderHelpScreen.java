@@ -32,6 +32,8 @@ public final class AmethystFinderHelpScreen extends Screen {
                 "Pink circles - mark chunks where a fully-grown amethyst cluster was seen.",
                 "Block ESP - search registered block types, toggle each one and set its colour.",
                 "Sound Finder - choose sounds and view short-lived markers for sounds you hear.",
+                "World Inspector - live position, chunk, biome, direction and light information.",
+                "Gear Monitor - durability and remaining percentage for held items and armour.",
                 "Note blocks, chests, ender chests, barrels and other interactables have presets.",
                 "",
                 "Sound markers use only spatial sounds played by your client.",
@@ -41,7 +43,7 @@ public final class AmethystFinderHelpScreen extends Screen {
 
         for (String line : lines) {
             graphics.drawString(this.font, line, left, y, 0xE0E0E0);
-            y += 22;
+            y += 20;
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }

@@ -4,7 +4,11 @@ Client-side Fabric mod for Minecraft Java 1.21.11.
 
 ## Main menu
 
-Press **O** to open the AmethystFinder main menu. It links to Amethyst Finder settings, Block ESP, Sound Finder, and the in-game help page.
+Press **O** to open the AmethystFinder main menu. It links to Amethyst Finder settings, Block ESP, Sound Finder, World Inspector, Gear Durability Monitor, and the in-game help page.
+
+If **Mod Menu** is installed, AmethystFinder also appears in its mod list and its config button opens the central menu. Fabric Loader itself does not provide a built-in mods list. For Minecraft 1.21.11, use a matching Mod Menu release (17.0.1).
+
+**Windows note:** Windows may display a valid .jar as a "Compressed (zipped) Folder" because JAR files use ZIP archive technology. Keep the .jar itself in the mods folder; do not extract it. Confirm the full filename ends with .jar.
 
 ## Amethyst Finder
 
@@ -37,12 +41,24 @@ Press **O** to open the AmethystFinder main menu. It links to Amethyst Finder se
 
 **Important limitation:** Sound Finder only sees spatial sound events that Minecraft actually plays on your client. It cannot detect silent containers, muted events, sounds outside your audible range, or anything in unloaded chunks. It does not inspect network packets or server-side data.
 
+## World Inspector
+
+- Displays live coordinates, block position, chunk coordinates, dimension, biome, facing direction, and block/sky light levels.
+- Read-only; does not alter the world.
+
+## Gear Durability Monitor
+
+- Shows the durability and remaining percentage of the main hand, off hand, and all four armour slots.
+- Highlights items at 15% durability or lower in red.
+- Read-only; does not change or repair items.
+
 ## Installation
 
 1. Install Fabric Loader for Minecraft 1.21.11 and Java 21.
-2. Download the JAR artifact from a successful **Build** workflow in GitHub Actions.
-3. Put the mod JAR in your Minecraft mods folder.
-4. Launch Minecraft with the matching Fabric profile.
+2. Install Fabric API for Minecraft 1.21.11.
+3. Optionally install Mod Menu 17.0.1 for the Mods list and config button.
+4. Put AmethystFinder-1.21.11.jar directly into the Minecraft mods folder. Do not extract it.
+5. Launch Minecraft with the matching Fabric 1.21.11 profile.
 
 ## Controls
 
@@ -54,7 +70,7 @@ Press **O** to open the AmethystFinder main menu. It links to Amethyst Finder se
 
 Use highlighting and sound-location features only on single-player worlds or multiplayer servers where the server owner permits them. This project does not bypass anti-cheat or server rules.
 
-## Build
+## Build and verification
 
 CI uses Java 21 and Gradle. A successful CI run confirms compilation and JAR creation, but does not replace in-game testing on Minecraft 1.21.11.
 
