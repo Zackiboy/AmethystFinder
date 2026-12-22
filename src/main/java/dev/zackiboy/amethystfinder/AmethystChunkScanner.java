@@ -6,20 +6,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Finds fully grown amethyst clusters in chunks already supplied to the client.
- * This deliberately never requests or reads chunks that the server has not sent.
+ * Finds fully-grown amethyst clusters in chunks already loaded by the client.
+ * It never requests missing chunks or reads server-side/unloaded chunk data.
  */
 public final class AmethystChunkScanner {
-    // The requested scan band in the Overworld: from the bottom of the world
-    // through Y=31. Keep these as constants because LevelChunk does not expose
-    // the Level build-height accessors directly in the current mappings.
     private static final int MIN_SCAN_Y = -64;
     private static final int MAX_SCAN_Y_EXCLUSIVE = 32;
+    private static final int RESCAN_RADIUS = 3;
 
     private static final Map<Long, List<BlockPos>> FOUND_BY_CHUNK = new ConcurrentHashMap<>();
 
@@ -27,6 +29,36 @@ public final class AmethystChunkScanner {
     }
 
     public static void onChunkLoaded(LevelChunk chunk) {
+        scanChunk(chunk);
+    }
+
+    public static void onChunkUnloaded(LevelChunk chunk) {
+        FOUND_BY_CHUNK.remove(chunk.getPos().toLong());
+    }
+
+    public static void rescanAround(Minecraft client) {
+        if (client.level == null || client.player == null
+                || client.level.dimension() != Level.OVERWORLD) {
+            FOUND_BY_CHUNK.clear();
+            return;
+        }
+
+        int centerX = client.player.chunkPosition().x;
+        int centerZ = client.player.chunkPosition().z;
+        for (int x = centerX - RESCAN_RADIUS; x <= centerX + RESCAN_RADIUS; x++) {
+            for (int z = centerZ - RESCAN_RADIUS; z <= centerZ + RESCAN_RADIUS; z++) {
+                // false is important: this only returns chunks already present client-side.
+                LevelChunk chunk = client.level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
+                if (chunk != null) {
+                    scanChunk(chunk);
+                } else {
+                    FOUND_BY_CHUNK.remove(ChunkPos.asLong(x, z));
+                }
+            }
+        }
+    }
+
+    private static void scanChunk(LevelChunk chunk) {
         int chunkX = chunk.getPos().x;
         int chunkZ = chunk.getPos().z;
 
@@ -52,11 +84,6 @@ public final class AmethystChunkScanner {
         }
     }
 
-    public static void onChunkUnloaded(LevelChunk chunk) {
-        FOUND_BY_CHUNK.remove(chunk.getPos().toLong());
-    }
-
-    /** Returns an immutable snapshot of cluster positions in currently loaded chunks. */
     public static List<BlockPos> getFoundClusters() {
         List<BlockPos> result = new ArrayList<>();
         for (List<BlockPos> positions : FOUND_BY_CHUNK.values()) {
