@@ -30,7 +30,7 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         graphics.drawCenteredString(this.font, "Nearby spectator entities already tracked by your client",
                 this.width / 2, 44, 0xFFB9C6D8);
@@ -76,6 +76,5 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
         graphics.drawCenteredString(this.font,
                 "Untracked, server-hidden, or out-of-range spectators cannot be identified by a client mod.",
                 this.width / 2, this.height - 56, 0xFF9DAABD);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
