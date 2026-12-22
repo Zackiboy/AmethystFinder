@@ -22,6 +22,8 @@ public final class SoundFinderConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("amethystfinder-sounds.properties");
     private static final Map<String, Boolean> OVERRIDES = new HashMap<>();
+    private static final List<String> SOUND_IDS = loadSoundIds();
+    private static Integer cachedEnabledCount;
 
     static {
         load();
@@ -30,7 +32,11 @@ public final class SoundFinderConfig {
     private SoundFinderConfig() {
     }
 
-    public static synchronized List<String> getSoundIds() {
+    public static List<String> getSoundIds() {
+        return SOUND_IDS;
+    }
+
+    private static List<String> loadSoundIds() {
         List<String> ids = new ArrayList<>();
         for (SoundEvent sound : BuiltInRegistries.SOUND_EVENT) {
             ids.add(BuiltInRegistries.SOUND_EVENT.getKey(sound).toString());
@@ -39,26 +45,42 @@ public final class SoundFinderConfig {
         return List.copyOf(ids);
     }
 
+    public static synchronized int getEnabledCount() {
+        if (cachedEnabledCount == null) {
+            int count = 0;
+            for (String id : SOUND_IDS) {
+                if (OVERRIDES.getOrDefault(id, isRecommendedDefault(id))) {
+                    count++;
+                }
+            }
+            cachedEnabledCount = count;
+        }
+        return cachedEnabledCount;
+    }
+
     public static synchronized boolean isEnabled(String id) {
         return OVERRIDES.getOrDefault(id, isRecommendedDefault(id));
     }
 
     public static synchronized void setEnabled(String id, boolean enabled) {
         OVERRIDES.put(id, enabled);
+        cachedEnabledCount = null;
         save();
     }
 
     public static synchronized void setAll(boolean enabled) {
-        for (String id : getSoundIds()) {
+        for (String id : SOUND_IDS) {
             OVERRIDES.put(id, enabled);
         }
+        cachedEnabledCount = null;
         save();
     }
 
     public static synchronized void applyPreset(Preset preset) {
-        for (String id : getSoundIds()) {
+        for (String id : SOUND_IDS) {
             OVERRIDES.put(id, preset.matches(id));
         }
+        cachedEnabledCount = null;
         save();
     }
 
