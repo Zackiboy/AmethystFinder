@@ -4,76 +4,58 @@ Client-side Fabric mod for Minecraft Java 1.21.11.
 
 ## Main menu
 
-Press **O** to open the AmethystFinder main menu. It links to Amethyst Finder settings, Block ESP, Sound Finder, World Inspector, Gear Durability Monitor, and the in-game help page.
+Press O to open the two-column AmethystFinder toolkit. It includes Amethyst Finder, Block ESP, Sound Finder, World Inspector, Gear Monitor, PvP Toolkit, Spectator Watch, and Help.
 
-If **Mod Menu** is installed, AmethystFinder also appears in its mod list and its config button opens the central menu. Fabric Loader itself does not provide a built-in mods list. For Minecraft 1.21.11, use a matching Mod Menu release (17.0.1).
-
-**Windows note:** Windows may display a valid .jar as a "Compressed (zipped) Folder" because JAR files use ZIP archive technology. Keep the .jar itself in the mods folder; do not extract it. Confirm the full filename ends with .jar.
+If Mod Menu is installed, AmethystFinder appears in its mod list and its config button opens the central menu. Windows may display a valid .jar as a compressed folder; keep the JAR itself in the mods folder and do not extract it.
 
 ## Amethyst Finder
 
-- Shows only the **Amethyst Finder** HUD label in the top-left corner.
+- Shows only the Amethyst Finder HUD label in the top-left corner.
 - Scans an 8×8 chunk area (128×128 blocks) around the player's current chunk.
 - Checks Y=-64 through Y=-40 for fully-grown amethyst clusters.
 - Draws pink surface circles for chunks containing at least one detected cluster.
-- Removes markers when the remaining detected clusters are mined.
-- Hides a chunk's surface marker for the rest of the current world session after the player digs below Y=-1 in that marked chunk.
-- Scans only chunks already loaded by the client. It does not request unloaded chunks.
-- The menu can pause scanning and hide surface circles separately.
+- Hides a marked chunk's surface marker for the rest of the current world session after the player digs below Y=-1 in that chunk.
+- Scans only chunks already loaded by the client.
 
-## Block ESP
+## Block ESP and Sound Finder
 
-- Search and browse registered block types.
-- Toggle each block independently.
-- Set a custom outline colour using RRGGBB or AARRGGBB hex.
-- Settings are saved in config/amethystfinder-block-esp.properties.
-- Scans client-loaded chunks incrementally and refreshes them periodically.
-- Highlights are limited by render distance and a per-frame cap.
+- Block ESP searches registered block types, allows per-block toggles and colours, and scans client-loaded chunks.
+- Sound Finder selects registered sound events and marks spatial sounds played to your client with short-lived cyan rings.
+- Sound Finder cannot detect silent containers, muted events, sounds outside client audio range, or unloaded chunks.
 
-## Sound Finder
+## World Inspector and Gear Monitor
 
-- Lists sound events registered with the running game, including sounds added by installed mods.
-- Search the sound IDs and switch each sound ON/OFF.
-- Presets: **Notes**, **Containers**, **Interactables**, **All**, and **None**.
-- Recommended defaults include note blocks, chests, ender chests, barrels, shulker boxes, doors, trapdoors, fence gates, levers, buttons, pressure plates, lecterns, dispensers, droppers, hoppers, crafters, and bells.
-- When a selected spatial sound is played to your client, a short-lived cyan ring marks its chunk at the surface when that chunk is already loaded. The Sound Finder page lists the sound's block position and chunk coordinates.
-- Recent sound markers expire after 12 seconds.
+- World Inspector shows dimension, coordinates, chunk, facing, biome, and light levels.
+- Gear Monitor shows durability for held items and armour.
 
-**Important limitation:** Sound Finder only sees spatial sound events that Minecraft actually plays on your client. It cannot detect silent containers, muted events, sounds outside your audible range, or anything in unloaded chunks. It does not inspect network packets or server-side data.
+## PvP Toolkit
 
-## World Inspector
+- Read-only health, absorption, armour points, hunger, active-effect count, and attack cooldown information.
+- Shows target name, health and distance only while a player is under your crosshair.
+- Optional Combat HUD displays health, armour, cooldown and visible target health.
+- No automatic attacks, aim assistance, macros, or combat automation.
 
-- Displays live coordinates, block position, chunk coordinates, dimension, biome, facing direction, and block/sky light levels.
-- Read-only; does not alter the world.
+## Spectator Watch
 
-## Gear Durability Monitor
-
-- Shows the durability and remaining percentage of the main hand, off hand, and all four armour slots.
-- Highlights items at 15% durability or lower in red.
-- Read-only; does not change or repair items.
+- Checks only spectator player entities already present in the client's tracked player list.
+- Lists detected names and distances within 64 blocks.
+- Cannot identify server-hidden, untracked, out-of-range, or otherwise unsent players. It does not request chunks, inspect packets, or bypass server visibility rules.
+- This is a limited client-visible check, not a guarantee that no spectator is nearby.
 
 ## Installation
 
 1. Install Fabric Loader for Minecraft 1.21.11 and Java 21.
 2. Install Fabric API for Minecraft 1.21.11.
-3. Optionally install Mod Menu 17.0.1 for the Mods list and config button.
-4. Put AmethystFinder-1.21.11.jar directly into the Minecraft mods folder. Do not extract it.
-5. Launch Minecraft with the matching Fabric 1.21.11 profile.
-
-## Controls
-
-| Key | Action |
-|---|---|
-| O | Open the AmethystFinder main menu |
+3. Optionally install Mod Menu 17.0.1 for the Mods list/config button.
+4. Put the AmethystFinder JAR directly in the Minecraft mods folder. Do not extract it.
+5. Launch the Fabric 1.21.11 profile and press O in a world.
 
 ## Multiplayer
 
-Use highlighting and sound-location features only on single-player worlds or multiplayer servers where the server owner permits them. This project does not bypass anti-cheat or server rules.
+Use highlighting and location features only on servers where permitted. The project does not bypass anti-cheat or server rules.
 
-## Build and verification
+## Build
 
-CI uses Java 21 and Gradle. A successful CI run confirms compilation and JAR creation, but does not replace in-game testing on Minecraft 1.21.11.
-
-~~~bash
 gradle build
-~~~
+
+CI additionally checks that the produced JAR is a valid archive and contains the expected mod ID and Minecraft version.

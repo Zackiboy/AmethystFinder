@@ -3,7 +3,7 @@
   "id": "amethystfinder",
   "version": "${version}",
   "name": "AmethystFinder",
-  "description": "Client-side amethyst finder, block highlighter, sound locator, world inspector, and gear monitor.",
+  "description": "Amethyst scanner, block and sound locator, PvP toolkit, spectator watch, and world utilities.",
   "authors": ["Zackiboy"],
   "contact": {
     "sources": "https://github.com/Zackiboy/AmethystFinder"
@@ -11,12 +11,8 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "dev.zackiboy.amethystfinder.AmethystFinderClient"
-    ],
-    "modmenu": [
-      "dev.zackiboy.amethystfinder.AmethystFinderModMenu"
-    ]
+    "client": ["dev.zackiboy.amethystfinder.AmethystFinderClient"],
+    "modmenu": ["dev.zackiboy.amethystfinder.AmethystFinderModMenu"]
   },
   "suggests": {
     "modmenu": ">=17.0.1"
