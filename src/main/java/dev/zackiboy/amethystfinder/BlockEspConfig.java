@@ -22,9 +22,11 @@ public final class BlockEspConfig {
             .resolve("amethystfinder-block-esp.properties");
     private static final Map<String, Integer> COLORS = new HashMap<>();
     private static final Set<String> ENABLED = new HashSet<>();
+    private static volatile Map<Block, Integer> ENABLED_BLOCKS = Map.of();
 
     static {
         load();
+        rebuildEnabledBlocks();
     }
 
     private BlockEspConfig() {
@@ -45,16 +47,22 @@ public final class BlockEspConfig {
         } else {
             ENABLED.remove(id);
         }
+        rebuildEnabledBlocks();
         save();
     }
 
     public static synchronized void setColor(String id, int argb) {
         COLORS.put(id, argb);
+        rebuildEnabledBlocks();
         save();
     }
 
-    /** A compact snapshot used by the incremental loaded-chunk scanner. */
-    public static synchronized Map<Block, Integer> enabledBlocks() {
+    /** Immutable cached snapshot used by the incremental loaded-chunk scanner. */
+    public static Map<Block, Integer> enabledBlocks() {
+        return ENABLED_BLOCKS;
+    }
+
+    private static synchronized void rebuildEnabledBlocks() {
         Map<Block, Integer> result = new HashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
@@ -62,7 +70,7 @@ public final class BlockEspConfig {
                 result.put(block, COLORS.getOrDefault(id, DEFAULT_COLOR));
             }
         }
-        return result;
+        ENABLED_BLOCKS = Map.copyOf(result);
     }
 
     private static synchronized void load() {
