@@ -16,7 +16,6 @@ import org.lwjgl.glfw.GLFW;
 
 /** Client entry point for AmethystFinder. */
 public final class AmethystFinderClient implements ClientModInitializer {
-    private static int refreshTicks;
     private static Level lastLevel;
 
     @Override
@@ -48,6 +47,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             if (client.level != lastLevel) {
                 lastLevel = client.level;
                 BlockEspScanner.clear();
+                AmethystChunkScanner.clear();
                 AmethystFinderRenderer.resetWorldState();
             }
 
@@ -60,10 +60,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
             BlockEspScanner.tick();
 
             // Re-check previously discovered clusters so mined crystals disappear.
-            if (++refreshTicks >= 40) {
-                refreshTicks = 0;
-                AmethystChunkScanner.refreshKnownClusters(client);
-            }
+            // The amethyst scanner processes at most one loaded chunk per tick
+            // and handles its own periodic mined-cluster validation.
+            AmethystChunkScanner.refreshKnownClusters(client);
         });
 
         HudElementRegistry.addLast(
