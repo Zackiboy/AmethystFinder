@@ -39,7 +39,7 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
             graphics.drawCenteredString(this.font, "Join a world to check client-tracked players.",
                     this.width / 2, this.height / 2, 0xFFFFFFFF);
         } else {
-            List<Player> nearby = client.level.players().stream()
+            List<? extends Player> nearby = client.level.players().stream()
                     .filter(other -> other != client.player)
                     .filter(Player::isSpectator)
                     .filter(other -> other.distanceToSqr(client.player) <= WATCH_RADIUS * WATCH_RADIUS)
