@@ -72,7 +72,8 @@ public final class AmethystFinderMenuScreen extends Screen {
         graphics.drawCenteredString(this.font,
                 "Amethyst: " + (AmethystFinderConfig.isEnabled() ? "ON" : "OFF")
                         + "     Sound filters: " + SoundFinderConfig.getEnabledCount()
-                        + "     PvP HUD: " + (AmethystFinderPvpToolkitScreen.isHudEnabled() ? "ON" : "OFF"),
+                        + "     PvP HUD: " + (AmethystFinderPvpToolkitScreen.isHudEnabled() ? "ON" : "OFF")
+                        + "     Auto Totem: " + (AutoTotem.isEnabled() ? "ON" : "OFF"),
                 this.width / 2, this.height - 51, 0xFFD5DCE8);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
