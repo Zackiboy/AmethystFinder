@@ -2,6 +2,7 @@ package dev.zackiboy.amethystfinder;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,12 +22,18 @@ public final class AmethystFinderRenderer {
     private static final double MAX_MARKER_DISTANCE_SQUARED = 192.0 * 192.0;
     private static final int CIRCLE_SEGMENTS = 64;
     private static final float RADIUS = 7.35f;
+    private static final Set<Long> DUG_CHUNKS = ConcurrentHashMap.newKeySet();
 
     private AmethystFinderRenderer() {
     }
 
     public static void register() {
         WorldRenderEvents.AFTER_ENTITIES.register(AmethystFinderRenderer::render);
+    }
+
+    /** Clears per-world exploration state when the client changes worlds. */
+    public static void resetWorldState() {
+        DUG_CHUNKS.clear();
     }
 
     private static void render(WorldRenderContext context) {
@@ -60,11 +67,15 @@ public final class AmethystFinderRenderer {
                 continue;
             }
 
-            // Hide the surface marker after the player has dug below Y=-1 in this chunk.
+            // Permanently hide this session's surface marker once the player digs below Y=-1
+            // inside that marked chunk.
             BlockPos playerPos = client.player.blockPosition();
             if (playerPos.getY() < -1
                     && (playerPos.getX() >> 4) == chunkX
                     && (playerPos.getZ() >> 4) == chunkZ) {
+                DUG_CHUNKS.add(key);
+            }
+            if (DUG_CHUNKS.contains(key)) {
                 continue;
             }
 
