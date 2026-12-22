@@ -32,7 +32,7 @@ Press **O** to open the AmethystFinder main menu. It links to Amethyst Finder se
 - Search the sound IDs and switch each sound ON/OFF.
 - Presets: **Notes**, **Containers**, **Interactables**, **All**, and **None**.
 - Recommended defaults include note blocks, chests, ender chests, barrels, shulker boxes, doors, trapdoors, fence gates, levers, buttons, pressure plates, lecterns, dispensers, droppers, hoppers, crafters, and bells.
-- When a selected spatial sound is played to your client, a short-lived cyan ring marks the sound's source and the Sound Finder page lists its block position and chunk coordinates.
+- When a selected spatial sound is played to your client, a short-lived cyan ring marks its chunk at the surface when that chunk is already loaded. The Sound Finder page lists the sound's block position and chunk coordinates.
 - Recent sound markers expire after 12 seconds.
 
 **Important limitation:** Sound Finder only sees spatial sound events that Minecraft actually plays on your client. It cannot detect silent containers, muted events, sounds outside your audible range, or anything in unloaded chunks. It does not inspect network packets or server-side data.
