@@ -35,7 +35,7 @@ public final class AmethystFinderWorldInspectorScreen extends Screen {
             BlockPos position = client.player.blockPosition();
             ChunkPos chunk = new ChunkPos(position);
             String biome = client.level.getBiome(position).unwrapKey()
-                    .map(key -> key.location().toString())
+                    .map(key -> key.identifier().toString())
                     .orElse("Unknown");
             int blockLight = client.level.getBrightness(LightLayer.BLOCK, position);
             int skyLight = client.level.getBrightness(LightLayer.SKY, position);
@@ -43,7 +43,7 @@ public final class AmethystFinderWorldInspectorScreen extends Screen {
             int left = this.width / 2 - 170;
             int y = 66;
             int line = 25;
-            graphics.drawString(this.font, "Dimension: " + client.level.dimension().location(),
+            graphics.drawString(this.font, "Dimension: " + client.level.dimension().identifier(),
                     left, y, 0xFFFFFFFF);
             graphics.drawString(this.font, String.format(java.util.Locale.ROOT,
                     "Position: X %.2f   Y %.2f   Z %.2f",
