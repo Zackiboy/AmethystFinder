@@ -57,6 +57,16 @@ public final class AmethystChunkScanner {
         PENDING_SCANS.remove(key);
     }
 
+    public static synchronized void rescanLoadedChunks() {
+        FOUND_BY_CHUNK.clear();
+        SCANNED_CHUNKS.clear();
+        QUEUED_CHUNKS.clear();
+        PENDING_SCANS.clear();
+        for (Map.Entry<Long, LevelChunk> entry : LOADED_CHUNKS.entrySet()) {
+            queueIfInArea(entry.getKey(), entry.getValue());
+        }
+    }
+
     public static synchronized void clear() {
         LOADED_CHUNKS.clear();
         FOUND_BY_CHUNK.clear();
@@ -77,6 +87,14 @@ public final class AmethystChunkScanner {
         if (client.level == null || client.player == null
                 || client.level.dimension() != Level.OVERWORLD) {
             clear();
+            return;
+        }
+
+        if (!AmethystFinderConfig.isEnabled()) {
+            FOUND_BY_CHUNK.clear();
+            SCANNED_CHUNKS.clear();
+            QUEUED_CHUNKS.clear();
+            PENDING_SCANS.clear();
             return;
         }
 
@@ -129,8 +147,8 @@ public final class AmethystChunkScanner {
     }
 
     private static void queueIfInArea(long key, LevelChunk chunk) {
-        if (isInsideArea(chunk) && !SCANNED_CHUNKS.contains(key)
-                && QUEUED_CHUNKS.add(key)) {
+        if (AmethystFinderConfig.isEnabled() && isInsideArea(chunk)
+                && !SCANNED_CHUNKS.contains(key) && QUEUED_CHUNKS.add(key)) {
             PENDING_SCANS.add(key);
         }
     }
