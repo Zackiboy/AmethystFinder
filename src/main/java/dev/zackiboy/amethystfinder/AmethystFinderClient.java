@@ -14,6 +14,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        AmethystFinderRenderer.register();
+
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
