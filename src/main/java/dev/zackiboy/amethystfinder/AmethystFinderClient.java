@@ -48,6 +48,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             if (client.level != lastLevel) {
                 lastLevel = client.level;
                 BlockEspScanner.clear();
+                AmethystFinderRenderer.resetWorldState();
             }
 
             while (openBlockEsp.consumeClick()) {
