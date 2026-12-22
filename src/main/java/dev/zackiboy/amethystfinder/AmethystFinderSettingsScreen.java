@@ -40,7 +40,7 @@ public final class AmethystFinderSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 26, 0xFFFF55CC);
         graphics.drawCenteredString(this.font,
                 "Area: 128 x 128 blocks (8 x 8 chunks)",
@@ -51,6 +51,5 @@ public final class AmethystFinderSettingsScreen extends Screen {
         graphics.drawCenteredString(this.font,
                 "Only chunks already loaded by your client are scanned.",
                 this.width / 2, 102, 0xB8B8B8);
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
