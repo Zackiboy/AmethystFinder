@@ -78,8 +78,8 @@ public final class AmethystFinderRenderer {
             float bz = (float) (centerZ + Math.sin(b) * RADIUS - camera.z);
             float relativeY = (float) (y - camera.y);
 
-            lines.vertex(pose, ax, relativeY, az).color(255, 85, 204, 230).normal(pose, 0.0f, 1.0f, 0.0f);
-            lines.vertex(pose, bx, relativeY, bz).color(255, 85, 204, 230).normal(pose, 0.0f, 1.0f, 0.0f);
+            lines.addVertex(pose, ax, relativeY, az).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
+            lines.addVertex(pose, bx, relativeY, bz).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
     }
 }
