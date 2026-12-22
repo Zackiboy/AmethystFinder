@@ -60,12 +60,20 @@ public final class AmethystFinderRenderer {
                 continue;
             }
 
+            // Hide the surface marker after the player has dug below Y=-1 in this chunk.
+            BlockPos playerPos = client.player.blockPosition();
+            if (playerPos.getY() < -1
+                    && (playerPos.getX() >> 4) == chunkX
+                    && (playerPos.getZ() >> 4) == chunkZ) {
+                continue;
+            }
+
             // Heightmap is read only for the chunk already represented by a detected cluster.
             int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
             drawCircle(lines, pose, camera, centerX, surfaceY + 0.12, centerZ);
         }
 
-        drawBlockHighlights(lines, pose, camera);
+        drawBlockHighlights(client.level, lines, pose, camera);
     }
 
     private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
@@ -84,13 +92,18 @@ public final class AmethystFinderRenderer {
             lines.addVertex(pose, bx, relativeY, bz).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
     }
-    private static void drawBlockHighlights(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
+    private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
         final double maxDistanceSquared = 112.0 * 112.0;
         final int maxRenderedBlocks = 1200;
         int rendered = 0;
 
         for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
             BlockPos pos = highlight.position();
+            // Ignore stale cached entries immediately when a block is mined or replaced.
+            if (level.getBlockState(pos).getBlock() != highlight.block()) {
+                continue;
+            }
+
             double centerX = pos.getX() + 0.5;
             double centerY = pos.getY() + 0.5;
             double centerZ = pos.getZ() + 0.5;
