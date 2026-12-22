@@ -84,7 +84,7 @@ public final class AmethystFinderRenderer {
             drawCircle(lines, pose, camera, centerX, surfaceY + 0.12, centerZ);
         }
 
-        drawBlockHighlights(client.level, lines, pose, camera);
+        drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
     }
 
     private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
@@ -103,12 +103,16 @@ public final class AmethystFinderRenderer {
             lines.addVertex(pose, bx, relativeY, bz).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
     }
-    private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
+    private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose,
+                                             Vec3 camera, BlockPos playerPos) {
         final double maxDistanceSquared = 112.0 * 112.0;
         final int maxRenderedBlocks = 1200;
         int rendered = 0;
 
-        for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
+        int centerChunkX = playerPos.getX() >> 4;
+        int centerChunkZ = playerPos.getZ() >> 4;
+        for (BlockEspScanner.Highlight highlight
+                : BlockEspScanner.getHighlightsNear(centerChunkX, centerChunkZ, 8)) {
             BlockPos pos = highlight.position();
             // Ignore stale cached entries immediately when a block is mined or replaced.
             if (level.getBlockState(pos).getBlock() != highlight.block()) {
