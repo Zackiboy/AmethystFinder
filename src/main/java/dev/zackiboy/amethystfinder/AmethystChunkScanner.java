@@ -13,12 +13,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Finds fully-grown amethyst clusters in chunks already loaded by the client.
+ * Finds fully-grown amethyst clusters only in chunks already loaded by the client.
  * It never requests missing chunks or reads server-side/unloaded chunk data.
  */
 public final class AmethystChunkScanner {
-    private static final int MIN_SCAN_Y = -64;
-    private static final int MAX_SCAN_Y_EXCLUSIVE = 32;
+    // Amethyst geodes generate in this vertical band in the Overworld.
+    private static final int SCAN_MIN_Y = -64;
+    private static final int SCAN_MAX_Y_EXCLUSIVE = 32;
 
     private static final Map<Long, List<BlockPos>> FOUND_BY_CHUNK = new ConcurrentHashMap<>();
 
@@ -34,8 +35,8 @@ public final class AmethystChunkScanner {
     }
 
     /**
-     * Revalidates only positions discovered in chunks that were already loaded.
-     * This makes mined clusters disappear without requesting or scanning other chunks.
+     * Revalidates only previously discovered positions. A mined cluster therefore
+     * disappears without scanning or requesting any additional chunk data.
      */
     public static void refreshKnownClusters(Minecraft client) {
         if (client.level == null || client.player == null
@@ -47,7 +48,8 @@ public final class AmethystChunkScanner {
         for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
             List<BlockPos> stillPresent = new ArrayList<>();
             for (BlockPos pos : entry.getValue()) {
-                if (client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
+                if (client.level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+                        && client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
                     stillPresent.add(pos);
                 }
             }
@@ -65,10 +67,14 @@ public final class AmethystChunkScanner {
         int chunkX = chunk.getPos().x;
         int chunkZ = chunk.getPos().z;
 
+        // Respect this world's actual build limits while keeping the geode scan band.
+        int minY = Math.max(SCAN_MIN_Y, chunk.getMinY());
+        int maxYExclusive = Math.min(SCAN_MAX_Y_EXCLUSIVE, chunk.getMaxY() + 1);
+
         List<BlockPos> found = new ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-        for (int y = MIN_SCAN_Y; y < MAX_SCAN_Y_EXCLUSIVE; y++) {
+        for (int y = minY; y < maxYExclusive; y++) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     cursor.set(chunkX * 16 + x, y, chunkZ * 16 + z);
