@@ -152,16 +152,11 @@ public final class SoundFinderScreen extends Screen {
 
         List<String> filtered = filteredIds();
         int pageCount = Math.max(1, (filtered.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        int enabledCount = 0;
-        for (String id : SoundFinderConfig.getSoundIds()) {
-            if (SoundFinderConfig.isEnabled(id)) {
-                enabledCount++;
-            }
-        }
+        int enabledCount = SoundFinderConfig.getEnabledCount();
         graphics.drawString(this.font, "Page " + (Math.min(page, pageCount - 1) + 1)
                 + "/" + pageCount + "  Matches: " + filtered.size()
                 + "  Enabled: " + enabledCount,
-                left + 170, this.height - 29, 0xB8B8B8);
+                left + 170, this.height - 48, 0xB8B8B8);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
