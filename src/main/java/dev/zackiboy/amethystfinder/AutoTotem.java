@@ -44,7 +44,7 @@ public final class AutoTotem {
         }
 
         var player = client.player;
-        if (player.isSpectator() || player.getAbilities().invulnerable()) {
+        if (player.isSpectator() || player.getAbilities().invulnerable) {
             return;
         }
 
