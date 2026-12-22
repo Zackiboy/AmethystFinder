@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "amethystfinder",
+  "version": "${version}",
+  "name": "AmethystFinder",
+  "description": "Client-side amethyst geode helper and configurable block highlighter for permitted worlds.",
+  "authors": ["Zackiboy"],
+  "contact": {
+    "sources": "https://github.com/Zackiboy/AmethystFinder"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.zackiboy.amethystfinder.AmethystFinderClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
