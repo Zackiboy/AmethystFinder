@@ -1,0 +1,126 @@
+package dev.zackiboy.amethystfinder;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Queue;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+/**
+ * Incrementally highlights selected block types in chunks that are already loaded
+ * by the client. It never requests chunks or accesses server-side chunk data.
+ */
+public final class BlockEspScanner {
+    private static final int BLOCKS_PER_SLICE = 16;
+    private static final Map<Long, LevelChunk> LOADED_CHUNKS = new HashMap<>();
+    private static final Map<Long, List<Highlight>> HIGHLIGHTS = new HashMap<>();
+    private static final Queue<ScanTask> QUEUE = new ArrayDeque<>();
+
+    private BlockEspScanner() {
+    }
+
+    public static synchronized void onChunkLoaded(LevelChunk chunk) {
+        long key = chunk.getPos().toLong();
+        LOADED_CHUNKS.put(key, chunk);
+        HIGHLIGHTS.remove(key);
+        QUEUE.removeIf(task -> task.chunk == chunk);
+        QUEUE.add(new ScanTask(chunk, chunk.getMinY()));
+    }
+
+    public static synchronized void onChunkUnloaded(LevelChunk chunk) {
+        long key = chunk.getPos().toLong();
+        LOADED_CHUNKS.remove(key, chunk);
+        HIGHLIGHTS.remove(key);
+        QUEUE.removeIf(task -> task.chunk == chunk);
+    }
+
+    public static synchronized void clear() {
+        LOADED_CHUNKS.clear();
+        HIGHLIGHTS.clear();
+        QUEUE.clear();
+    }
+
+    /** Restart scans after the selected block types or colours change. */
+    public static synchronized void rescanLoadedChunks() {
+        QUEUE.clear();
+        HIGHLIGHTS.clear();
+        for (LevelChunk chunk : LOADED_CHUNKS.values()) {
+            QUEUE.add(new ScanTask(chunk, chunk.getMinY()));
+        }
+    }
+
+    /** Processes at most one 16-block-high slice per client tick. */
+    public static synchronized void tick() {
+        ScanTask task = QUEUE.poll();
+        if (task == null) {
+            return;
+        }
+
+        long key = task.chunk.getPos().toLong();
+        if (LOADED_CHUNKS.get(key) != task.chunk) {
+            return;
+        }
+
+        Map<Block, Integer> enabled = BlockEspConfig.enabledBlocks();
+        if (enabled.isEmpty()) {
+            HIGHLIGHTS.remove(key);
+            return;
+        }
+
+        int yEnd = Math.min(task.nextY + BLOCKS_PER_SLICE, task.chunk.getMaxY() + 1);
+        List<Highlight> found = task.found;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        for (int y = task.nextY; y < yEnd; y++) {
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    cursor.set(task.chunk.getPos().x * 16 + x, y,
+                            task.chunk.getPos().z * 16 + z);
+                    Integer color = enabled.get(task.chunk.getBlockState(cursor).getBlock());
+                    if (color != null) {
+                        found.add(new Highlight(cursor.immutable(), color));
+                    }
+                }
+            }
+        }
+
+        if (yEnd < task.chunk.getMaxY() + 1) {
+            QUEUE.add(new ScanTask(task.chunk, yEnd, found));
+        } else {
+            HIGHLIGHTS.put(key, Collections.unmodifiableList(new ArrayList<>(found)));
+        }
+    }
+
+    public static synchronized List<Highlight> getHighlights() {
+        List<Highlight> result = new ArrayList<>();
+        for (List<Highlight> chunkHighlights : HIGHLIGHTS.values()) {
+            result.addAll(chunkHighlights);
+        }
+        return result;
+    }
+
+    public record Highlight(BlockPos position, int argb) {
+    }
+
+    private static final class ScanTask {
+        private final LevelChunk chunk;
+        private final int nextY;
+        private final List<Highlight> found;
+
+        private ScanTask(LevelChunk chunk, int nextY) {
+            this(chunk, nextY, new ArrayList<>());
+        }
+
+        private ScanTask(LevelChunk chunk, int nextY, List<Highlight> found) {
+            this.chunk = chunk;
+            this.nextY = nextY;
+            this.found = found;
+        }
+    }
+}
