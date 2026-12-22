@@ -18,9 +18,11 @@ import net.minecraft.world.level.chunk.LevelChunk;
  */
 public final class BlockEspScanner {
     private static final int BLOCKS_PER_SLICE = 16;
+    private static final int RESCAN_INTERVAL_TICKS = 600;
     private static final Map<Long, LevelChunk> LOADED_CHUNKS = new HashMap<>();
     private static final Map<Long, List<Highlight>> HIGHLIGHTS = new HashMap<>();
     private static final Queue<ScanTask> QUEUE = new ArrayDeque<>();
+    private static int refreshTicks;
 
     private BlockEspScanner() {
     }
@@ -31,6 +33,7 @@ public final class BlockEspScanner {
         HIGHLIGHTS.remove(key);
         QUEUE.removeIf(task -> task.chunk == chunk);
         QUEUE.add(new ScanTask(chunk, chunk.getMinY()));
+        refreshTicks = 0;
     }
 
     public static synchronized void onChunkUnloaded(LevelChunk chunk) {
@@ -44,19 +47,43 @@ public final class BlockEspScanner {
         LOADED_CHUNKS.clear();
         HIGHLIGHTS.clear();
         QUEUE.clear();
+        refreshTicks = 0;
     }
 
     /** Restart scans after the selected block types or colours change. */
     public static synchronized void rescanLoadedChunks() {
         QUEUE.clear();
         HIGHLIGHTS.clear();
+        refreshTicks = 0;
         for (LevelChunk chunk : LOADED_CHUNKS.values()) {
             QUEUE.add(new ScanTask(chunk, chunk.getMinY()));
         }
     }
 
-    /** Processes at most one 16-block-high slice per client tick. */
+    /**
+     * Processes at most one 16-block-high slice per client tick. When the queue
+     * becomes idle it periodically rechecks loaded chunks, catching blocks placed
+     * or mined while the player remains in the same area.
+     */
     public static synchronized void tick() {
+        Map<Block, Integer> enabled = BlockEspConfig.enabledBlocks();
+
+        if (QUEUE.isEmpty()) {
+            if (enabled.isEmpty()) {
+                refreshTicks = 0;
+                HIGHLIGHTS.clear();
+                return;
+            }
+            if (++refreshTicks >= RESCAN_INTERVAL_TICKS) {
+                refreshTicks = 0;
+                for (LevelChunk chunk : LOADED_CHUNKS.values()) {
+                    QUEUE.add(new ScanTask(chunk, chunk.getMinY()));
+                }
+            }
+        } else {
+            refreshTicks = 0;
+        }
+
         ScanTask task = QUEUE.poll();
         if (task == null) {
             return;
@@ -67,7 +94,6 @@ public final class BlockEspScanner {
             return;
         }
 
-        Map<Block, Integer> enabled = BlockEspConfig.enabledBlocks();
         if (enabled.isEmpty()) {
             HIGHLIGHTS.remove(key);
             return;
@@ -82,9 +108,10 @@ public final class BlockEspScanner {
                 for (int z = 0; z < 16; z++) {
                     cursor.set(task.chunk.getPos().x * 16 + x, y,
                             task.chunk.getPos().z * 16 + z);
-                    Integer color = enabled.get(task.chunk.getBlockState(cursor).getBlock());
+                    Block block = task.chunk.getBlockState(cursor).getBlock();
+                    Integer color = enabled.get(block);
                     if (color != null) {
-                        found.add(new Highlight(cursor.immutable(), color));
+                        found.add(new Highlight(cursor.immutable(), block, color));
                     }
                 }
             }
@@ -105,7 +132,7 @@ public final class BlockEspScanner {
         return result;
     }
 
-    public record Highlight(BlockPos position, int argb) {
+    public record Highlight(BlockPos position, Block block, int argb) {
     }
 
     private static final class ScanTask {
