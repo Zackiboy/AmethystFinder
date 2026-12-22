@@ -74,22 +74,29 @@ public final class BlockEspConfig {
         try (InputStream input = Files.newInputStream(FILE)) {
             properties.load(input);
             for (String name : properties.stringPropertyNames()) {
-                if (!name.startsWith("block.")) {
-                    continue;
-                }
-
-                String id = name.substring("block.".length());
-                String value = properties.getProperty(name, "").trim();
-                if (value.startsWith("#")) {
-                    value = value.substring(1);
-                }
-
-                try {
-                    int color = (int) Long.parseLong(value, 16);
-                    COLORS.put(id, color);
-                    ENABLED.add(id);
-                } catch (NumberFormatException ignored) {
-                    // Ignore malformed entries and keep the rest of the config.
+                if (name.startsWith("color.")) {
+                    String id = name.substring("color.".length());
+                    String value = properties.getProperty(name, "").trim().replace("#", "");
+                    try {
+                        COLORS.put(id, (int) Long.parseLong(value, 16));
+                    } catch (NumberFormatException ignored) {
+                        // Ignore malformed colours and keep loading the other settings.
+                    }
+                } else if (name.startsWith("enabled.")) {
+                    String id = name.substring("enabled.".length());
+                    if (Boolean.parseBoolean(properties.getProperty(name))) {
+                        ENABLED.add(id);
+                    }
+                } else if (name.startsWith("block.")) {
+                    // Read the earlier config format for users upgrading from the first ESP preview.
+                    String id = name.substring("block.".length());
+                    String value = properties.getProperty(name, "").trim().replace("#", "");
+                    try {
+                        COLORS.put(id, (int) Long.parseLong(value, 16));
+                        ENABLED.add(id);
+                    } catch (NumberFormatException ignored) {
+                        // Ignore malformed legacy entries.
+                    }
                 }
             }
         } catch (IOException exception) {
@@ -100,9 +107,12 @@ public final class BlockEspConfig {
 
     private static synchronized void save() {
         Properties properties = new Properties();
+        for (Map.Entry<String, Integer> entry : COLORS.entrySet()) {
+            properties.setProperty("color." + entry.getKey(),
+                    String.format("%08X", entry.getValue()));
+        }
         for (String id : ENABLED) {
-            properties.setProperty("block." + id,
-                    String.format("%08X", COLORS.getOrDefault(id, DEFAULT_COLOR)));
+            properties.setProperty("enabled." + id, "true");
         }
 
         try {
