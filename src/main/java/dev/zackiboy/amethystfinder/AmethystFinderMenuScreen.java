@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Central menu for all AmethystFinder features. */
+/** Two-column launcher for all AmethystFinder modules. */
 public final class AmethystFinderMenuScreen extends Screen {
     private final Screen parent;
 
@@ -21,54 +21,59 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        int buttonWidth = 250;
-        int left = this.width / 2 - buttonWidth / 2;
-        int top = Math.max(64, this.height / 2 - 116);
-        int step = 29;
+        int gap = 10;
+        int buttonWidth = Math.min(190, (this.width - 54 - gap) / 2);
+        int totalWidth = buttonWidth * 2 + gap;
+        int left = this.width / 2 - totalWidth / 2;
+        int right = left + buttonWidth + gap;
+        int top = Math.max(76, (this.height - 164) / 2);
+        int step = 32;
 
-        addRenderableWidget(Button.builder(Component.literal("Amethyst Finder"),
-                button -> Minecraft.getInstance().setScreen(new AmethystFinderSettingsScreen()))
-                .bounds(left, top, buttonWidth, 24).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Block ESP"),
-                button -> Minecraft.getInstance().setScreen(new BlockEspScreen()))
-                .bounds(left, top + step, buttonWidth, 24).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Sound Finder"),
-                button -> Minecraft.getInstance().setScreen(new SoundFinderScreen()))
-                .bounds(left, top + step * 2, buttonWidth, 24).build());
-
-        addRenderableWidget(Button.builder(Component.literal("World Inspector"),
-                button -> Minecraft.getInstance().setScreen(new AmethystFinderWorldInspectorScreen()))
-                .bounds(left, top + step * 3, buttonWidth, 24).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Gear Durability Monitor"),
-                button -> Minecraft.getInstance().setScreen(new AmethystFinderGearScreen()))
-                .bounds(left, top + step * 4, buttonWidth, 24).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Help and controls"),
-                button -> Minecraft.getInstance().setScreen(new AmethystFinderHelpScreen()))
-                .bounds(left, top + step * 5, buttonWidth, 24).build());
+        addModuleButton("Amethyst Finder", left, top, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderSettingsScreen()));
+        addModuleButton("Block ESP", right, top, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new BlockEspScreen()));
+        addModuleButton("Sound Finder", left, top + step, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new SoundFinderScreen()));
+        addModuleButton("World Inspector", right, top + step, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderWorldInspectorScreen()));
+        addModuleButton("Gear Monitor", left, top + step * 2, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderGearScreen()));
+        addModuleButton("PvP Toolkit", right, top + step * 2, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen()));
+        addModuleButton("Spectator Watch", left, top + step * 3, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderSpectatorWatchScreen()));
+        addModuleButton("Help and Controls", right, top + step * 3, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderHelpScreen()));
 
         addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> Minecraft.getInstance().setScreen(parent))
-                .bounds(left, this.height - 30, buttonWidth, 20).build());
+                .bounds(this.width / 2 - 90, this.height - 31, 180, 20).build());
+    }
+
+    private void addModuleButton(String label, int x, int y, int width, Runnable action) {
+        addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
+                .bounds(x, y, width, 26).build());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF55CC);
+        int panelLeft = this.width / 2 - 215;
+        int panelRight = this.width / 2 + 215;
+        int panelTop = 58;
+        int panelBottom = this.height - 39;
+        graphics.fill(panelLeft, panelTop, panelRight, panelBottom, 0xD9111726);
+        graphics.fill(panelLeft, panelTop, panelRight, panelTop + 2, 0xFFFF55CC);
+        graphics.drawCenteredString(this.font, "AMETHYST FINDER", this.width / 2, 20, 0xFFFF70D2);
         graphics.drawCenteredString(this.font,
-                "Amethyst scanning, block highlighting, sound tracking and extra tools",
-                this.width / 2, 43, 0xD0D0D0);
-
-        int enabledSounds = SoundFinderConfig.getEnabledCount();
-        String amethyst = AmethystFinderConfig.isEnabled() ? "ON" : "OFF";
+                "CLIENT TOOLKIT  /  SCANNERS  /  COMBAT  /  WORLD INFO",
+                this.width / 2, 39, 0xFFB9C6D8);
         graphics.drawCenteredString(this.font,
-                "Amethyst: " + amethyst + "   |   Sound events selected: "
-                        + enabledSounds + "   |   Open menu: O",
-                this.width / 2, this.height - 48, 0xB8B8B8);
+                "Amethyst: " + (AmethystFinderConfig.isEnabled() ? "ON" : "OFF")
+                        + "     Sound filters: " + SoundFinderConfig.getEnabledCount()
+                        + "     PvP HUD: " + (AmethystFinderPvpToolkitScreen.isHudEnabled() ? "ON" : "OFF"),
+                this.width / 2, this.height - 51, 0xFFD5DCE8);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 }

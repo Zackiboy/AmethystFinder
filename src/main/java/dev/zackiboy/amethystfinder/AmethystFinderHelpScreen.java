@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** In-game guide to AmethystFinder features and controls. */
 public final class AmethystFinderHelpScreen extends Screen {
     public AmethystFinderHelpScreen() {
         super(Component.literal("AmethystFinder Help"));
@@ -22,25 +21,24 @@ public final class AmethystFinderHelpScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF55CC);
-
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         int left = this.width / 2 - 190;
         int y = 58;
         String[] lines = {
-                "O  - Open the AmethystFinder main menu.",
-                "Amethyst Finder - scans an 8 x 8 chunk area around you at Y -64 to -40.",
-                "Pink circles - mark chunks where a fully-grown amethyst cluster was seen.",
-                "Block ESP - search registered block types, toggle each one and set its colour.",
-                "Sound Finder - choose sounds and view short-lived markers for sounds you hear.",
-                "World Inspector - live position, chunk, biome, direction and light information.",
-                "Gear Monitor - durability and remaining percentage for held items and armour.",
-                "Note blocks, chests, ender chests, barrels and other interactables have presets.",
+                "O - Open the AmethystFinder main menu.",
+                "Amethyst Finder - scans loaded chunks for fully-grown amethyst clusters.",
+                "Block ESP - search registered block types and choose outline colours.",
+                "Sound Finder - locate selected spatial sounds played by your client.",
+                "World Inspector - live coordinates, chunk, biome, facing and light.",
+                "Gear Monitor - durability for held items and armour.",
+                "PvP Toolkit - health, armour, hunger, effects, cooldown and visible target info.",
+                "Combat HUD - optional combat stats at the top-left of your screen.",
+                "Spectator Watch - lists tracked spectator players within 64 blocks.",
                 "",
-                "Sound markers use only spatial sounds played by your client.",
-                "They do not reveal silent containers or inspect unloaded chunks.",
-                "On multiplayer servers, use highlighting features only when the server permits them."
+                "Spectator Watch cannot identify players the server has not sent to your client.",
+                "No hidden-player discovery, server-data requests, or anti-cheat bypass is used.",
+                "Use client-side highlighting only where the server permits it."
         };
-
         for (String line : lines) {
             graphics.drawString(this.font, line, left, y, 0xE0E0E0);
             y += 20;
