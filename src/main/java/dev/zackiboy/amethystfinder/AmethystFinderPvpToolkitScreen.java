@@ -50,7 +50,7 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) {
@@ -101,9 +101,8 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
             }
             graphics.drawCenteredString(this.font,
                     "Defensive helper only: Auto Totem moves an inventory totem to your offhand.",
-                    this.width / 2, this.height - 93, 0xFF9DAABD);
+                    this.width / 2, this.height - 148, 0xFF9DAABD);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private static String itemName(ItemStack stack) {
