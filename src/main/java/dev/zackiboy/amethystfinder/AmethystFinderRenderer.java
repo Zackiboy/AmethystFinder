@@ -87,54 +87,66 @@ public final class AmethystFinderRenderer {
         }
 
         drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
-        drawSoundMarkers(lines, pose, camera);
+        drawSoundMarkers(client.level, lines, pose, camera);
     }
 
     private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
                                    double centerX, double y, double centerZ) {
-        for (int i = 0; i < CIRCLE_SEGMENTS; i++) {
-            double a = (Math.PI * 2.0 * i) / CIRCLE_SEGMENTS;
-            double b = (Math.PI * 2.0 * (i + 1)) / CIRCLE_SEGMENTS;
-
-            float ax = (float) (centerX + Math.cos(a) * RADIUS - camera.x);
-            float az = (float) (centerZ + Math.sin(a) * RADIUS - camera.z);
-            float bx = (float) (centerX + Math.cos(b) * RADIUS - camera.x);
-            float bz = (float) (centerZ + Math.sin(b) * RADIUS - camera.z);
-            float relativeY = (float) (y - camera.y);
-
-            lines.addVertex(pose, ax, relativeY, az).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
-            lines.addVertex(pose, bx, relativeY, bz).setColor(255, 85, 204, 230).setNormal(pose, 0.0f, 1.0f, 0.0f);
-        }
+        drawRing(lines, pose, camera, centerX, y, centerZ, RADIUS, 255, 85, 204, 230, CIRCLE_SEGMENTS);
     }
 
-    private static void drawSoundMarkers(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
-        final int segments = 28;
-        final float radius = 1.65f;
+    private static void drawSoundMarkers(Level level, VertexConsumer lines,
+                                         PoseStack.Pose pose, Vec3 camera) {
         final double maxDistanceSquared = 128.0 * 128.0;
+        final Set<Long> renderedChunks = new HashSet<>();
 
         for (SoundFinderTracker.SoundMarker marker : SoundFinderTracker.getRecentMarkers()) {
             BlockPos source = marker.position();
-            double centerX = source.getX() + 0.5;
-            double centerY = source.getY() + 0.15;
-            double centerZ = source.getZ() + 0.5;
-            if (camera.distanceToSqr(centerX, centerY, centerZ) > maxDistanceSquared) {
+            double sourceX = source.getX() + 0.5;
+            double sourceY = source.getY() + 0.15;
+            double sourceZ = source.getZ() + 0.5;
+            if (camera.distanceToSqr(sourceX, sourceY, sourceZ) > maxDistanceSquared) {
                 continue;
             }
 
-            for (int i = 0; i < segments; i++) {
-                double a = (Math.PI * 2.0 * i) / segments;
-                double b = (Math.PI * 2.0 * (i + 1)) / segments;
-                float ax = (float) (centerX + Math.cos(a) * radius - camera.x);
-                float az = (float) (centerZ + Math.sin(a) * radius - camera.z);
-                float bx = (float) (centerX + Math.cos(b) * radius - camera.x);
-                float bz = (float) (centerZ + Math.sin(b) * radius - camera.z);
-                float y = (float) (centerY - camera.y);
-
-                lines.addVertex(pose, ax, y, az).setColor(60, 220, 255, 235)
-                        .setNormal(pose, 0.0f, 1.0f, 0.0f);
-                lines.addVertex(pose, bx, y, bz).setColor(60, 220, 255, 235)
-                        .setNormal(pose, 0.0f, 1.0f, 0.0f);
+            int chunkX = source.getX() >> 4;
+            int chunkZ = source.getZ() >> 4;
+            long chunkKey = (((long) chunkX) << 32) ^ (chunkZ & 0xffffffffL);
+            if (!renderedChunks.add(chunkKey)) {
+                continue;
             }
+
+            // Only read the surface height when the source chunk is already loaded.
+            if (level.hasChunkAt(source)) {
+                int centerX = chunkX * 16 + 8;
+                int centerZ = chunkZ * 16 + 8;
+                int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
+                drawRing(lines, pose, camera, centerX, surfaceY + 0.14, centerZ,
+                        7.0f, 60, 220, 255, 235, CIRCLE_SEGMENTS);
+            } else {
+                // If the source chunk is no longer loaded, only draw at the sound's own position.
+                drawRing(lines, pose, camera, sourceX, sourceY, sourceZ,
+                        1.65f, 60, 220, 255, 235, 28);
+            }
+        }
+    }
+
+    private static void drawRing(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
+                                 double centerX, double y, double centerZ, float radius,
+                                 int red, int green, int blue, int alpha, int segments) {
+        for (int i = 0; i < segments; i++) {
+            double a = (Math.PI * 2.0 * i) / segments;
+            double b = (Math.PI * 2.0 * (i + 1)) / segments;
+            float ax = (float) (centerX + Math.cos(a) * radius - camera.x);
+            float az = (float) (centerZ + Math.sin(a) * radius - camera.z);
+            float bx = (float) (centerX + Math.cos(b) * radius - camera.x);
+            float bz = (float) (centerZ + Math.sin(b) * radius - camera.z);
+            float relativeY = (float) (y - camera.y);
+
+            lines.addVertex(pose, ax, relativeY, az).setColor(red, green, blue, alpha)
+                    .setNormal(pose, 0.0f, 1.0f, 0.0f);
+            lines.addVertex(pose, bx, relativeY, bz).setColor(red, green, blue, alpha)
+                    .setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
     }
 
