@@ -48,8 +48,7 @@ public final class AmethystChunkScanner {
         for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
             List<BlockPos> stillPresent = new ArrayList<>();
             for (BlockPos pos : entry.getValue()) {
-                if (client.level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
-                        && client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
+                if (client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
                     stillPresent.add(pos);
                 }
             }
