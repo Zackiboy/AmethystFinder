@@ -132,6 +132,22 @@ public final class BlockEspScanner {
         return result;
     }
 
+    /** Returns only cached highlights from chunks close enough to be rendered. */
+    public static synchronized List<Highlight> getHighlightsNear(
+            int centerChunkX, int centerChunkZ, int radiusChunks) {
+        List<Highlight> result = new ArrayList<>();
+        for (Map.Entry<Long, List<Highlight>> entry : HIGHLIGHTS.entrySet()) {
+            long key = entry.getKey();
+            int chunkX = (int) (key >> 32);
+            int chunkZ = (int) key;
+            if (Math.abs(chunkX - centerChunkX) <= radiusChunks
+                    && Math.abs(chunkZ - centerChunkZ) <= radiusChunks) {
+                result.addAll(entry.getValue());
+            }
+        }
+        return result;
+    }
+
     public record Highlight(BlockPos position, Block block, int argb) {
     }
 
