@@ -27,7 +27,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (++refreshTicks >= 40) {
                 refreshTicks = 0;
-                AmethystChunkScanner.rescanAround(client);
+                AmethystChunkScanner.refreshKnownClusters(client);
             }
         });
 
