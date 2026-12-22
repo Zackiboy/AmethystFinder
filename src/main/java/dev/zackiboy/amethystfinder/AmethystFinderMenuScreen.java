@@ -47,12 +47,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 "Amethyst scanning, block highlighting, sound tracking and help",
                 this.width / 2, 48, 0xD0D0D0);
 
-        int enabledSounds = 0;
-        for (String id : SoundFinderConfig.getSoundIds()) {
-            if (SoundFinderConfig.isEnabled(id)) {
-                enabledSounds++;
-            }
-        }
+        int enabledSounds = SoundFinderConfig.getEnabledCount();
         String amethyst = AmethystFinderConfig.isEnabled() ? "ON" : "OFF";
         graphics.drawCenteredString(this.font,
                 "Amethyst: " + amethyst + "   |   Sound events selected: "
