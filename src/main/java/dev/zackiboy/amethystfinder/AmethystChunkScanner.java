@@ -34,6 +34,8 @@ public final class AmethystChunkScanner {
     private static int playerChunkX = Integer.MIN_VALUE;
     private static int playerChunkZ = Integer.MIN_VALUE;
     private static int validationTicks;
+    private static int fullRescanTicks;
+    private static final int FULL_RESCAN_INTERVAL_TICKS = 1200;
 
     private AmethystChunkScanner() {
     }
@@ -64,6 +66,7 @@ public final class AmethystChunkScanner {
         playerChunkX = Integer.MIN_VALUE;
         playerChunkZ = Integer.MIN_VALUE;
         validationTicks = 0;
+        fullRescanTicks = 0;
     }
 
     /**
@@ -111,6 +114,17 @@ public final class AmethystChunkScanner {
         if (++validationTicks >= 40) {
             validationTicks = 0;
             validateFoundClusters(client);
+        }
+
+        // Re-scan loaded chunks periodically so newly grown clusters are found too.
+        if (++fullRescanTicks >= FULL_RESCAN_INTERVAL_TICKS) {
+            fullRescanTicks = 0;
+            for (Map.Entry<Long, LevelChunk> entry : LOADED_CHUNKS.entrySet()) {
+                if (isInsideArea(entry.getValue())) {
+                    SCANNED_CHUNKS.remove(entry.getKey());
+                    queueIfInArea(entry.getKey(), entry.getValue());
+                }
+            }
         }
     }
 
