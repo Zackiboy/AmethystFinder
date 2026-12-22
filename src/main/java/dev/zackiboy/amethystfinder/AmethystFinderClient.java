@@ -1,32 +1,64 @@
 package dev.zackiboy.amethystfinder;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
+import org.lwjgl.glfw.GLFW;
+
 /** Client entry point for AmethystFinder. */
 public final class AmethystFinderClient implements ClientModInitializer {
     private static int refreshTicks;
+    private static Level lastLevel;
 
     @Override
     public void onInitializeClient() {
         AmethystFinderRenderer.register();
 
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath("amethystfinder", "general"));
+        KeyMapping openBlockEsp = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.open_block_esp",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_O,
+                category
+        ));
+
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
+                BlockEspScanner.onChunkLoaded(chunk);
             }
         });
 
-        ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) ->
-                AmethystChunkScanner.onChunkUnloaded(chunk));
+        ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            AmethystChunkScanner.onChunkUnloaded(chunk);
+            BlockEspScanner.onChunkUnloaded(chunk);
+        });
 
-        // Re-check nearby chunks periodically so mined clusters disappear from the cache.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.level != lastLevel) {
+                lastLevel = client.level;
+                BlockEspScanner.clear();
+            }
+
+            while (openBlockEsp.consumeClick()) {
+                if (client.player != null && client.screen == null) {
+                    client.setScreen(new BlockEspScreen());
+                }
+            }
+
+            BlockEspScanner.tick();
+
+            // Re-check previously discovered clusters so mined crystals disappear.
             if (++refreshTicks >= 40) {
                 refreshTicks = 0;
                 AmethystChunkScanner.refreshKnownClusters(client);
