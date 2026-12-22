@@ -1,10 +1,14 @@
 package dev.zackiboy.amethystfinder;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Queue;
+import java.util.Set;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -13,38 +17,146 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Finds fully-grown amethyst clusters only in chunks already loaded by the client.
- * It never requests missing chunks or reads server-side/unloaded chunk data.
+ * Finds fully-grown amethyst clusters in the player's 128x128 Overworld area.
+ * It scans only client-loaded chunks and never requests missing chunk data.
  */
 public final class AmethystChunkScanner {
-    // Amethyst geodes generate in this vertical band in the Overworld.
+    private static final int AREA_CHUNK_RADIUS = 4; // 8x8 chunks = 128x128 blocks.
     private static final int SCAN_MIN_Y = -64;
-    private static final int SCAN_MAX_Y_EXCLUSIVE = 32;
+    private static final int SCAN_MAX_Y = -40;
 
-    private static final Map<Long, List<BlockPos>> FOUND_BY_CHUNK = new ConcurrentHashMap<>();
+    private static final Map<Long, LevelChunk> LOADED_CHUNKS = new HashMap<>();
+    private static final Map<Long, List<BlockPos>> FOUND_BY_CHUNK = new HashMap<>();
+    private static final Set<Long> SCANNED_CHUNKS = new HashSet<>();
+    private static final Set<Long> QUEUED_CHUNKS = new HashSet<>();
+    private static final Queue<Long> PENDING_SCANS = new ArrayDeque<>();
+
+    private static int playerChunkX = Integer.MIN_VALUE;
+    private static int playerChunkZ = Integer.MIN_VALUE;
+    private static int validationTicks;
 
     private AmethystChunkScanner() {
     }
 
-    public static void onChunkLoaded(LevelChunk chunk) {
-        scanChunk(chunk);
+    public static synchronized void onChunkLoaded(LevelChunk chunk) {
+        long key = chunk.getPos().toLong();
+        LOADED_CHUNKS.put(key, chunk);
+        SCANNED_CHUNKS.remove(key);
+        FOUND_BY_CHUNK.remove(key);
+        queueIfInArea(key, chunk);
     }
 
-    public static void onChunkUnloaded(LevelChunk chunk) {
-        FOUND_BY_CHUNK.remove(chunk.getPos().toLong());
+    public static synchronized void onChunkUnloaded(LevelChunk chunk) {
+        long key = chunk.getPos().toLong();
+        LOADED_CHUNKS.remove(key, chunk);
+        FOUND_BY_CHUNK.remove(key);
+        SCANNED_CHUNKS.remove(key);
+        QUEUED_CHUNKS.remove(key);
+        PENDING_SCANS.remove(key);
+    }
+
+    public static synchronized void clear() {
+        LOADED_CHUNKS.clear();
+        FOUND_BY_CHUNK.clear();
+        SCANNED_CHUNKS.clear();
+        QUEUED_CHUNKS.clear();
+        PENDING_SCANS.clear();
+        playerChunkX = Integer.MIN_VALUE;
+        playerChunkZ = Integer.MIN_VALUE;
+        validationTicks = 0;
     }
 
     /**
-     * Revalidates only previously discovered positions. A mined cluster therefore
-     * disappears without scanning or requesting any additional chunk data.
+     * Called once per client tick. It queues newly entered chunks and scans at
+     * most one loaded chunk per tick, then periodically removes mined clusters.
      */
-    public static void refreshKnownClusters(Minecraft client) {
+    public static synchronized void refreshKnownClusters(Minecraft client) {
         if (client.level == null || client.player == null
                 || client.level.dimension() != Level.OVERWORLD) {
-            FOUND_BY_CHUNK.clear();
+            clear();
             return;
         }
 
+        int currentChunkX = client.player.blockPosition().getX() >> 4;
+        int currentChunkZ = client.player.blockPosition().getZ() >> 4;
+        if (currentChunkX != playerChunkX || currentChunkZ != playerChunkZ) {
+            playerChunkX = currentChunkX;
+            playerChunkZ = currentChunkZ;
+        }
+
+        // Only chunks in the 8x8 area around the player's current chunk are candidates.
+        for (Map.Entry<Long, LevelChunk> entry : LOADED_CHUNKS.entrySet()) {
+            long key = entry.getKey();
+            LevelChunk chunk = entry.getValue();
+            if (isInsideArea(chunk)) {
+                queueIfInArea(key, chunk);
+            } else {
+                FOUND_BY_CHUNK.remove(key);
+                SCANNED_CHUNKS.remove(key);
+                QUEUED_CHUNKS.remove(key);
+                PENDING_SCANS.remove(key);
+            }
+        }
+
+        Long nextKey = PENDING_SCANS.poll();
+        if (nextKey != null) {
+            QUEUED_CHUNKS.remove(nextKey);
+            LevelChunk chunk = LOADED_CHUNKS.get(nextKey);
+            if (chunk != null && isInsideArea(chunk)) {
+                scanChunk(chunk);
+                SCANNED_CHUNKS.add(nextKey);
+            }
+        }
+
+        if (++validationTicks >= 40) {
+            validationTicks = 0;
+            validateFoundClusters(client);
+        }
+    }
+
+    private static void queueIfInArea(long key, LevelChunk chunk) {
+        if (isInsideArea(chunk) && !SCANNED_CHUNKS.contains(key)
+                && QUEUED_CHUNKS.add(key)) {
+            PENDING_SCANS.add(key);
+        }
+    }
+
+    private static boolean isInsideArea(LevelChunk chunk) {
+        int chunkX = chunk.getPos().x;
+        int chunkZ = chunk.getPos().z;
+        return chunkX >= playerChunkX - AREA_CHUNK_RADIUS
+                && chunkX < playerChunkX + AREA_CHUNK_RADIUS
+                && chunkZ >= playerChunkZ - AREA_CHUNK_RADIUS
+                && chunkZ < playerChunkZ + AREA_CHUNK_RADIUS;
+    }
+
+    private static void scanChunk(LevelChunk chunk) {
+        int minY = Math.max(SCAN_MIN_Y, chunk.getMinY());
+        int maxY = Math.min(SCAN_MAX_Y, chunk.getMaxY());
+
+        List<BlockPos> found = new ArrayList<>();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    cursor.set(chunk.getPos().x * 16 + x, y, chunk.getPos().z * 16 + z);
+                    if (chunk.getBlockState(cursor).is(Blocks.AMETHYST_CLUSTER)) {
+                        found.add(cursor.immutable());
+                    }
+                }
+            }
+        }
+
+        long key = chunk.getPos().toLong();
+        if (found.isEmpty()) {
+            FOUND_BY_CHUNK.remove(key);
+        } else {
+            FOUND_BY_CHUNK.put(key, Collections.unmodifiableList(found));
+        }
+    }
+
+    private static void validateFoundClusters(Minecraft client) {
         for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
             List<BlockPos> stillPresent = new ArrayList<>();
             for (BlockPos pos : entry.getValue()) {
@@ -62,37 +174,7 @@ public final class AmethystChunkScanner {
         }
     }
 
-    private static void scanChunk(LevelChunk chunk) {
-        int chunkX = chunk.getPos().x;
-        int chunkZ = chunk.getPos().z;
-
-        // Respect this world's actual build limits while keeping the geode scan band.
-        int minY = Math.max(SCAN_MIN_Y, chunk.getMinY());
-        int maxYExclusive = Math.min(SCAN_MAX_Y_EXCLUSIVE, chunk.getMaxY() + 1);
-
-        List<BlockPos> found = new ArrayList<>();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-
-        for (int y = minY; y < maxYExclusive; y++) {
-            for (int x = 0; x < 16; x++) {
-                for (int z = 0; z < 16; z++) {
-                    cursor.set(chunkX * 16 + x, y, chunkZ * 16 + z);
-                    if (chunk.getBlockState(cursor).is(Blocks.AMETHYST_CLUSTER)) {
-                        found.add(cursor.immutable());
-                    }
-                }
-            }
-        }
-
-        long key = chunk.getPos().toLong();
-        if (found.isEmpty()) {
-            FOUND_BY_CHUNK.remove(key);
-        } else {
-            FOUND_BY_CHUNK.put(key, Collections.unmodifiableList(found));
-        }
-    }
-
-    public static List<BlockPos> getFoundClusters() {
+    public static synchronized List<BlockPos> getFoundClusters() {
         List<BlockPos> result = new ArrayList<>();
         for (List<BlockPos> positions : FOUND_BY_CHUNK.values()) {
             result.addAll(positions);
@@ -100,7 +182,7 @@ public final class AmethystChunkScanner {
         return Collections.unmodifiableList(result);
     }
 
-    public static int getFoundChunkCount() {
+    public static synchronized int getFoundChunkCount() {
         return FOUND_BY_CHUNK.size();
     }
 }
