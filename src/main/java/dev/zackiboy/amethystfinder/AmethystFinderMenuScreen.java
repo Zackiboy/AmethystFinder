@@ -141,9 +141,6 @@ public final class AmethystFinderMenuScreen extends Screen {
         addToggle("Auto Sprint", CombatAssistModules.isAutoSprintEnabled(),
                 x + w + 12, y + step * 3, w,
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
-        addToggle("Triggerbot (crosshair)", CombatAssistModules.isTriggerbotEnabled(),
-                x, y + step * 4, w,
-                () -> CombatAssistModules.setTriggerbotEnabled(!CombatAssistModules.isTriggerbotEnabled()));
         addToggle("Player Radar", CombatAssistModules.isPlayerRadarEnabled(),
                 x + w + 12, y + step * 4, w,
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
@@ -459,14 +456,11 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 62, t.muted());
         g.drawString(this.font, "Surround and Block Refill are optional defensive/building utilities.",
                 x, y + 80, t.muted());
-        g.drawString(this.font, "Auto Sprint: " + onOff(CombatAssistModules.isAutoSprintEnabled())
-                        + "   Triggerbot: " + onOff(CombatAssistModules.isTriggerbotEnabled()),
+        g.drawString(this.font, "Auto Sprint: " + onOff(CombatAssistModules.isAutoSprintEnabled()),
                 x, y + 101, t.text());
         g.drawString(this.font, "Player Radar: " + onOff(CombatAssistModules.isPlayerRadarEnabled())
                         + "   Range: " + CombatAssistModules.getRadarRange() + " blocks",
                 x, y + 120, t.text());
-        g.drawString(this.font, "Triggerbot only attacks a player already under your crosshair.",
-                x, y + 140, t.muted());
     }
 
     private void renderMovement(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
