@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
@@ -36,6 +36,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     private final String category;
     private final int blockPage;
     private final int soundPage;
+    private final Map<Button, String> buttonLabels = new IdentityHashMap<>();
 
     public AmethystFinderMenuScreen() {
         this(null, "Home", 0, 0);
@@ -68,13 +69,17 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private <T extends Button> T addTextButton(T button) {
-        // Preserve normal click hitboxes while rendering the text label only once.
+        // Buttons remain fully interactive, but Minecraft receives an empty
+        // label so it cannot draw a second copy over our own text.
+        buttonLabels.put(button, button.getMessage().getString());
+        button.setMessage(Component.empty());
         button.setAlpha(0.0f);
         return addRenderableWidget(button);
     }
 
     @Override
     protected void init() {
+        buttonLabels.clear();
         int sidebarX = 18;
         int sidebarY = 62;
         int sidebarWidth = 98;
@@ -92,7 +97,15 @@ public final class AmethystFinderMenuScreen extends Screen {
         int contentX = 150;
         int contentWidth = Math.max(1, this.width - contentX - 24);
         int rowY = 94;
-        int rowStep = 32;
+        int maxRows = switch (category) {
+            case "Bases" -> 7;
+            case "Combat" -> 6;
+            case "World" -> 5;
+            case "Home", "Utility", "Visuals", "Settings" -> 4;
+            default -> 3;
+        };
+        int rowStep = Math.max(22, Math.min(32,
+                (this.height - rowY - 68) / Math.max(1, maxRows - 1)));
         int halfWidth = Math.max(1, (contentWidth - 12) / 2);
 
         switch (category) {
@@ -193,6 +206,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
         addToggle("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled(),
                 x + w + 12, y, w, UtilityAutomationModules::toggleAutoFirework);
+        addToggle("Zoom", ClientExtrasModules.isZoomEnabled(),
+                x, y + step, w, () -> ClientExtrasModules.toggleZoom(Minecraft.getInstance()));
         // Pearl hotkey is rebound in Options > Controls > Shadow Client.
     }
 
@@ -332,7 +347,7 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     private void initVisuals(int x, int y, int w, int step) {
         addAction("Theme: " + AmethystFinderUiConfig.theme().name(), x, y, w,
-                () -> AmethystFinderUiConfig.cycleTheme());
+                AmethystFinderUiConfig::cycleTheme);
         addToggle("Minimap", AmethystFinderUiConfig.isMinimapEnabled(), x + w + 12, y, w,
                 AmethystFinderUiConfig::toggleMinimap);
         addToggle("Player dots", AmethystFinderUiConfig.isMinimapShowEntities(), x, y + step, w,
@@ -340,6 +355,14 @@ public final class AmethystFinderMenuScreen extends Screen {
         addAction("Block ESP colour preset", x + w + 12, y + step, w, this::cycleEnabledBlockColours);
         addAction("Refresh Block ESP scan", x, y + step * 2, w,
                 BlockEspScanner::rescanLoadedChunks);
+        addToggle("Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled(),
+                x + w + 12, y + step * 2, w, ClientExtrasModules::toggleCoordinatesHud);
+        addToggle("Armour HUD", ClientExtrasModules.isArmourHudEnabled(),
+                x, y + step * 3, w, ClientExtrasModules::toggleArmourHud);
+        addToggle("Totem counter", ClientExtrasModules.isTotemCounterEnabled(),
+                x + w + 12, y + step * 3, w, ClientExtrasModules::toggleTotemCounter);
+        addToggle("Threat counter", ClientExtrasModules.isThreatCounterEnabled(),
+                x, y + step * 4, w, ClientExtrasModules::toggleThreatCounter);
     }
 
     private void initSettings(int x, int y, int w, int step) {
@@ -462,7 +485,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             int y = button.getY();
             int width = button.getWidth();
             int height = button.getHeight();
-            String rawLabel = button.getMessage().getString();
+            String rawLabel = buttonLabels.getOrDefault(button, "");
             boolean hovered = mouseX >= x && mouseX < x + width
                     && mouseY >= y && mouseY < y + height;
 
@@ -488,6 +511,11 @@ public final class AmethystFinderMenuScreen extends Screen {
                     : theme.text();
 
             int leftInset = x < 130 ? 7 : 5;
+            // Controls outside the safe inner window are not painted.
+            if (x < 12 || x + width > this.width - 12
+                    || y < 54 || y + height > this.height - 42) {
+                continue;
+            }
             graphics.drawString(this.font, shown, x + leftInset,
                     y + (height - 8) / 2, colour);
         }

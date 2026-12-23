@@ -1,0 +1,169 @@
+package dev.zackiboy.amethystfinder;
+
+import java.util.List;
+import java.util.Locale;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Small client-side quality-of-life and information modules.
+ * All counters use entities and inventory data already available to this client.
+ */
+public final class ClientExtrasModules {
+    private static boolean zoomEnabled;
+    private static int previousFov = 70;
+
+    private static boolean coordinatesHudEnabled;
+    private static boolean armourHudEnabled;
+    private static boolean totemCounterEnabled;
+    private static boolean threatCounterEnabled;
+
+    private static int nearbyThreats;
+    private static int ticksUntilThreatRefresh;
+
+    private ClientExtrasModules() {}
+
+    public static boolean isZoomEnabled() {
+        return zoomEnabled;
+    }
+
+    public static void toggleZoom(Minecraft client) {
+        if (client == null || client.options == null) return;
+
+        if (!zoomEnabled) {
+            previousFov = client.options.fov().get();
+            zoomEnabled = true;
+            client.options.fov().set(30);
+        } else {
+            restoreZoom(client);
+        }
+    }
+
+    public static void restoreZoom(Minecraft client) {
+        if (client != null && client.options != null && zoomEnabled) {
+            client.options.fov().set(previousFov);
+        }
+        zoomEnabled = false;
+    }
+
+    public static boolean isCoordinatesHudEnabled() {
+        return coordinatesHudEnabled;
+    }
+
+    public static void toggleCoordinatesHud() {
+        coordinatesHudEnabled = !coordinatesHudEnabled;
+    }
+
+    public static boolean isArmourHudEnabled() {
+        return armourHudEnabled;
+    }
+
+    public static void toggleArmourHud() {
+        armourHudEnabled = !armourHudEnabled;
+    }
+
+    public static boolean isTotemCounterEnabled() {
+        return totemCounterEnabled;
+    }
+
+    public static void toggleTotemCounter() {
+        totemCounterEnabled = !totemCounterEnabled;
+    }
+
+    public static boolean isThreatCounterEnabled() {
+        return threatCounterEnabled;
+    }
+
+    public static void toggleThreatCounter() {
+        threatCounterEnabled = !threatCounterEnabled;
+    }
+
+    public static void tick(Minecraft client) {
+        if (client == null || client.player == null || client.level == null) {
+            nearbyThreats = 0;
+            ticksUntilThreatRefresh = 0;
+            return;
+        }
+
+        if (zoomEnabled && client.options != null
+                && client.options.fov().get() != 30) {
+            client.options.fov().set(30);
+        }
+
+        if (ticksUntilThreatRefresh-- <= 0) {
+            Player player = client.player;
+            List<Monster> monsters = client.level.getEntitiesOfClass(
+                    Monster.class, player.getBoundingBox().inflate(32.0),
+                    monster -> monster.isAlive() && !monster.isRemoved());
+            nearbyThreats = monsters.size();
+            ticksUntilThreatRefresh = 10;
+        }
+    }
+
+    public static void renderHud(GuiGraphics graphics, Minecraft client) {
+        if (client == null || client.player == null || client.level == null
+                || client.options.hideGui) {
+            return;
+        }
+
+        Player player = client.player;
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int y = 8;
+        int right = screenWidth - 8;
+
+        if (coordinatesHudEnabled) {
+            BlockPos pos = player.blockPosition();
+            String direction = player.getDirection().getName().toUpperCase(Locale.ROOT);
+            String line = "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ()
+                    + "   " + direction;
+            y = drawRight(graphics, client, line, right, y, 0xFF9BD5FF);
+        }
+
+        if (armourHudEnabled) {
+            String line = "ARMOUR  " + durability(player.getItemBySlot(EquipmentSlot.HEAD))
+                    + "  " + durability(player.getItemBySlot(EquipmentSlot.CHEST))
+                    + "  " + durability(player.getItemBySlot(EquipmentSlot.LEGS))
+                    + "  " + durability(player.getItemBySlot(EquipmentSlot.FEET));
+            y = drawRight(graphics, client, line, right, y, 0xFFE7EAF2);
+        }
+
+        if (totemCounterEnabled) {
+            int count = 0;
+            for (int slot = 0; slot < 36; slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (stack.is(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+            }
+            ItemStack offhand = player.getOffhandItem();
+            if (offhand.is(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+            y = drawRight(graphics, client, "TOTEMS  " + count,
+                    right, y, count > 0 ? 0xFF8DE0AE : 0xFFFF9B9B);
+        }
+
+        if (threatCounterEnabled) {
+            y = drawRight(graphics, client, "HOSTILE MOBS  " + nearbyThreats + "  (32 blocks)",
+                    right, y, nearbyThreats > 0 ? 0xFFFFC078 : 0xFFB8C0CE);
+        }
+    }
+
+    private static int drawRight(GuiGraphics graphics, Minecraft client,
+                                 String text, int right, int y, int colour) {
+        int x = Math.max(8, right - client.font.width(text));
+        graphics.drawString(client.font, text, x, y, colour, true);
+        return y + 12;
+    }
+
+    private static String durability(ItemStack stack) {
+        if (stack.isEmpty()) return "—";
+        if (stack.getMaxDamage() <= 0) return "OK";
+        int remaining = stack.getMaxDamage() - stack.getDamageValue();
+        int percent = Math.max(0, Math.round(remaining * 100.0F / stack.getMaxDamage()));
+        return percent + "%";
+    }
+}

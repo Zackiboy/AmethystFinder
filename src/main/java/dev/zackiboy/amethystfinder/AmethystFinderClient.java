@@ -76,6 +76,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             FreecamModules.tick(client);
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
+            ClientExtrasModules.tick(client);
         });
 
         HudElementRegistry.addLast(
@@ -181,6 +182,13 @@ public final class AmethystFinderClient implements ClientModInitializer {
                                 left + 6, top + 23, 0xFFFFFFFF, true);
                     }
                 });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("amethystfinder", "client_extras_hud"),
+                (graphics, deltaTracker) ->
+                        ClientExtrasModules.renderHud(graphics, Minecraft.getInstance()));
+
+        ClientLifecycleEvents.CLIENT_STOPPING.register(ClientExtrasModules::restoreZoom);
     }
 
     private static void handleWorldChange(Level level) {
