@@ -247,7 +247,9 @@ public final class AmethystFinderRenderer {
 
             drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
                     red, green, blue, alpha);
-            drawMobLabel(client, mob, matrices, camera, commandQueue, colour);
+            if (ReconModules.areMobLabelsEnabled()) {
+                drawMobLabel(client, mob, matrices, camera, commandQueue, colour);
+            }
         }
     }
 
