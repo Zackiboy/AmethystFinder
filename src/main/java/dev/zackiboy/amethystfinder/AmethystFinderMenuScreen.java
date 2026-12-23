@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -67,10 +69,10 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        int sidebarX = 16;
+        int sidebarX = 18;
         int sidebarY = 62;
-        int sidebarWidth = 102;
-        int sidebarStep = 22;
+        int sidebarWidth = 98;
+        int sidebarStep = 24;
 
         for (int i = 0; i < CATEGORIES.length; i++) {
             String item = CATEGORIES[i];
@@ -78,14 +80,14 @@ public final class AmethystFinderMenuScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(
                             (item.equals(category) ? "» " : "") + item),
                     button -> switchTo(item))
-                    .bounds(sidebarX, y, sidebarWidth, 23).build());
+                    .bounds(sidebarX, y, sidebarWidth, 22).build());
         }
 
-        int contentX = 132;
-        int contentWidth = Math.max(180, this.width - contentX - 18);
-        int rowY = 92;
-        int rowStep = 31;
-        int halfWidth = Math.max(80, (contentWidth - 14) / 2);
+        int contentX = 150;
+        int contentWidth = Math.max(180, this.width - contentX - 40);
+        int rowY = 94;
+        int rowStep = 32;
+        int halfWidth = Math.max(80, (contentWidth - 12) / 2);
 
         switch (category) {
             case "Home" -> initHome(contentX, rowY, halfWidth, rowStep);
@@ -105,7 +107,7 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Close  [ESC]"),
                 button -> Minecraft.getInstance().setScreen(parent))
-                .bounds(this.width - 116, this.height - 30, 100, 20).build());
+                .bounds(this.width - 118, this.height - 31, 102, 22).build());
     }
 
     private void initHome(int x, int y, int w, int step) {
@@ -403,7 +405,6 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void renderClickGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
 
-        // Krypton-inspired compact dark client window.
         graphics.fill(0, 0, this.width, this.height, 0xA9000000);
         int left = 12;
         int top = 12;
@@ -411,26 +412,36 @@ public final class AmethystFinderMenuScreen extends Screen {
         int bottom = this.height - 12;
         int sidebarRight = 126;
 
-        graphics.fill(left, top, right, bottom, 0xFF0D0F14);
-        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, 0xFF151820);
-        graphics.fill(left + 1, top + 1, right - 1, 48, 0xFF191C25);
-        graphics.fill(left + 1, 49, sidebarRight, bottom - 1, 0xFF11141B);
-        graphics.fill(sidebarRight, 49, sidebarRight + 1, bottom - 1, 0xFF292D38);
-        graphics.fill(left + 1, top + 1, right - 1, top + 3, theme.accent());
+        fillRoundedRect(graphics, left - 2, top - 1, right + 2, bottom + 2,
+                0xD5000000, 14);
+        fillRoundedRect(graphics, left, top, right, bottom, 0xFF41495A, 13);
+        fillRoundedRect(graphics, left + 1, top + 1, right - 1, bottom - 1,
+                0xFF10131A, 12);
+        fillRoundedRect(graphics, left + 2, top + 2, right - 2, 50,
+                0xFF1B202B, 11);
+        fillRoundedRect(graphics, left + 2, 49, sidebarRight, bottom - 2,
+                0xFF151923, 9);
+        fillRoundedRect(graphics, 136, 57, right - 8, bottom - 42,
+                0xFF202532, 9);
+        fillRoundedRect(graphics, 137, 58, right - 9, bottom - 43,
+                0xFF171C26, 8);
+        fillRoundedRect(graphics, left + 3, top + 2, right - 3, top + 5,
+                theme.accent(), 2);
 
-        // Brand block and header status.
-        graphics.fill(24, 21, 27, 42, theme.accent());
-        graphics.drawString(this.font, "SHADOW", 34, 20, 0xFFF4F2FF);
-        graphics.drawString(this.font, "CLIENT", 34, 32, theme.accent());
-        graphics.drawString(this.font, "1.21.11  /  FABRIC", 108, 27, 0xFF777F91);
-        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT), 144, 19, 0xFFF4F2FF);
-        graphics.drawString(this.font, "Modules and settings", 144, 32, 0xFF8991A3);
-        graphics.fill(right - 116, 21, right - 18, 39, 0xFF222631);
-        graphics.drawString(this.font, "CLICKGUI  •  ON", right - 105, 27, theme.accentSecondary());
+        fillRoundedRect(graphics, 23, 20, 28, 43, theme.accent(), 3);
+        graphics.drawString(this.font, "SHADOW", 36, 20, 0xFFF4F2FF);
+        graphics.drawString(this.font, "CLIENT", 36, 32, theme.accent());
+        graphics.drawString(this.font, "1.21.11  /  FABRIC", 111, 27, 0xFF8992A5);
+        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT), 150, 18, 0xFFF4F2FF);
+        graphics.drawString(this.font, "MODULES  /  SETTINGS", 150, 32, 0xFF8992A5);
+        fillRoundedRect(graphics, right - 125, 20, right - 17, 40,
+                0xFF2A3040, 9);
+        fillRoundedRect(graphics, right - 116, 27, right - 109, 34,
+                theme.accent(), 3);
+        graphics.drawString(this.font, "CLICKGUI  ACTIVE", right - 102, 27,
+                theme.accentSecondary());
 
-        // Content surface.
-        graphics.fill(136, 57, right - 10, bottom - 42, 0xFF171A22);
-        graphics.fill(136, 57, right - 10, 58, theme.accent());
+        renderControlGroups(graphics, theme);
 
         switch (category) {
             case "Home" -> renderHome(graphics, theme);
@@ -448,13 +459,125 @@ public final class AmethystFinderMenuScreen extends Screen {
             default -> renderHome(graphics, theme);
         }
 
-        graphics.drawString(this.font, "O  MENU", 140, this.height - 29, 0xFF858C9D);
-        graphics.drawString(this.font, "ESC  CLOSE", 210, this.height - 29, 0xFF858C9D);
+        graphics.drawString(this.font, "O  MENU", 142, this.height - 28, 0xFF929BAC);
+        graphics.drawString(this.font, "ESC  CLOSE", 211, this.height - 28, 0xFF929BAC);
         graphics.drawString(this.font, "THEME  " + theme.name().toUpperCase(Locale.ROOT),
-                right - 150, this.height - 29, theme.accentSecondary());
+                right - 154, this.height - 28, theme.accentSecondary());
 
         super.render(graphics, mouseX, mouseY, partialTick);
         renderKryptonButtonSkins(graphics, mouseX, mouseY, theme);
+    }
+
+    /** Draws rounded horizontal trays behind rows of related module/settings controls. */
+    private void renderControlGroups(GuiGraphics graphics, AmethystFinderUiConfig.Theme theme) {
+        Map<Integer, List<Button>> rows = new HashMap<>();
+        for (var child : children()) {
+            if (!(child instanceof Button button) || button.getX() < 130
+                    || button.getY() > this.height - 38) {
+                continue;
+            }
+            rows.computeIfAbsent(button.getY(), ignored -> new ArrayList<>()).add(button);
+        }
+
+        for (Map.Entry<Integer, List<Button>> entry : rows.entrySet()) {
+            List<Button> row = entry.getValue();
+            row.sort(Comparator.comparingInt(Button::getX));
+            int x1 = row.get(0).getX() - 5;
+            int y1 = entry.getKey() - 4;
+            int x2 = row.stream().mapToInt(b -> b.getX() + b.getWidth()).max().orElse(x1) + 5;
+            int y2 = row.stream().mapToInt(b -> b.getY() + b.getHeight()).max().orElse(y1) + 4;
+
+            if (category.equals("Sounds") && entry.getKey() >= 94
+                    && entry.getKey() < 94 + SOUND_PAGE_SIZE * 26) {
+                x2 = this.width - 25;
+            }
+
+            fillRoundedRect(graphics, x1, y1 + 1, x2, y2 + 1, 0x68000000, 9);
+            fillRoundedRect(graphics, x1, y1, x2, y2, 0xFF303848, 9);
+            fillRoundedRect(graphics, x1 + 1, y1 + 1, x2 - 1, y2 - 1,
+                    0xFF1D232F, 8);
+            fillRoundedRect(graphics, x1 + 2, y1 + 5, x1 + 4, y2 - 5,
+                    theme.accent(), 1);
+        }
+    }
+
+    /** Custom rounded button skins keep vanilla hitboxes and click behaviour intact. */
+    private void renderKryptonButtonSkins(GuiGraphics graphics, int mouseX, int mouseY,
+                                           AmethystFinderUiConfig.Theme theme) {
+        for (var child : children()) {
+            if (!(child instanceof Button button)) continue;
+
+            int x = button.getX();
+            int y = button.getY();
+            int width = button.getWidth();
+            int height = button.getHeight();
+            String rawLabel = button.getMessage().getString();
+            boolean hovered = mouseX >= x && mouseX < x + width
+                    && mouseY >= y && mouseY < y + height;
+
+            boolean selected = rawLabel.startsWith("»");
+            boolean enabled = rawLabel.endsWith(": ON") || rawLabel.equals("ON");
+            boolean disabled = rawLabel.endsWith(": OFF") || rawLabel.equals("OFF");
+            boolean close = rawLabel.startsWith("Close");
+
+            int border = selected ? theme.accent()
+                    : hovered ? theme.accentSecondary() : 0xFF3A4354;
+            int fill = selected ? 0xFF302744
+                    : enabled ? 0xFF203B35
+                    : disabled ? 0xFF252A35
+                    : close ? 0xFF3A2630
+                    : hovered ? 0xFF30394A : 0xFF252C39;
+
+            fillRoundedRect(graphics, x, y, x + width, y + height, border, 8);
+            fillRoundedRect(graphics, x + 1, y + 1, x + width - 1, y + height - 1,
+                    fill, 7);
+
+            if (selected) {
+                fillRoundedRect(graphics, x + 5, y + 5, x + 8, y + height - 5,
+                        theme.accent(), 2);
+            }
+            if (enabled) {
+                fillRoundedRect(graphics, x + width - 10, y + 7,
+                        x + width - 5, y + height - 7, 0xFF72E5B0, 3);
+            }
+
+            String label = selected ? rawLabel.substring(1).trim() : rawLabel;
+            String shown = label;
+            int maxTextWidth = width - 18;
+            if (font.width(shown) > maxTextWidth) {
+                while (shown.length() > 3 && font.width(shown + "…") > maxTextWidth) {
+                    shown = shown.substring(0, shown.length() - 1);
+                }
+                shown += "…";
+            }
+
+            int textColour = selected ? 0xFFFFFFFF : 0xFFE8ECF5;
+            if (enabled) textColour = 0xFF9AF0C5;
+            if (disabled) textColour = 0xFFAAB1C0;
+            if (close) textColour = 0xFFFFA0AB;
+
+            int textCenter = x + width / 2 - (enabled ? 2 : 0);
+            graphics.drawCenteredString(this.font, shown, textCenter,
+                    y + (height - 8) / 2, textColour);
+        }
+    }
+
+    /** Rounded rectangle helper built from scanlines; no texture dependencies. */
+    private static void fillRoundedRect(GuiGraphics graphics, int left, int top,
+                                        int right, int bottom, int color, int radius) {
+        if (right <= left || bottom <= top) return;
+        int r = Math.max(0, Math.min(radius, Math.min((right - left) / 2, (bottom - top) / 2)));
+        if (r == 0) {
+            graphics.fill(left, top, right, bottom, color);
+            return;
+        }
+        graphics.fill(left, top + r, right, bottom - r, color);
+        for (int row = 0; row < r; row++) {
+            double offset = r - row - 0.5;
+            int inset = (int) Math.ceil(r - Math.sqrt(r * r - offset * offset));
+            graphics.fill(left + inset, top + row, right - inset, top + row + 1, color);
+            graphics.fill(left + inset, bottom - row - 1, right - inset, bottom - row, color);
+        }
     }
 
     /**

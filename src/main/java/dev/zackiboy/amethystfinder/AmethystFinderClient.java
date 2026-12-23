@@ -1,5 +1,7 @@
 package dev.zackiboy.amethystfinder;
 
+import java.util.List;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -7,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /** Client entry point for AmethystFinder. */
@@ -79,10 +82,105 @@ public final class AmethystFinderClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath("amethystfinder", "hud"),
                 (graphics, deltaTracker) -> {
                     Minecraft client = Minecraft.getInstance();
-                    ShadowHudRenderer.render(graphics, client);
-                    AmethystFinderMinimap.render(graphics, client);
+                    if (client.level != null && client.player != null) {
+                        AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
+                        graphics.drawString(client.font, "Shadow Client", 8, 8, theme.accent(), true);
+                        AmethystFinderMinimap.render(graphics, client);
+                    }
                 });
 
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("amethystfinder", "pvp_hud"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (!AmethystFinderPvpToolkitScreen.isHudEnabled()
+                            || client.level == null || client.player == null) {
+                        return;
+                    }
+                    var player = client.player;
+                    int cooldown = Math.round(player.getAttackStrengthScale(0.0F) * 100.0F);
+                    graphics.fill(7, 26, 178, 66, 0xB9101726);
+                    graphics.fill(7, 26, 178, 28, 0xFFFF70D2);
+                    graphics.drawString(client.font,
+                            "HP " + Math.round(player.getHealth() * 10.0F) / 10.0F
+                                    + "   ARM " + player.getArmorValue(),
+                            13, 34, 0xFFFFFFFF, true);
+                    graphics.drawString(client.font, "Attack cooldown " + cooldown + "%",
+                            13, 49, cooldown >= 100 ? 0xFF55DD88 : 0xFFFFFFFF, true);
+                    if (client.crosshairPickEntity instanceof Player target && target != player) {
+                        graphics.drawString(client.font,
+                                target.getName().getString() + "  "
+                                        + Math.round(target.getHealth() * 10.0F) / 10.0F + " HP",
+                                13, 58, 0xFFFFD36B, true);
+                    }
+                });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("amethystfinder", "player_radar"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (!CombatAssistModules.isPlayerRadarEnabled()
+                            || client.level == null || client.player == null) {
+                        return;
+                    }
+
+                    List<Player> nearby = CombatAssistModules.getNearbyPlayers(client);
+                    int visible = Math.min(6, nearby.size());
+                    int left = 7;
+                    int top = 75;
+                    int bottom = top + 20 + visible * 13;
+                    graphics.fill(left, top, 190, bottom, 0xB9101726);
+                    graphics.fill(left, top, 190, top + 2, 0xFF55DDFF);
+                    graphics.drawString(client.font,
+                            "PLAYER RADAR  " + visible + "/" + nearby.size()
+                                    + "  (" + CombatAssistModules.getRadarRange() + "b)",
+                            left + 6, top + 6, 0xFF55DDFF, true);
+
+                    for (int i = 0; i < visible; i++) {
+                        Player other = nearby.get(i);
+                        String name = other.getName().getString();
+                        if (name.length() > 14) {
+                            name = name.substring(0, 11) + "...";
+                        }
+                        int distance = Math.round(client.player.distanceTo(other));
+                        String line = name + "  " + CombatAssistModules.directionTo(client.player, other)
+                                + "  " + distance + "b  " + Math.round(other.getHealth()) + "HP";
+                        graphics.drawString(client.font, line, left + 6, top + 21 + i * 13,
+                                0xFFFFFFFF, true);
+                    }
+                });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("amethystfinder", "base_finder_hud"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (!BaseFinderModules.isHudEnabled()
+                            || client.level == null || client.player == null) {
+                        return;
+                    }
+
+                    int left = 7;
+                    int top = 160;
+                    graphics.fill(left, top, 230, top + 42, 0xB9101726);
+                    graphics.fill(left, top, 230, top + 2, 0xFF55DDFF);
+                    graphics.drawString(client.font,
+                            "STORAGE HUNT  " + BaseFinderModules.getStorageCount()
+                                    + " containers  /  " + BaseFinderModules.getBaseClueCount() + " clues",
+                            left + 6, top + 7, 0xFF55DDFF, true);
+
+                    var nearest = BaseFinderModules.getNearestStorage();
+                    if (nearest == null) {
+                        graphics.drawString(client.font, "No scanned storage in loaded chunks.",
+                                left + 6, top + 23, 0xFFFFFFFF, true);
+                    } else {
+                        int distance = Math.round((float) Math.sqrt(
+                                client.player.blockPosition().distSqr(nearest)));
+                        graphics.drawString(client.font,
+                                "Nearest: " + nearest.getX() + " " + nearest.getY() + " "
+                                        + nearest.getZ() + "  (" + distance + "m)",
+                                left + 6, top + 23, 0xFFFFFFFF, true);
+                    }
+                });
     }
 
     private static void handleWorldChange(Level level) {
