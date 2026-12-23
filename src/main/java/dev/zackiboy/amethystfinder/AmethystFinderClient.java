@@ -94,9 +94,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     }
                 });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+        ClientLifecycleEvents.CLIENT_STOPPING.register(() -> {
             ClientExtrasModules.restoreZoom();
-            FlyModules.disable(client);
+            FlyModules.disable(Minecraft.getInstance());
             BoatFlyModules.disable();
         });
     }
