@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 /** Read-only PvP status page and optional compact combat HUD. */
 public final class AmethystFinderPvpToolkitScreen extends Screen {
     private static boolean hudEnabled;
+    private static boolean showTargetDetails = true;
 
     public AmethystFinderPvpToolkitScreen() {
         super(Component.literal("PvP Toolkit"));
@@ -19,6 +20,9 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
     public static boolean isHudEnabled() {
         return hudEnabled;
     }
+
+    public static boolean isShowTargetDetails() { return showTargetDetails; }
+    public static void toggleTargetDetails() { showTargetDetails = !showTargetDetails; }
 
     public static void toggleHud() {
         hudEnabled = !hudEnabled;

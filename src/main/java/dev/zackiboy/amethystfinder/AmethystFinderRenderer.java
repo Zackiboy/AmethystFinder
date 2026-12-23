@@ -30,7 +30,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 public final class AmethystFinderRenderer {
     private static final double MAX_MARKER_DISTANCE_SQUARED = 192.0 * 192.0;
     private static final int CIRCLE_SEGMENTS = 64;
-    private static final float RADIUS = 7.35f;
     private static final Set<Long> DUG_CHUNKS = ConcurrentHashMap.newKeySet();
 
     private AmethystFinderRenderer() {
@@ -92,7 +91,7 @@ public final class AmethystFinderRenderer {
             // Heightmap is read only for the chunk already represented by a detected cluster.
             int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
             drawShadowMarker(lines, pose, camera, centerX, surfaceY + 0.12, centerZ,
-                    RADIUS, AmethystFinderConfig.getMarkerColor());
+                    AmethystFinderConfig.getMarkerRadius(), AmethystFinderConfig.getMarkerColor());
         }
         }
 

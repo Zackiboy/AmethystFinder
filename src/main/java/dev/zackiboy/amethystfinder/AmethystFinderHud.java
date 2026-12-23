@@ -243,6 +243,11 @@ public final class AmethystFinderHud {
                     lines.add("HP " + Math.round(player.getHealth() * 10.0F) / 10.0F
                             + " | ARM " + player.getArmorValue() + " | ATK " + cooldown + "%");
                 }
+                if (AmethystFinderPvpToolkitScreen.isShowTargetDetails()
+                        && client.crosshairPickEntity instanceof Player target && target != player) {
+                    lines.add("Target " + target.getName().getString()
+                            + " | " + Math.round(player.distanceTo(target)) + "b");
+                }
                 if (CombatAssistModules.isPlayerRadarEnabled()) {
                     List<Player> nearby = CombatAssistModules.getNearbyPlayers(client);
                     lines.add("Radar: " + Math.min(6, nearby.size()) + "/" + nearby.size()
@@ -257,10 +262,13 @@ public final class AmethystFinderHud {
             }
             case "base_finding" -> {
                 if (BaseFinderModules.isHudEnabled()) {
-                    lines.add("Storage " + BaseFinderModules.getStorageCount()
-                            + " | clues " + BaseFinderModules.getBaseClueCount());
+                    if (BaseFinderModules.isHudShowCounts()) {
+                        lines.add("Storage " + BaseFinderModules.getStorageCount()
+                                + " | clues " + BaseFinderModules.getBaseClueCount()
+                                + " | advanced " + BaseFinderModules.getAdvancedBaseClueCount());
+                    }
                     BlockPos nearest = BaseFinderModules.getNearestStorage();
-                    if (nearest != null) {
+                    if (BaseFinderModules.isHudShowNearest() && nearest != null) {
                         int distance = Math.round((float) Math.sqrt(
                                 player.blockPosition().distSqr(nearest)));
                         lines.add("Near " + nearest.getX() + " " + nearest.getY() + " "
