@@ -628,12 +628,17 @@ public final class AmethystFinderMenuScreen extends Screen {
         int render(int x, int y, int width);
     }
 
+    @FunctionalInterface
+    private interface ModuleSettingsAction {
+        void render(int x, int y, int width);
+    }
+
     /** Convenience overload for a settings panel that occupies one row. */
     private int addModuleRow(String id, String label, boolean enabled, Runnable toggle,
-                             int x, int y, int width, Runnable settings) {
+                             int x, int y, int width, ModuleSettingsAction settings) {
         return addModuleRow(id, label, enabled, toggle, x, y, width,
                 (sx, sy, sw) -> {
-                    settings.run();
+                    settings.render(sx, sy, sw);
                     return sy + 26;
                 });
     }
