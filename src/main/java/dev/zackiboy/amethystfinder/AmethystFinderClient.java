@@ -70,6 +70,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             CombatAssistModules.tick(client);
             AdvancedPvPModules.tick(client);
             UtilityAutomationModules.tick(client);
+            ServerAutomationModules.tick(client);
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
         });
