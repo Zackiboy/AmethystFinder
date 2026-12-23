@@ -267,7 +267,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int colourX = x + contentWidth - colourWidth;        for (int i = start; i < end; i++) {
             BlockEntry entry = ALL_BLOCKS.get(i);
             int row = i - start;
-            int rowY = y + row * 26;
+            int rowY = y + 32 + row * 26;
             addTextButton(Button.builder(Component.literal(
                             BlockEspConfig.isEnabled(entry.id()) ? "ON" : "OFF"),
                     button -> {
@@ -776,7 +776,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxLabelWidth = Math.max(16, labelRight - labelX);
 
         g.drawString(this.font, "PAGE " + (page + 1) + " / " + pages
-                + "   ENABLED " + BlockEspConfig.enabledBlocks().size(), x, 115, t.accentSecondary());
+                + "   ENABLED " + BlockEspConfig.enabledBlocks().size(), x, 148, t.accentSecondary());
 
         for (int i = start; i < end; i++) {
             BlockEntry entry = ALL_BLOCKS.get(i);
@@ -813,7 +813,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 shown = shown.substring(0, shown.length() - 1);
             }
             if (!shown.equals(id)) shown += "…";
-            int rowTop = 128 + (i - start) * 26;
+            int rowTop = 160 + (i - start) * 26;
             g.drawString(this.font, shown, x + 62, rowTop + 6,
                     SoundFinderConfig.isEnabled(id) ? t.text() : t.muted());
         }
