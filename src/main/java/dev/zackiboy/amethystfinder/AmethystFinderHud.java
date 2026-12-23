@@ -115,6 +115,8 @@ public final class AmethystFinderHud {
         return switch (id) {
             case "auto_totem", "freecam", "free_look" -> 3;
             case "boat_fly" -> 2;
+            case "player_esp", "mob_esp" -> 2;
+            case "block_esp" -> 1;
             default -> 1;
         };
     }
@@ -196,6 +198,13 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks";
             case "surround" -> "Placement delay: " + CombatModules.getActionDelayTicks() + " ticks";
             case "block_refill" -> "Refill threshold: " + AutoRefill.getThreshold();
+            case "player_esp" -> index == 0
+                    ? "ESP colour: " + ReconModules.getEspColourName()
+                    : "Tracers: " + onOff(ReconModules.isTracersEnabled());
+            case "mob_esp" -> index == 0
+                    ? "ESP colour: " + ReconModules.getEspColourName()
+                    : "Mob labels: " + onOff(ReconModules.areMobLabelsEnabled());
+            case "block_esp" -> "Open block list and colours";
             default -> "No extra settings";
         };
     }
@@ -226,6 +235,15 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> AntiSpectatorMonitor.cycleRadius();
             case "surround" -> CombatModules.cycleActionDelayTicks();
             case "block_refill" -> AutoRefill.cycleThreshold();
+            case "player_esp" -> {
+                if (index == 0) ReconModules.cycleEspColour();
+                else ReconModules.toggleTracers();
+            }
+            case "mob_esp" -> {
+                if (index == 0) ReconModules.cycleEspColour();
+                else ReconModules.toggleMobLabels();
+            }
+            case "block_esp" -> client.setScreen(new BlockEspScreen());
             default -> { }
         }
     }
@@ -364,7 +382,6 @@ public final class AmethystFinderHud {
             );
             case "render" -> List.of(
                     new ModuleEntry("player_esp", "Player ESP", ReconModules.isPlayerEspEnabled()),
-                    new ModuleEntry("player_tracers", "Player Tracers", ReconModules.isTracersEnabled()),
                     new ModuleEntry("mob_esp", "Mob ESP", ReconModules.isMobEspEnabled()),
                     new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
                     new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
@@ -410,7 +427,8 @@ public final class AmethystFinderHud {
             case "auto_totem" -> index < 2;
             case "freecam" -> true;
             case "boat_fly", "free_look" -> true;
-            case "fly", "player_radar", "spectator_alerts", "surround", "block_refill" -> true;
+            case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
+                    "player_esp", "mob_esp", "block_esp" -> true;
             default -> false;
         };
     }
