@@ -1,38 +1,111 @@
 package dev.zackiboy.amethystfinder;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
-/** Key mappings are registered with Minecraft so players can rebind them in Controls. */
+/** All Shadow Client hotkeys, registered in Minecraft's Controls screen. */
 public final class AmethystFinderKeybinds {
     private static KeyMapping.Category category;
-    private static KeyMapping openMenu;
-    private static KeyMapping toggleMinimap;
-    private static KeyMapping toggleCombatHud;
-    private static KeyMapping usePearl;
-    private static KeyMapping swapElytra;
-    private static KeyMapping toggleFreecam;
-
+    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam;
+    private static final Map<String, KeyMapping> MODULE_TOGGLES = new LinkedHashMap<>();
     private AmethystFinderKeybinds() {}
 
     public static void register() {
-        category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("amethystfinder", "general"));
-        openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
-        toggleMinimap = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.toggle_minimap", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
-        toggleCombatHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.toggle_combat_hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
-        usePearl = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.use_pearl", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, category));
-        swapElytra = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.swap_elytra", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
-        toggleFreecam = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.toggle_freecam", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
+        category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("amethystfinder", "general"));
+        openMenu = register("key.amethystfinder.open_menu", GLFW.GLFW_KEY_O);
+        toggleMinimap = register("key.amethystfinder.toggle_minimap", GLFW.GLFW_KEY_M);
+        toggleCombatHud = register("key.amethystfinder.toggle_combat_hud", GLFW.GLFW_KEY_H);
+        usePearl = register("key.amethystfinder.use_pearl", GLFW.GLFW_KEY_P);
+        swapElytra = register("key.amethystfinder.swap_elytra", GLFW.GLFW_KEY_X);
+        toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_F7);
+        registerModule("shadow_client", "key.amethystfinder.toggle_shadow_client", GLFW.GLFW_KEY_F6);
+        registerModule("surface_markers", "key.amethystfinder.toggle_surface_markers", GLFW.GLFW_KEY_KP_0);
+        registerModule("auto_totem", "key.amethystfinder.toggle_auto_totem", GLFW.GLFW_KEY_KP_1);
+        registerModule("spectator_alerts", "key.amethystfinder.toggle_spectator_alerts", GLFW.GLFW_KEY_KP_2);
+        registerModule("player_radar", "key.amethystfinder.toggle_player_radar", GLFW.GLFW_KEY_KP_3);
+        registerModule("auto_crystal", "key.amethystfinder.toggle_auto_crystal", GLFW.GLFW_KEY_KP_4);
+        registerModule("auto_anchor", "key.amethystfinder.toggle_auto_anchor", GLFW.GLFW_KEY_KP_5);
+        registerModule("player_esp", "key.amethystfinder.toggle_player_esp", GLFW.GLFW_KEY_KP_6);
+        registerModule("player_tracers", "key.amethystfinder.toggle_player_tracers", GLFW.GLFW_KEY_KP_7);
+        registerModule("mob_esp", "key.amethystfinder.toggle_mob_esp", GLFW.GLFW_KEY_KP_8);
+        registerModule("name_protect", "key.amethystfinder.toggle_name_protect", GLFW.GLFW_KEY_KP_9);
+        registerModule("auto_sprint", "key.amethystfinder.toggle_auto_sprint", GLFW.GLFW_KEY_KP_DECIMAL);
+        registerModule("auto_firework", "key.amethystfinder.toggle_auto_firework", GLFW.GLFW_KEY_KP_DIVIDE);
+        registerModule("zoom", "key.amethystfinder.toggle_zoom", GLFW.GLFW_KEY_KP_MULTIPLY);
+        registerModule("auto_mine", "key.amethystfinder.toggle_auto_mine", GLFW.GLFW_KEY_KP_SUBTRACT);
+        registerModule("auto_tool", "key.amethystfinder.toggle_auto_tool", GLFW.GLFW_KEY_KP_ADD);
+        registerModule("auto_eat", "key.amethystfinder.toggle_auto_eat", GLFW.GLFW_KEY_PAGE_UP);
+        registerModule("auto_tpa", "key.amethystfinder.toggle_auto_tpa", GLFW.GLFW_KEY_PAGE_DOWN);
+        registerModule("storage_esp", "key.amethystfinder.toggle_storage_esp", GLFW.GLFW_KEY_HOME);
+        registerModule("base_clues", "key.amethystfinder.toggle_base_clues", GLFW.GLFW_KEY_END);
+        registerModule("storage_hud", "key.amethystfinder.toggle_storage_hud", GLFW.GLFW_KEY_INSERT);
+        registerModule("sus_chunk", "key.amethystfinder.toggle_sus_chunk", GLFW.GLFW_KEY_DELETE);
+        registerModule("surround", "key.amethystfinder.toggle_surround", GLFW.GLFW_KEY_LEFT_BRACKET);
+        registerModule("auto_refill", "key.amethystfinder.toggle_auto_refill", GLFW.GLFW_KEY_RIGHT_BRACKET);
+        registerModule("block_esp", "key.amethystfinder.toggle_block_esp", GLFW.GLFW_KEY_BACKSLASH);
+        registerModule("sound_finder", "key.amethystfinder.toggle_sound_finder", GLFW.GLFW_KEY_SEMICOLON);
+        registerModule("coordinates_hud", "key.amethystfinder.toggle_coordinates_hud", GLFW.GLFW_KEY_APOSTROPHE);
+        registerModule("armour_hud", "key.amethystfinder.toggle_armour_hud", GLFW.GLFW_KEY_COMMA);
+        registerModule("totem_counter", "key.amethystfinder.toggle_totem_counter", GLFW.GLFW_KEY_PERIOD);
+        registerModule("threat_counter", "key.amethystfinder.toggle_threat_counter", GLFW.GLFW_KEY_MINUS);
+    }
+
+    private static KeyMapping register(String translationKey, int defaultKey) {
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(translationKey, InputConstants.Type.KEYSYM, defaultKey, category));
+    }
+    private static void registerModule(String id, String translationKey, int defaultKey) {
+        MODULE_TOGGLES.put(id, register(translationKey, defaultKey));
+    }
+
+    public static void processModuleToggles(Minecraft client) {
+        for (Map.Entry<String, KeyMapping> entry : MODULE_TOGGLES.entrySet()) {
+            while (entry.getValue().consumeClick()) {
+                if (client == null || client.player == null || client.screen != null) continue;
+                toggleModule(entry.getKey(), client);
+            }
+        }
+    }
+
+    private static void toggleModule(String id, Minecraft client) {
+        switch (id) {
+            case "shadow_client" -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled());
+            case "surface_markers" -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible());
+            case "auto_totem" -> AutoTotem.setEnabled(!AutoTotem.isEnabled());
+            case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
+            case "player_radar" -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled());
+            case "auto_crystal" -> AutoCrystalModules.toggleEnabled();
+            case "auto_anchor" -> AutoAnchorMacro.toggleEnabled();
+            case "player_esp" -> ReconModules.togglePlayerEsp();
+            case "player_tracers" -> ReconModules.toggleTracers();
+            case "mob_esp" -> ReconModules.toggleMobEsp();
+            case "name_protect" -> ReconModules.toggleNameProtect();
+            case "auto_sprint" -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled());
+            case "auto_firework" -> UtilityAutomationModules.toggleAutoFirework();
+            case "zoom" -> ClientExtrasModules.toggleZoom(client);
+            case "auto_mine" -> UtilityAutomationModules.toggleAutoMine();
+            case "auto_tool" -> UtilityAutomationModules.toggleAutoTool();
+            case "auto_eat" -> UtilityAutomationModules.toggleAutoEat();
+            case "auto_tpa" -> ServerAutomationModules.toggleAutoTpa();
+            case "storage_esp" -> BaseFinderModules.toggleStorageEsp();
+            case "base_clues" -> BaseFinderModules.toggleBaseClues();
+            case "storage_hud" -> BaseFinderModules.toggleHud();
+            case "sus_chunk" -> SusChunkFinderConfig.setEnabled(!SusChunkFinderConfig.isEnabled());
+            case "surround" -> CombatModules.setSurroundEnabled(!CombatModules.isSurroundEnabled());
+            case "auto_refill" -> AutoRefill.setEnabled(!AutoRefill.isEnabled());
+            case "block_esp" -> BlockEspConfig.toggleModuleEnabled();
+            case "sound_finder" -> SoundFinderConfig.toggleModuleEnabled();
+            case "coordinates_hud" -> ClientExtrasModules.toggleCoordinatesHud();
+            case "armour_hud" -> ClientExtrasModules.toggleArmourHud();
+            case "totem_counter" -> ClientExtrasModules.toggleTotemCounter();
+            case "threat_counter" -> ClientExtrasModules.toggleThreatCounter();
+            default -> { }
+        }
     }
 
     public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }
@@ -41,14 +114,12 @@ public final class AmethystFinderKeybinds {
     public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
     public static boolean consumeElytraSwap() { return swapElytra != null && swapElytra.consumeClick(); }
     public static boolean consumeFreecam() { return toggleFreecam != null && toggleFreecam.consumeClick(); }
-
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
     public static String combatHudName() { return keyName(toggleCombatHud); }
     public static String pearlName() { return keyName(usePearl); }
     public static String elytraName() { return keyName(swapElytra); }
     public static String freecamName() { return keyName(toggleFreecam); }
-
     private static String keyName(KeyMapping mapping) {
         return mapping == null ? "Not registered" : mapping.getTranslatedKeyMessage().getString();
     }
