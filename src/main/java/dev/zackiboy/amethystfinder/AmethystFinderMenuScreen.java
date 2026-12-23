@@ -192,7 +192,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int start = page * SOUND_PAGE_SIZE;
         int end = Math.min(start + SOUND_PAGE_SIZE, SoundFinderConfig.getSoundIds().size());
 
-        int presetWidth = Math.max(68, (contentWidth - 12) / 4);
+        int presetWidth = Math.max(54, (contentWidth - 16) / 5);
         addRenderableWidget(Button.builder(Component.literal("Notes"),
                 button -> { SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.NOTE_BLOCKS); refresh(); })
                 .bounds(x, 62, presetWidth, 20).build());
@@ -202,9 +202,12 @@ public final class AmethystFinderMenuScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Interactables"),
                 button -> { SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.INTERACTABLES); refresh(); })
                 .bounds(x + (presetWidth + 4) * 2, 62, presetWidth, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("All"),
+                button -> { SoundFinderConfig.setAll(true); refresh(); })
+                .bounds(x + (presetWidth + 4) * 3, 62, presetWidth, 20).build());
         addRenderableWidget(Button.builder(Component.literal("None"),
                 button -> { SoundFinderConfig.setAll(false); refresh(); })
-                .bounds(x + (presetWidth + 4) * 3, 62, presetWidth, 20).build());
+                .bounds(x + (presetWidth + 4) * 4, 62, presetWidth, 20).build());
 
         for (int i = start; i < end; i++) {
             String id = SoundFinderConfig.getSoundIds().get(i);
