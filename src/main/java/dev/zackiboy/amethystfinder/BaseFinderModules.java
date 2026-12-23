@@ -18,6 +18,10 @@ public final class BaseFinderModules {
     private static final Set<String> STORAGE_IDS = collectIds(true);
     private static final Set<String> BASE_CLUE_IDS = collectIds(false);
     private static boolean hudEnabled;
+    private static int refreshTicks;
+    private static int cachedStorageCount;
+    private static int cachedClueCount;
+    private static BlockPos cachedNearestStorage;
 
     private BaseFinderModules() {}
 
@@ -91,12 +95,54 @@ public final class BaseFinderModules {
         hudEnabled = !hudEnabled;
     }
 
+    /** Refreshes the HUD snapshot at most twice per second on the client tick. */
+    public static void tick(Minecraft client) {
+        if (client.player == null || client.level == null) {
+            cachedStorageCount = 0;
+            cachedClueCount = 0;
+            cachedNearestStorage = null;
+            refreshTicks = 0;
+            return;
+        }
+        if (++refreshTicks < 10) {
+            return;
+        }
+        refreshTicks = 0;
+
+        int storageCount = 0;
+        int clueCount = 0;
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        BlockPos playerPos = client.player.blockPosition();
+
+        for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
+            String id = BuiltInRegistries.BLOCK.getKey(highlight.block()).toString();
+            if (STORAGE_IDS.contains(id)) {
+                storageCount++;
+                if (client.level.hasChunkAt(highlight.position())) {
+                    double distance = playerPos.distSqr(highlight.position());
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        nearest = highlight.position();
+                    }
+                }
+            }
+            if (BASE_CLUE_IDS.contains(id)) {
+                clueCount++;
+            }
+        }
+
+        cachedStorageCount = storageCount;
+        cachedClueCount = clueCount;
+        cachedNearestStorage = nearest;
+    }
+
     public static int getStorageCount() {
-        return countHighlights(STORAGE_IDS);
+        return cachedStorageCount;
     }
 
     public static int getBaseClueCount() {
-        return countHighlights(BASE_CLUE_IDS);
+        return cachedClueCount;
     }
 
     private static int countHighlights(Set<String> ids) {
@@ -110,25 +156,8 @@ public final class BaseFinderModules {
         return count;
     }
 
-    public static BlockPos getNearestStorage(Minecraft client) {
-        if (client.player == null || client.level == null) {
-            return null;
-        }
-        BlockPos player = client.player.blockPosition();
-        BlockPos nearest = null;
-        double nearestDistance = Double.MAX_VALUE;
-        for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
-            String id = BuiltInRegistries.BLOCK.getKey(highlight.block()).toString();
-            if (!STORAGE_IDS.contains(id) || !client.level.hasChunkAt(highlight.position())) {
-                continue;
-            }
-            double distance = player.distSqr(highlight.position());
-            if (distance < nearestDistance) {
-                nearestDistance = distance;
-                nearest = highlight.position();
-            }
-        }
-        return nearest;
+    public static BlockPos getNearestStorage() {
+        return cachedNearestStorage;
     }
 
     public static List<String> getStorageIds() {
