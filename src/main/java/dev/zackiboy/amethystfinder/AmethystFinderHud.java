@@ -22,7 +22,10 @@ public final class AmethystFinderHud {
     private static final int HEADER_HEIGHT = 18;
     private static final int MODULE_START = 22;
     private static final int ROW_HEIGHT = 10;
+    private static final int SETTING_HEIGHT = 10;
+    private static final int SETTING_GAP = 3;
     private static final int GAP = 8;
+    private static String expandedModuleId = "";
     private static final int DEFAULT_LEFT = 8;
 
     private AmethystFinderHud() {}
@@ -89,10 +92,164 @@ public final class AmethystFinderHud {
     }
 
     public static int panelHeight(String id, Minecraft client) {
-        int moduleCount = modules(id).size();
+        int bodyHeight = 0;
+        for (ModuleEntry module : modules(id)) {
+            bodyHeight += ROW_HEIGHT;
+            if (module.id().equals(expandedModuleId)) {
+                bodyHeight += SETTING_GAP + settingsCount(module.id()) * SETTING_HEIGHT;
+            }
+        }
         int details = detailLines(id, client).size();
-        return MODULE_START + moduleCount * ROW_HEIGHT
-                + (details == 0 ? 5 : 10 + details * ROW_HEIGHT);
+        return MODULE_START + bodyHeight + (details == 0 ? 5 : 10 + details * ROW_HEIGHT);
+    }
+
+    public static void toggleExpanded(String moduleId) {
+        expandedModuleId = expandedModuleId.equals(moduleId) ? "" : moduleId;
+    }
+
+    public static String expandedModuleId() {
+        return expandedModuleId;
+    }
+
+    private static int settingsCount(String id) {
+        return switch (id) {
+            case "auto_crystal" -> 4;
+            case "auto_anchor" -> 3;
+            case "auto_totem", "freecam", "free_look" -> 3;
+            case "boat_fly" -> 2;
+            default -> 1;
+        };
+    }
+
+    private static int moduleRowY(String category, int index) {
+        int rowY = MODULE_START;
+        List<ModuleEntry> entries = modules(category);
+        for (int i = 0; i < index; i++) {
+            rowY += ROW_HEIGHT;
+            if (entries.get(i).id().equals(expandedModuleId)) {
+                rowY += SETTING_GAP + settingsCount(entries.get(i).id()) * SETTING_HEIGHT;
+            }
+        }
+        return rowY;
+    }
+
+    public record SettingHit(String moduleId, int settingIndex) {}
+
+    public static ModuleHit expandArrowAt(double mouseX, double mouseY,
+                                          int screenWidth, int screenHeight, Minecraft client) {
+        for (String category : CATEGORY_IDS) {
+            int x = panelX(category, screenWidth, screenHeight, client);
+            int y = panelY(category, screenWidth, screenHeight, client);
+            List<ModuleEntry> entries = modules(category);
+            for (int i = 0; i < entries.size(); i++) {
+                int rowY = y + moduleRowY(category, i);
+                if (mouseX >= x + PANEL_WIDTH - 15 && mouseX <= x + PANEL_WIDTH - 2
+                        && mouseY >= rowY - 1 && mouseY <= rowY + ROW_HEIGHT) {
+                    return new ModuleHit(category, entries.get(i));
+                }
+            }
+        }
+        return null;
+    }
+
+    public static SettingHit settingAt(double mouseX, double mouseY,
+                                       int screenWidth, int screenHeight, Minecraft client) {
+        for (String category : CATEGORY_IDS) {
+            int x = panelX(category, screenWidth, screenHeight, client);
+            int y = panelY(category, screenWidth, screenHeight, client);
+            for (ModuleEntry entry : modules(category)) {
+                if (!entry.id().equals(expandedModuleId)) continue;
+                int index = modules(category).indexOf(entry);
+                int rowY = y + moduleRowY(category, index) + ROW_HEIGHT + SETTING_GAP;
+                int count = settingsCount(entry.id());
+                if (mouseX >= x + 4 && mouseX <= x + PANEL_WIDTH - 4
+                        && mouseY >= rowY && mouseY < rowY + count * SETTING_HEIGHT) {
+                    return new SettingHit(entry.id(),
+                            Math.max(0, Math.min(count - 1, (int) ((mouseY - rowY) / SETTING_HEIGHT))));
+                }
+            }
+        }
+        return null;
+    }
+
+    public static String settingLabel(String id, int index) {
+        return switch (id) {
+            case "auto_crystal" -> switch (index) {
+                case 0 -> "Targets: " + AutoCrystalModules.getTargetMode().label();
+                case 1 -> "Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks";
+                case 2 -> "Auto switch items: " + onOff(AutoCrystalModules.isAutoSwitchItems());
+                default -> "Status: " + AutoCrystalModules.getStatusLabel();
+            };
+            case "auto_anchor" -> switch (index) {
+                case 0 -> "Action delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks";
+                case 1 -> "Auto switch items: " + onOff(AutoAnchorMacro.isAutoSwitchItems());
+                default -> "Status: " + AutoAnchorMacro.getStatusLabel();
+            };
+            case "auto_totem" -> switch (index) {
+                case 0 -> "Health threshold: " + AutoTotem.getThreshold() + " HP";
+                case 1 -> "Swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks";
+                default -> "Status: Auto Totem";
+            };
+            case "freecam" -> switch (index) {
+                case 0 -> "Movement speed: " + FreecamModules.getSpeedLabel();
+                case 1 -> "No Clip: " + onOff(FreecamModules.isNoClip());
+                default -> "Reset camera angle";
+            };
+            case "boat_fly" -> index == 0
+                    ? "Boat speed: " + BoatFlyModules.getSpeedLabel()
+                    : "No Clip: " + onOff(BoatFlyModules.isNoClip());
+            case "fly" -> "Flight speed: " + FlyModules.getSpeedLabel();
+            case "free_look" -> switch (index) {
+                case 0 -> "Camera distance: " + FreeLookModules.getDistance() + " blocks";
+                case 1 -> "Through blocks: " + onOff(FreeLookModules.isThroughWalls());
+                case 2 -> "Sensitivity: " + FreeLookModules.getSensitivityLabel();
+                default -> "Invert vertical: " + onOff(FreeLookModules.isInvertVertical());
+            };
+            case "player_radar" -> "Radar range: " + CombatAssistModules.getRadarRange() + " blocks";
+            case "spectator_alerts" -> "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks";
+            case "surround" -> "Placement delay: " + CombatModules.getActionDelayTicks() + " ticks";
+            case "block_refill" -> "Refill threshold: " + AutoRefill.getThreshold();
+            default -> "No extra settings";
+        };
+    }
+
+    public static void activateSetting(String id, int index, Minecraft client) {
+        switch (id) {
+            case "auto_crystal" -> {
+                if (index == 0) AutoCrystalModules.cycleTargetMode();
+                else if (index == 1) AutoCrystalModules.cycleActionDelayTicks();
+                else if (index == 2) AutoCrystalModules.toggleAutoSwitchItems();
+            }
+            case "auto_anchor" -> {
+                if (index == 0) AutoAnchorMacro.cycleActionDelayTicks();
+                else if (index == 1) AutoAnchorMacro.toggleAutoSwitchItems();
+            }
+            case "auto_totem" -> {
+                if (index == 0) AutoTotem.cycleThreshold();
+                else if (index == 1) AutoTotem.cycleSwapDelayTicks();
+            }
+            case "freecam" -> {
+                if (index == 0) FreecamModules.cycleSpeed();
+                else if (index == 1) FreecamModules.toggleNoClip();
+                else FreecamModules.resetView(client);
+            }
+            case "boat_fly" -> {
+                if (index == 0) BoatFlyModules.cycleSpeed();
+                else BoatFlyModules.toggleNoClip();
+            }
+            case "fly" -> FlyModules.cycleSpeed();
+            case "free_look" -> {
+                if (index == 0) FreeLookModules.cycleDistance();
+                else if (index == 1) FreeLookModules.toggleThroughWalls();
+                else if (index == 2) FreeLookModules.cycleSensitivity();
+                else FreeLookModules.toggleInvertVertical();
+            }
+            case "player_radar" -> CombatAssistModules.cycleRadarRange();
+            case "spectator_alerts" -> AntiSpectatorMonitor.cycleRadius();
+            case "surround" -> CombatModules.cycleActionDelayTicks();
+            case "block_refill" -> AutoRefill.cycleThreshold();
+            default -> { }
+        }
     }
 
     public static boolean isHeaderAt(String id, double mouseX, double mouseY,
@@ -138,19 +295,39 @@ public final class AmethystFinderHud {
                     y + 5, theme.muted(), true);
         }
 
-        for (int i = 0; i < modules.size(); i++) {
-            ModuleEntry entry = modules.get(i);
-            int rowY = y + MODULE_START + i * ROW_HEIGHT;
+        int rowY = y + MODULE_START;
+        for (ModuleEntry entry : modules) {
+            boolean expanded = entry.id().equals(expandedModuleId);
             int statusColour = entry.enabled() ? 0xFF66E5A0 : 0xFF8791A3;
             graphics.fill(x + 6, rowY + 3, x + 9, rowY + 6, statusColour);
             String status = entry.enabled() ? "ON" : "OFF";
-            int statusX = x + PANEL_WIDTH - client.font.width(status) - 6;
-            int nameMaxWidth = Math.max(28, statusX - (x + 14) - 5);
+            int statusX = x + PANEL_WIDTH - client.font.width(status) - 18;
+            int nameMaxWidth = Math.max(24, statusX - (x + 14) - 4);
             graphics.drawString(client.font,
                     trimToWidth(client, entry.name(), nameMaxWidth),
                     x + 13, rowY, entry.enabled() ? theme.text() : theme.muted(), true);
             graphics.drawString(client.font, status, statusX, rowY,
                     statusColour, true);
+            graphics.drawString(client.font, expanded ? "^" : "v",
+                    x + PANEL_WIDTH - 11, rowY, theme.accentSecondary(), true);
+
+            if (expanded) {
+                int settingsY = rowY + ROW_HEIGHT + SETTING_GAP;
+                int settingsHeight = settingsCount(entry.id()) * SETTING_HEIGHT;
+                graphics.fill(x + 4, settingsY - 1, x + PANEL_WIDTH - 4,
+                        settingsY + settingsHeight, 0x553A4054);
+                for (int setting = 0; setting < settingsCount(entry.id()); setting++) {
+                    String label = settingLabel(entry.id(), setting);
+                    graphics.drawString(client.font,
+                            trimToWidth(client, label, PANEL_WIDTH - 22),
+                            x + 9, settingsY + setting * SETTING_HEIGHT,
+                            settingIsInteractive(entry.id(), setting)
+                                    ? theme.accentSecondary() : theme.muted(), true);
+                }
+                rowY = settingsY + settingsHeight;
+            } else {
+                rowY += ROW_HEIGHT;
+            }
         }
 
         if (!details.isEmpty()) {
@@ -242,14 +419,30 @@ public final class AmethystFinderHud {
             int y = panelY(category, screenWidth, screenHeight, client);
             List<ModuleEntry> entries = modules(category);
             for (int i = 0; i < entries.size(); i++) {
-                int rowY = y + MODULE_START + i * ROW_HEIGHT;
-                if (mouseX >= x + 2 && mouseX <= x + PANEL_WIDTH - 2
+                int rowY = y + moduleRowY(category, i);
+                if (mouseX >= x + 2 && mouseX < x + PANEL_WIDTH - 15
                         && mouseY >= rowY - 1 && mouseY <= rowY + ROW_HEIGHT) {
                     return new ModuleHit(category, entries.get(i));
                 }
             }
         }
         return null;
+    }
+
+    private static boolean settingIsInteractive(String id, int index) {
+        return switch (id) {
+            case "auto_crystal" -> index < 3;
+            case "auto_anchor" -> index < 2;
+            case "auto_totem" -> index < 2;
+            case "freecam" -> true;
+            case "boat_fly", "free_look" -> true;
+            case "fly", "player_radar", "spectator_alerts", "surround", "block_refill" -> true;
+            default -> false;
+        };
+    }
+
+    private static String onOff(boolean value) {
+        return value ? "ON" : "OFF";
     }
 
     private static List<String> detailLines(String id, Minecraft client) {
