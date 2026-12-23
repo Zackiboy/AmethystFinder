@@ -113,8 +113,6 @@ public final class AmethystFinderHud {
 
     private static int settingsCount(String id) {
         return switch (id) {
-            case "auto_crystal" -> 4;
-            case "auto_anchor" -> 3;
             case "auto_totem", "freecam", "free_look" -> 3;
             case "boat_fly" -> 2;
             default -> 1;
@@ -174,17 +172,6 @@ public final class AmethystFinderHud {
 
     public static String settingLabel(String id, int index) {
         return switch (id) {
-            case "auto_crystal" -> switch (index) {
-                case 0 -> "Targets: " + AutoCrystalModules.getTargetMode().label();
-                case 1 -> "Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks";
-                case 2 -> "Auto switch items: " + onOff(AutoCrystalModules.isAutoSwitchItems());
-                default -> "Status: " + AutoCrystalModules.getStatusLabel();
-            };
-            case "auto_anchor" -> switch (index) {
-                case 0 -> "Action delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks";
-                case 1 -> "Auto switch items: " + onOff(AutoAnchorMacro.isAutoSwitchItems());
-                default -> "Status: " + AutoAnchorMacro.getStatusLabel();
-            };
             case "auto_totem" -> switch (index) {
                 case 0 -> "Health threshold: " + AutoTotem.getThreshold() + " HP";
                 case 1 -> "Swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks";
@@ -215,15 +202,6 @@ public final class AmethystFinderHud {
 
     public static void activateSetting(String id, int index, Minecraft client) {
         switch (id) {
-            case "auto_crystal" -> {
-                if (index == 0) AutoCrystalModules.cycleTargetMode();
-                else if (index == 1) AutoCrystalModules.cycleActionDelayTicks();
-                else if (index == 2) AutoCrystalModules.toggleAutoSwitchItems();
-            }
-            case "auto_anchor" -> {
-                if (index == 0) AutoAnchorMacro.cycleActionDelayTicks();
-                else if (index == 1) AutoAnchorMacro.toggleAutoSwitchItems();
-            }
             case "auto_totem" -> {
                 if (index == 0) AutoTotem.cycleThreshold();
                 else if (index == 1) AutoTotem.cycleSwapDelayTicks();
@@ -431,8 +409,6 @@ public final class AmethystFinderHud {
 
     private static boolean settingIsInteractive(String id, int index) {
         return switch (id) {
-            case "auto_crystal" -> index < 3;
-            case "auto_anchor" -> index < 2;
             case "auto_totem" -> index < 2;
             case "freecam" -> true;
             case "boat_fly", "free_look" -> true;
