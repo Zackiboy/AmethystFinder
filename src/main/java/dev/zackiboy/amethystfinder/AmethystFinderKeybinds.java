@@ -36,7 +36,6 @@ public final class AmethystFinderKeybinds {
         registerModule("shield_breaker", "key.amethystfinder.toggle_shield_breaker", GLFW.GLFW_KEY_G);
         registerModule("advanced_base_clues", "key.amethystfinder.toggle_advanced_base_clues", GLFW.GLFW_KEY_J);
         registerModule("player_esp", "key.amethystfinder.toggle_player_esp", GLFW.GLFW_KEY_KP_6);
-        registerModule("player_tracers", "key.amethystfinder.toggle_player_tracers", GLFW.GLFW_KEY_KP_7);
         registerModule("mob_esp", "key.amethystfinder.toggle_mob_esp", GLFW.GLFW_KEY_KP_8);
         registerModule("name_protect", "key.amethystfinder.toggle_name_protect", GLFW.GLFW_KEY_KP_9);
         registerModule("auto_sprint", "key.amethystfinder.toggle_auto_sprint", GLFW.GLFW_KEY_KP_DECIMAL);
@@ -96,7 +95,6 @@ public final class AmethystFinderKeybinds {
             case "shield_breaker" -> AutoShieldBreaker.toggleEnabled();
             case "advanced_base_clues" -> BaseFinderModules.toggleAdvancedClues();
             case "player_esp" -> ReconModules.togglePlayerEsp();
-            case "player_tracers" -> ReconModules.toggleTracers();
             case "mob_esp" -> ReconModules.toggleMobEsp();
             case "name_protect" -> ReconModules.toggleNameProtect();
             case "auto_sprint" -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled());
