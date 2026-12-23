@@ -544,7 +544,7 @@ public final class AmethystFinderHud {
             case "boat_fly", "free_look" -> true;
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
                     "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp",
-                    "sus_chunk", "local_identity", "auto_relog" -> true;
+                    "sus_chunk", "local_identity", "auto_relog", "low_health_alerts" -> true;
             default -> false;
         };
     }
