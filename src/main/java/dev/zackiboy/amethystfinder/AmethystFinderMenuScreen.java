@@ -147,7 +147,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(),
                 x + w + 16, y + step, w, AntiSpectatorMonitor::toggleAlerts);
         addAction("Spectator radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
-                x, y + step * 2, w, AntiSpectatorMonitor::cycleRadius);
+                x, y + step * 3, w, AntiSpectatorMonitor::cycleRadius);
         addToggle("Player Radar", CombatAssistModules.isPlayerRadarEnabled(),
                 x + w + 16, y + step * 2, w,
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
