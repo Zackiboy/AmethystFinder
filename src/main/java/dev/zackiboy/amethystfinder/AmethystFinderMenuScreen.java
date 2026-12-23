@@ -121,7 +121,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             case "Base Finding" -> 7;
             case "Render" -> 7;
             case "Combat" -> 8;
-            case "Misc" -> 4;
+            case "Misc" -> 10;
             default -> 3;
         };
         int rowStep = Math.max(23, Math.min(32,
@@ -313,6 +313,24 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void initMisc(int x, int y, int w, int step) {
         int width = this.width - 52;
         int cursor = y;
+        cursor = addModuleRow("fly", "Fly",
+                FlyModules.isEnabled(), () -> FlyModules.toggle(Minecraft.getInstance()),
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Flight speed: " + FlyModules.getSpeedLabel(),
+                            sx, sy, sw, FlyModules::cycleSpeed);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("boat_fly", "Boat Fly",
+                BoatFlyModules.isEnabled(), () -> BoatFlyModules.toggle(Minecraft.getInstance()),
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Boat speed: " + BoatFlyModules.getSpeedLabel(),
+                            sx, sy, sw, BoatFlyModules::cycleSpeed);
+                    addToggle("No Clip", BoatFlyModules.isNoClip(),
+                            sx, sy + 26, sw, BoatFlyModules::toggleNoClip);
+                    return sy + 52;
+                });
+
         cursor = addModuleRow("auto_sprint", "Auto Sprint",
                 CombatAssistModules.isAutoSprintEnabled(),
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()),
@@ -363,11 +381,19 @@ public final class AmethystFinderMenuScreen extends Screen {
                     return sy + 26;
                 });
 
-        addModuleRow("auto_tpa", "Auto TPA to crosshair player",
+        cursor = addModuleRow("auto_tpa", "Auto TPA to crosshair player",
                 ServerAutomationModules.isAutoTpaEnabled(), ServerAutomationModules::toggleAutoTpa,
                 x, cursor, width, (sx, sy, sw) -> {
                     addAction("Request cooldown: " + ServerAutomationModules.getCooldownTicks() + " ticks",
                             sx, sy, sw, ServerAutomationModules::cycleCooldownTicks);
+                    return sy + 26;
+                });
+
+        addModuleRow("board", "Board", PlayerBoardScreen.isOpen(), () -> {},
+                x, cursor, width, (sx, sy, sw) -> {
+                    addTextButton(Button.builder(Component.literal("Open player board"),
+                            button -> Minecraft.getInstance().setScreen(new PlayerBoardScreen(parent)))
+                            .bounds(sx, sy, sw, 22).build());
                     return sy + 26;
                 });
     }
