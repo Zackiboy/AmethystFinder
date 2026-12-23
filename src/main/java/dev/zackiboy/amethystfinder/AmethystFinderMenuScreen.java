@@ -205,6 +205,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + step, w, UtilityAutomationModules::toggleAutoEat);
         addAction("Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
                 x + w + 12, y + step, w, UtilityAutomationModules::cycleEatAtHunger);
+        addToggle("Auto TPA to crosshair player", ServerAutomationModules.isAutoTpaEnabled(),
+                x, y + step * 2, w, ServerAutomationModules::toggleAutoTpa);
     }
 
     private void initRecon(int x, int y, int w, int step) {
@@ -535,10 +537,14 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Auto Eat: " + onOff(UtilityAutomationModules.isAutoEatEnabled())
                         + "   Hunger threshold: " + UtilityAutomationModules.getEatAtHunger(),
                 x, y + 44, t.text());
+        g.drawString(this.font, "Auto TPA: " + onOff(ServerAutomationModules.isAutoTpaEnabled()),
+                x, y + 64, t.text());
         g.drawString(this.font, "Auto Mine breaks the block under your crosshair while enabled.",
-                x, y + 70, t.muted());
+                x, y + 88, t.muted());
         g.drawString(this.font, "Auto Tool chooses the fastest suitable hotbar tool for that block.",
-                x, y + 90, t.muted());
+                x, y + 108, t.muted());
+        g.drawString(this.font, "Auto TPA sends the standard /tpa <player> command when you aim at a player.",
+                x, y + 128, t.muted());
     }
 
     private void renderBases(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
