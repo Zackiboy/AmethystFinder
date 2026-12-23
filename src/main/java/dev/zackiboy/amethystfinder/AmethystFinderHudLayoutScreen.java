@@ -70,21 +70,6 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
                 if (!doubled) AmethystFinderKeybinds.toggleModuleById(hit.module().id(), client);
                 return true;
             }
-        } else if (event.button() == 1) {
-            for (String id : AmethystFinderHud.categoryIds()) {
-                if (AmethystFinderHud.isHeaderAt(id, mouseX, mouseY,
-                        this.width, this.height, client)) {
-                    String category = switch (id) {
-                        case "base_finding" -> "Base Finding";
-                        case "client" -> "Client";
-                        case "render" -> "Render";
-                        case "misc" -> "Misc";
-                        default -> "Combat";
-                    };
-                    AmethystFinderMenuScreen.openCategory(this, category);
-                    return true;
-                }
-            }
         }
         return super.mouseClicked(event, doubled);
     }
