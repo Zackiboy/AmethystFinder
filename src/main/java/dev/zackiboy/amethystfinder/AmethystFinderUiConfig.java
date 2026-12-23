@@ -6,6 +6,8 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.HashMap;
+import java.util.Map;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -28,6 +30,7 @@ public final class AmethystFinderUiConfig {
     private static int themeIndex;
     private static boolean minimapEnabled;
     private static boolean minimapShowEntities = true;
+    private static final Map<String, int[]> HUD_PANEL_POSITIONS = new HashMap<>();
 
     static {
         load();
@@ -62,6 +65,24 @@ public final class AmethystFinderUiConfig {
         save();
     }
 
+    public static synchronized int getHudPanelX(String id, int fallback) {
+        int[] position = HUD_PANEL_POSITIONS.get(id);
+        return position == null ? fallback : position[0];
+    }
+
+    public static synchronized int getHudPanelY(String id, int fallback) {
+        int[] position = HUD_PANEL_POSITIONS.get(id);
+        return position == null ? fallback : position[1];
+    }
+
+    public static synchronized void setHudPanelPosition(String id, int x, int y) {
+        HUD_PANEL_POSITIONS.put(id, new int[] { x, y });
+    }
+
+    public static synchronized void saveHudPositions() {
+        save();
+    }
+
     private static synchronized void load() {
         if (!Files.exists(FILE)) return;
         Properties properties = new Properties();
@@ -70,6 +91,13 @@ public final class AmethystFinderUiConfig {
             themeIndex = Integer.parseInt(properties.getProperty("theme", "0"));
             minimapEnabled = Boolean.parseBoolean(properties.getProperty("minimap", "false"));
             minimapShowEntities = Boolean.parseBoolean(properties.getProperty("minimapEntities", "true"));
+            for (String id : new String[] { "combat", "misc", "base_finding", "render", "client" }) {
+                String x = properties.getProperty("hud." + id + ".x");
+                String y = properties.getProperty("hud." + id + ".y");
+                if (x != null && y != null) {
+                    HUD_PANEL_POSITIONS.put(id, new int[] { Integer.parseInt(x), Integer.parseInt(y) });
+                }
+            }
         } catch (IOException | NumberFormatException exception) {
             System.err.println("[AmethystFinder] Could not load UI settings: " + exception.getMessage());
         }
@@ -80,6 +108,10 @@ public final class AmethystFinderUiConfig {
         properties.setProperty("theme", Integer.toString(themeIndex));
         properties.setProperty("minimap", Boolean.toString(minimapEnabled));
         properties.setProperty("minimapEntities", Boolean.toString(minimapShowEntities));
+        HUD_PANEL_POSITIONS.forEach((id, position) -> {
+            properties.setProperty("hud." + id + ".x", Integer.toString(position[0]));
+            properties.setProperty("hud." + id + ".y", Integer.toString(position[1]));
+        });
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream output = Files.newOutputStream(FILE)) {

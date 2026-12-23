@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 /** All Shadow Client hotkeys, registered in Minecraft's Controls screen. */
 public final class AmethystFinderKeybinds {
     private static KeyMapping.Category category;
-    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam;
+    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam, editHudLayout;
     private static final Map<String, KeyMapping> MODULE_TOGGLES = new LinkedHashMap<>();
     private AmethystFinderKeybinds() {}
 
@@ -23,16 +23,17 @@ public final class AmethystFinderKeybinds {
         toggleCombatHud = register("key.amethystfinder.toggle_combat_hud", GLFW.GLFW_KEY_H);
         usePearl = register("key.amethystfinder.use_pearl", GLFW.GLFW_KEY_P);
         swapElytra = register("key.amethystfinder.swap_elytra", GLFW.GLFW_KEY_X);
-        toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_F7);
-        registerModule("shadow_client", "key.amethystfinder.toggle_shadow_client", GLFW.GLFW_KEY_F6);
+        toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_V);
+        editHudLayout = register("key.amethystfinder.edit_hud_layout", GLFW.GLFW_KEY_Y);
+        registerModule("shadow_client", "key.amethystfinder.toggle_shadow_client", GLFW.GLFW_KEY_B);
         registerModule("surface_markers", "key.amethystfinder.toggle_surface_markers", GLFW.GLFW_KEY_KP_0);
         registerModule("auto_totem", "key.amethystfinder.toggle_auto_totem", GLFW.GLFW_KEY_KP_1);
         registerModule("spectator_alerts", "key.amethystfinder.toggle_spectator_alerts", GLFW.GLFW_KEY_KP_2);
         registerModule("player_radar", "key.amethystfinder.toggle_player_radar", GLFW.GLFW_KEY_KP_3);
         registerModule("auto_crystal", "key.amethystfinder.toggle_auto_crystal", GLFW.GLFW_KEY_KP_4);
         registerModule("auto_anchor", "key.amethystfinder.toggle_auto_anchor", GLFW.GLFW_KEY_KP_5);
-        registerModule("shield_breaker", "key.amethystfinder.toggle_shield_breaker", GLFW.GLFW_KEY_F9);
-        registerModule("advanced_base_clues", "key.amethystfinder.toggle_advanced_base_clues", GLFW.GLFW_KEY_F10);
+        registerModule("shield_breaker", "key.amethystfinder.toggle_shield_breaker", GLFW.GLFW_KEY_G);
+        registerModule("advanced_base_clues", "key.amethystfinder.toggle_advanced_base_clues", GLFW.GLFW_KEY_J);
         registerModule("player_esp", "key.amethystfinder.toggle_player_esp", GLFW.GLFW_KEY_KP_6);
         registerModule("player_tracers", "key.amethystfinder.toggle_player_tracers", GLFW.GLFW_KEY_KP_7);
         registerModule("mob_esp", "key.amethystfinder.toggle_mob_esp", GLFW.GLFW_KEY_KP_8);
@@ -118,6 +119,7 @@ public final class AmethystFinderKeybinds {
     public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
     public static boolean consumeElytraSwap() { return swapElytra != null && swapElytra.consumeClick(); }
     public static boolean consumeFreecam() { return toggleFreecam != null && toggleFreecam.consumeClick(); }
+    public static boolean consumeEditHudLayout() { return editHudLayout != null && editHudLayout.consumeClick(); }
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
     public static String combatHudName() { return keyName(toggleCombatHud); }

@@ -93,6 +93,10 @@ public final class AmethystFinderMenuScreen extends Screen {
                     .bounds(tabX, 42, tabWidth, 22).build());
         }
 
+        addTextButton(Button.builder(Component.literal("Edit HUD Layout  [Y]"),
+                button -> Minecraft.getInstance().setScreen(new AmethystFinderHudLayoutScreen()))
+                .bounds(16, 70, 150, 20).build());
+
         int contentX = 26;
         int contentWidth = Math.max(1, this.width - 52);
         int rowY = 98;

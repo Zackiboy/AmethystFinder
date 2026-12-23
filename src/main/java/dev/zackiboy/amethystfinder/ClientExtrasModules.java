@@ -30,6 +30,10 @@ public final class ClientExtrasModules {
 
     private ClientExtrasModules() {}
 
+    public static int getNearbyThreats() {
+        return nearbyThreats;
+    }
+
     public static boolean isZoomEnabled() {
         return zoomEnabled;
     }
