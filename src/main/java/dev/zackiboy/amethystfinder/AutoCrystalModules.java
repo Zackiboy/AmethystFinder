@@ -23,7 +23,7 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
 /**
  * Client-side crystal helper. It finds the nearest selected target within six
- * blocks and within a small vertical offset of the local player. The base is
+ * blocks and exactly one block above the local player's feet Y. The base is
  * placed on the player's Y-level in front of the player, toward the target,
  * leaving the crystal's spawn space clear of the target's hitbox.
  */
@@ -57,21 +57,6 @@ public final class AutoCrystalModules {
     private AutoCrystalModules() {}
 
     public static boolean isEnabled() { return enabled; }
-
-    public static String getStatusLabel() {
-        if (!enabled) return "Disabled";
-        if (warnedMissingObsidian) return "Missing obsidian in hotbar";
-        if (warnedMissingCrystal) return "Missing end crystals in hotbar";
-        if (warnedNoSpace) return "No clear crystal placement space";
-        return switch (stage) {
-            case SEARCH -> "Searching for a target";
-            case WAIT_FOR_OBSIDIAN -> "Waiting for obsidian";
-            case PLACE_CRYSTAL -> "Placing crystal";
-            case WAIT_FOR_CRYSTAL -> "Waiting for crystal";
-            case DETONATE -> "Waiting to detonate";
-            case COOLDOWN -> "Cooldown";
-        };
-    }
     public static void setEnabled(boolean value) {
         enabled = value;
         clearCycle();
@@ -142,7 +127,7 @@ public final class AutoCrystalModules {
         if (entity == local || !entity.isAlive() || entity.isRemoved()
                 || entity instanceof Player player && player.isSpectator()
                 || local.distanceToSqr(entity) > maxDistanceSquared
-                || Math.abs(entity.getY() - local.getY()) > 2.5) {
+                || entity.blockPosition().getY() != local.blockPosition().getY() + 1) {
             return false;
         }
         return targetMode == TargetMode.PLAYERS_ONLY
@@ -305,12 +290,12 @@ public final class AutoCrystalModules {
     private static boolean isTargetStillValid(Minecraft client) {
         if (target == null || target.isRemoved() || !target.isAlive()
                 || client.player.distanceToSqr(target) > 36.0) return false;
-        return Math.abs(target.getY() - client.player.getY()) <= 2.5;
+        return target.blockPosition().getY() == client.player.blockPosition().getY() + 1;
     }
 
     /**
      * Searches one to three blocks ahead on the player's Y-level. The crystal's
-     * 1x2x1 spawn column must be empty and must not overlap the player/target.
+     * two-block spawn volume must be empty and must not overlap the player/target.
      */
     private static BlockPos findBasePosition(Minecraft client, LivingEntity target) {
         Player player = client.player;
@@ -336,10 +321,9 @@ public final class AutoCrystalModules {
     private static boolean hasCrystalSpace(Minecraft client, BlockPos base, LivingEntity target) {
         if (!client.level.getBlockState(base.above()).isAir()
                 || !client.level.getBlockState(base.above(2)).isAir()) return false;
-        // End crystal placement checks the 1x2x1 column directly above the base.
         AABB crystalBounds = new AABB(
-                base.getX(), base.getY() + 1.0, base.getZ(),
-                base.getX() + 1.0, base.getY() + 3.0, base.getZ() + 1.0);
+                base.getX() - 0.5, base.getY() + 1.0, base.getZ() - 0.5,
+                base.getX() + 1.5, base.getY() + 3.0, base.getZ() + 1.5);
         return !crystalBounds.intersects(client.player.getBoundingBox())
                 && (target == null || !crystalBounds.intersects(target.getBoundingBox()))
                 && client.level.noCollision(null, crystalBounds);
