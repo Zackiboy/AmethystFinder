@@ -18,7 +18,7 @@ public final class AmethystFinderKeybinds {
 
     public static void register() {
         category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("amethystfinder", "general"));
-        openMenu = register("key.amethystfinder.open_menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
+        openMenu = register("key.amethystfinder.open_movable_menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         toggleMinimap = register("key.amethystfinder.toggle_minimap", GLFW.GLFW_KEY_M);
         toggleCombatHud = register("key.amethystfinder.toggle_combat_hud", GLFW.GLFW_KEY_H);
         usePearl = register("key.amethystfinder.use_pearl", GLFW.GLFW_KEY_P);
