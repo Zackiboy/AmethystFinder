@@ -112,6 +112,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AntiSpectatorMonitor.clearWorldState();
             AmethystFinderRenderer.resetWorldState();
             AutoAnchorMacro.clearWorldState();
+            FreeLookModules.clearWorldState();
             AutoCrystalModules.clearWorldState();
             AutoShieldBreaker.clearWorldState();
             FreecamModules.disable();

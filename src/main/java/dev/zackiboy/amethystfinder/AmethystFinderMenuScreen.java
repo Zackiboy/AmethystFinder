@@ -27,7 +27,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
             "Combat", "Misc", "Base Finding", "Render", "Client"
     };
-    private static final int BLOCK_PAGE_SIZE = 7;
+    private static final int BLOCK_PAGE_SIZE = 6;
     private static final int SOUND_PAGE_SIZE = 7;
     private static final int[] BLOCK_COLOURS = {
             0xFFFF55CC, 0xFF55DDFF, 0xFF66E08A, 0xFFFFB454, 0xFFAA88FF, 0xFFFFFFFF
@@ -267,7 +267,13 @@ public final class AmethystFinderMenuScreen extends Screen {
                             sx, sy + 78, sw / 2 - 4, SusChunkFinderConfig::toggleEnderChests);
                     addAction("Marker colour", sx + sw / 2 + 4, sy + 78, sw / 2 - 4,
                             SusChunkFinderConfig::cycleMarkerColour);
-                    return sy + 104;
+                    addToggle("Dispensers", SusChunkFinderConfig.isDispensersEnabled(),
+                            sx, sy + 104, sw / 2 - 4, SusChunkFinderConfig::toggleDispensers);
+                    addToggle("Droppers", SusChunkFinderConfig.isDroppersEnabled(),
+                            sx + sw / 2 + 4, sy + 104, sw / 2 - 4, SusChunkFinderConfig::toggleDroppers);
+                    addAction("Rescan interval: " + SusChunkFinderConfig.getRescanIntervalTicks() + " ticks",
+                            sx, sy + 130, sw, SusChunkFinderConfig::cycleRescanIntervalTicks);
+                    return sy + 156;
                 });
 
         addModuleRow("container_sound_hunt", "Container Sound Hunt",
@@ -371,7 +377,9 @@ public final class AmethystFinderMenuScreen extends Screen {
                             AmethystFinderConfig::cycleMarkerColor);
                     addAction("Rescan loaded chunks", sx + sw / 2 + 4, sy + 52, sw / 2 - 4,
                             AmethystChunkScanner::rescanLoadedChunks);
-                    return sy + 78;
+                    addAction("Full rescan interval: " + AmethystFinderConfig.getFullRescanIntervalTicks() + " ticks",
+                            sx, sy + 78, sw, AmethystFinderConfig::cycleFullRescanInterval);
+                    return sy + 104;
                 });
 
         cursor = addModuleRow("surface_markers", "Surface Markers",
@@ -388,9 +396,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                             this::cycleEnabledBlockColours);
                     addAction("Rescan loaded chunks", sx + sw / 2 + 4, sy, sw / 2 - 4,
                             BlockEspScanner::rescanLoadedChunks);
-                    addInfoRow("INFO  Per-block enable and colour options are in the Blocks view.",
-                            sx, sy + 26, sw);
-                    return sy + 52;
+                    return addBlockFilterControls(sx, sy + 26, sw);
                 });
 
         addModuleRow("sound_finder", "Sound Finder",
@@ -411,6 +417,36 @@ public final class AmethystFinderMenuScreen extends Screen {
                             SoundFinderTracker::clear);
                     return sy + 78;
                 });
+    }
+
+    private int addBlockFilterControls(int x, int y, int width) {
+        int pages = Math.max(1, (ALL_BLOCKS.size() + BLOCK_PAGE_SIZE - 1) / BLOCK_PAGE_SIZE);
+        int page = Math.min(blockPage, pages - 1);
+        int start = page * BLOCK_PAGE_SIZE;
+        int end = Math.min(start + BLOCK_PAGE_SIZE, ALL_BLOCKS.size());
+        int cellWidth = Math.max(1, (width - 8) / 2);
+
+        for (int i = start; i < end; i++) {
+            BlockEntry entry = ALL_BLOCKS.get(i);
+            int local = i - start;
+            int column = local % 2;
+            int row = local / 2;
+            String label = entry.block().getName().getString();
+            addToggle(label, BlockEspConfig.isEnabled(entry.id()),
+                    x + column * (cellWidth + 8), y + row * 24, cellWidth,
+                    () -> {
+                        BlockEspConfig.setEnabled(entry.id(), !BlockEspConfig.isEnabled(entry.id()));
+                        BlockEspScanner.rescanLoadedChunks();
+                    });
+        }
+
+        int navY = y + 3 * 24;
+        addAction("Block page " + (page + 1) + "/" + pages,
+                x, navY, cellWidth, () -> navigatePages(category, page, soundPage));
+        addAction("Next page",
+                x + cellWidth + 8, navY, cellWidth,
+                () -> navigatePages(category, Math.min(pages - 1, page + 1), soundPage));
+        return navY + 26;
     }
 
     private void initClient(int x, int y, int w, int step) {

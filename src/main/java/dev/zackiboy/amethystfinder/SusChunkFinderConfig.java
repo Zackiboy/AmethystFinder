@@ -16,6 +16,7 @@ public final class SusChunkFinderConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("shadow-client-sus-chunk.properties");
     private static final int[] THRESHOLDS = {1, 2, 3, 4, 5, 8, 10, 15, 20, 30};
+    private static final int[] RESCAN_INTERVAL_TICKS = {200, 400, 600, 1200, 2400};
     private static final int[] COLOURS = {
             0xFFFF526A, 0xFFFFA94D, 0xFFB46BFF, 0xFF55D7FF, 0xFF68E5A2, 0xFFFFFFFF
     };
@@ -27,6 +28,9 @@ public final class SusChunkFinderConfig {
     private static boolean shulkers = true;
     private static boolean enderChests = true;
     private static int colourIndex;
+    private static int rescanIntervalIndex = 3;
+    private static boolean dispensers;
+    private static boolean droppers;
 
     static { load(); }
     private SusChunkFinderConfig() {}
@@ -40,6 +44,18 @@ public final class SusChunkFinderConfig {
     public static synchronized boolean isHoppersEnabled() { return hoppers; }
     public static synchronized boolean isShulkersEnabled() { return shulkers; }
     public static synchronized boolean isEnderChestsEnabled() { return enderChests; }
+    public static synchronized int getRescanIntervalTicks() {
+        return RESCAN_INTERVAL_TICKS[Math.floorMod(rescanIntervalIndex, RESCAN_INTERVAL_TICKS.length)];
+    }
+    public static synchronized void cycleRescanIntervalTicks() {
+        rescanIntervalIndex = (rescanIntervalIndex + 1) % RESCAN_INTERVAL_TICKS.length;
+        save();
+    }
+    public static synchronized boolean isDispensersEnabled() { return dispensers; }
+    public static synchronized boolean isDroppersEnabled() { return droppers; }
+    public static synchronized void toggleDispensers() { dispensers = !dispensers; changed(); }
+    public static synchronized void toggleDroppers() { droppers = !droppers; changed(); }
+
     public static synchronized int getMarkerColor() {
         return COLOURS[Math.floorMod(colourIndex, COLOURS.length)];
     }
@@ -69,7 +85,9 @@ public final class SusChunkFinderConfig {
                 || (barrels && id.equals("minecraft:barrel"))
                 || (hoppers && id.equals("minecraft:hopper"))
                 || (shulkers && id.endsWith("_shulker_box"))
-                || (enderChests && id.equals("minecraft:ender_chest"));
+                || (enderChests && id.equals("minecraft:ender_chest"))
+                || (dispensers && id.equals("minecraft:dispenser"))
+                || (droppers && id.equals("minecraft:dropper"));
     }
 
     private static void changed() {
@@ -89,6 +107,9 @@ public final class SusChunkFinderConfig {
             shulkers = Boolean.parseBoolean(p.getProperty("shulkers", "true"));
             enderChests = Boolean.parseBoolean(p.getProperty("enderChests", "true"));
             colourIndex = Integer.parseInt(p.getProperty("colour", "0"));
+            rescanIntervalIndex = Integer.parseInt(p.getProperty("rescanInterval", "3"));
+            dispensers = Boolean.parseBoolean(p.getProperty("dispensers", "false"));
+            droppers = Boolean.parseBoolean(p.getProperty("droppers", "false"));
         } catch (IOException | NumberFormatException exception) {
             System.err.println("[Shadow Client] Could not load Sus Chunk settings: " + exception.getMessage());
         }
@@ -103,6 +124,9 @@ public final class SusChunkFinderConfig {
         p.setProperty("shulkers", Boolean.toString(shulkers));
         p.setProperty("enderChests", Boolean.toString(enderChests));
         p.setProperty("colour", Integer.toString(colourIndex));
+        p.setProperty("rescanInterval", Integer.toString(rescanIntervalIndex));
+        p.setProperty("dispensers", Boolean.toString(dispensers));
+        p.setProperty("droppers", Boolean.toString(droppers));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream out = Files.newOutputStream(FILE)) {

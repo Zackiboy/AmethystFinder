@@ -22,7 +22,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class SusChunkScanner {
     private static final int AREA_RADIUS_CHUNKS = 8;
     private static final int SLICE_HEIGHT = 16;
-    private static final int RESCAN_INTERVAL_TICKS = 1200;
     private static final Map<Long, LevelChunk> LOADED = new HashMap<>();
     private static final Map<Long, Integer> COUNTS = new HashMap<>();
     private static final Queue<ScanTask> QUEUE = new ArrayDeque<>();
@@ -96,7 +95,7 @@ public final class SusChunkScanner {
             }
         }
 
-        if (++refreshTicks >= RESCAN_INTERVAL_TICKS) {
+        if (++refreshTicks >= SusChunkFinderConfig.getRescanIntervalTicks()) {
             refreshTicks = 0;
             rescanLoadedChunks();
         }

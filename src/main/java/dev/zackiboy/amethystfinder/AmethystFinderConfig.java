@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class AmethystFinderConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("amethystfinder.properties");
+    private static final int[] FULL_RESCAN_TICKS = {200, 400, 600, 1200, 2400};
+    private static int fullRescanIntervalIndex = 3;
     private static final int[] MARKER_COLOURS = {
             0xFFFF55CC, 0xFFB46BFF, 0xFF55CFFF, 0xFF67E6A2, 0xFFFFB454, 0xFFFFFFFF
     };
@@ -36,6 +38,14 @@ public final class AmethystFinderConfig {
     public static synchronized boolean isLargeBudEnabled() { return largeBudEnabled; }
     public static synchronized boolean isMediumBudEnabled() { return mediumBudEnabled; }
     public static synchronized boolean isSmallBudEnabled() { return smallBudEnabled; }
+    public static synchronized int getFullRescanIntervalTicks() {
+        return FULL_RESCAN_TICKS[Math.floorMod(fullRescanIntervalIndex, FULL_RESCAN_TICKS.length)];
+    }
+    public static synchronized void cycleFullRescanInterval() {
+        fullRescanIntervalIndex = (fullRescanIntervalIndex + 1) % FULL_RESCAN_TICKS.length;
+        save();
+    }
+
     public static synchronized int getMarkerColor() {
         return MARKER_COLOURS[Math.floorMod(markerColourIndex, MARKER_COLOURS.length)];
     }
@@ -87,6 +97,7 @@ public final class AmethystFinderConfig {
             mediumBudEnabled = Boolean.parseBoolean(properties.getProperty("mediumBud", "false"));
             smallBudEnabled = Boolean.parseBoolean(properties.getProperty("smallBud", "false"));
             markerColourIndex = Integer.parseInt(properties.getProperty("markerColour", "0"));
+            fullRescanIntervalIndex = Integer.parseInt(properties.getProperty("fullRescanInterval", "3"));
         } catch (IOException | NumberFormatException exception) {
             System.err.println("[Shadow Client] Could not load Amethyst settings: " + exception.getMessage());
         }
@@ -101,6 +112,7 @@ public final class AmethystFinderConfig {
         properties.setProperty("mediumBud", Boolean.toString(mediumBudEnabled));
         properties.setProperty("smallBud", Boolean.toString(smallBudEnabled));
         properties.setProperty("markerColour", Integer.toString(markerColourIndex));
+        properties.setProperty("fullRescanInterval", Integer.toString(fullRescanIntervalIndex));
         try {
             Files.createDirectories(FILE.getParent());
             try (OutputStream output = Files.newOutputStream(FILE)) {
