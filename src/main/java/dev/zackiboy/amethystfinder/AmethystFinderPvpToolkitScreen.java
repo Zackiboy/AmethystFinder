@@ -20,6 +20,10 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
         return hudEnabled;
     }
 
+    public static void toggleHud() {
+        hudEnabled = !hudEnabled;
+    }
+
     @Override
     protected void init() {
         addRenderableWidget(Button.builder(
