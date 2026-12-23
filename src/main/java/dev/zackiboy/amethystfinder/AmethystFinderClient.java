@@ -83,6 +83,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
             ClientExtrasModules.tick(client);
+            MacroModule.tick(client);
         });
 
         HudElementRegistry.addLast(
@@ -118,6 +119,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             FreecamModules.disable();
             FlyModules.disable(Minecraft.getInstance());
             BoatFlyModules.disable();
+            MacroModule.stop();
         }
     }
 }
