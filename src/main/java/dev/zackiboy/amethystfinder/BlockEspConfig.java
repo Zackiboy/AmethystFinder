@@ -23,6 +23,7 @@ public final class BlockEspConfig {
     private static final Map<String, Integer> COLORS = new HashMap<>();
     private static final Set<String> ENABLED = new HashSet<>();
     private static boolean moduleEnabled = true;
+    private static int renderModeIndex;
     private static volatile Map<Block, Integer> ENABLED_BLOCKS = Map.of();
 
     static {
@@ -35,6 +36,19 @@ public final class BlockEspConfig {
 
     public static synchronized boolean isModuleEnabled() {
         return moduleEnabled;
+    }
+
+    public static synchronized boolean isFullMode() {
+        return Math.floorMod(renderModeIndex, 2) == 1;
+    }
+
+    public static synchronized String getRenderModeLabel() {
+        return isFullMode() ? "Full" : "Outline";
+    }
+
+    public static synchronized void cycleRenderMode() {
+        renderModeIndex = (renderModeIndex + 1) % 2;
+        save();
     }
 
     public static synchronized void toggleModuleEnabled() {
@@ -125,6 +139,7 @@ public final class BlockEspConfig {
         try (InputStream input = Files.newInputStream(FILE)) {
             properties.load(input);
             moduleEnabled = Boolean.parseBoolean(properties.getProperty("moduleEnabled", "true"));
+            renderModeIndex = Integer.parseInt(properties.getProperty("renderMode", "0"));
             for (String name : properties.stringPropertyNames()) {
                 if (name.startsWith("color.")) {
                     String id = name.substring("color.".length());
@@ -160,6 +175,7 @@ public final class BlockEspConfig {
     private static synchronized void save() {
         Properties properties = new Properties();
         properties.setProperty("moduleEnabled", Boolean.toString(moduleEnabled));
+        properties.setProperty("renderMode", Integer.toString(renderModeIndex));
         for (Map.Entry<String, Integer> entry : COLORS.entrySet()) {
             properties.setProperty("color." + entry.getKey(),
                     String.format("%08X", entry.getValue()));
