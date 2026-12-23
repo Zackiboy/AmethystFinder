@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Inventory-safe hotkey swaps for Elytra/chestplate and Mace. */
+/** Inventory-safe hotkey swap for Elytra and chestplate. */
 public final class MovementSwapModules {
     private MovementSwapModules() {}
 
@@ -28,27 +28,6 @@ public final class MovementSwapModules {
         }
 
         swapInventoryItemIntoChest(client, wanted);
-    }
-
-    public static void selectMace(Minecraft client) {
-        if (client.player == null || client.gameMode == null || client.screen != null) return;
-        Player player = client.player;
-        int inventorySlot = findInventoryItem(player, Items.MACE);
-        if (inventorySlot < 0) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "AmethystFinder: no Mace in your inventory."), true);
-            return;
-        }
-
-        int hotbarSlot = player.getInventory().getSelectedSlot();
-        int menuSlot = toMenuSlot(inventorySlot);
-        if (inventorySlot >= 9) {
-            client.gameMode.handleInventoryMouseClick(
-                    player.inventoryMenu.containerId, menuSlot, hotbarSlot, ClickType.SWAP, player);
-        } else {
-            hotbarSlot = inventorySlot;
-        }
-        player.getInventory().setSelectedSlot(hotbarSlot);
     }
 
     private static void swapInventoryItemIntoChest(Minecraft client, int inventorySlot) {
