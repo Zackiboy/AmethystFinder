@@ -9,12 +9,20 @@ import net.minecraft.world.item.Items;
 public final class AutoRefill {
     private static boolean enabled;
     private static long nextRefillTick;
+    private static final int[] THRESHOLDS = {2, 4, 8, 16};
+    private static int thresholdIndex = 1;
 
     private AutoRefill() {
     }
 
     public static boolean isEnabled() {
         return enabled;
+    }
+
+    public static int getThreshold() { return THRESHOLDS[Math.floorMod(thresholdIndex, THRESHOLDS.length)]; }
+    public static void cycleThreshold() {
+        thresholdIndex = (thresholdIndex + 1) % THRESHOLDS.length;
+        nextRefillTick = 0;
     }
 
     public static void setEnabled(boolean value) {
@@ -49,7 +57,7 @@ public final class AutoRefill {
         var inventory = player.getInventory();
         for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
             ItemStack current = inventory.getItem(hotbarSlot);
-            if (current.isEmpty() || current.getMaxStackSize() <= 1 || current.getCount() > 4
+            if (current.isEmpty() || current.getMaxStackSize() <= 1 || current.getCount() > getThreshold()
                     || !isSafeBuildingBlock(current)) {
                 continue;
             }

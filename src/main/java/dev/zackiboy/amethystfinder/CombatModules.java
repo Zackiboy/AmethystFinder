@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public final class CombatModules {
     private static boolean surroundEnabled;
     private static long nextSurroundAction;
+    private static int actionDelayTicks = 2;
 
     private CombatModules() {
     }
@@ -24,6 +25,11 @@ public final class CombatModules {
     public static void setSurroundEnabled(boolean enabled) {
         surroundEnabled = enabled;
         nextSurroundAction = 0;
+    }
+
+    public static int getActionDelayTicks() { return actionDelayTicks; }
+    public static void cycleActionDelayTicks() {
+        actionDelayTicks = actionDelayTicks >= 10 ? 1 : actionDelayTicks + 1;
     }
 
     public static void clearWorldState() {
@@ -60,7 +66,7 @@ public final class CombatModules {
             client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, topFace(support));
             client.player.swing(InteractionHand.MAIN_HAND);
             client.player.getInventory().setSelectedSlot(previousSlot);
-            nextSurroundAction = now + 2;
+            nextSurroundAction = now + actionDelayTicks;
             return;
         }
     }

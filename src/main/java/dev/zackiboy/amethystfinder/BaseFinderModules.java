@@ -20,6 +20,8 @@ public final class BaseFinderModules {
     private static final Set<String> BASE_CLUE_IDS = collectIds(false);
     private static final Set<String> ADVANCED_CLUE_IDS = collectAdvancedIds();
     private static boolean hudEnabled;
+    private static boolean hudShowCounts = true;
+    private static boolean hudShowNearest = true;
     private static int refreshTicks;
     private static int cachedStorageCount;
     private static int cachedClueCount;
@@ -129,6 +131,11 @@ public final class BaseFinderModules {
     public static void toggleHud() {
         hudEnabled = !hudEnabled;
     }
+
+    public static boolean isHudShowCounts() { return hudShowCounts; }
+    public static void toggleHudShowCounts() { hudShowCounts = !hudShowCounts; }
+    public static boolean isHudShowNearest() { return hudShowNearest; }
+    public static void toggleHudShowNearest() { hudShowNearest = !hudShowNearest; }
 
     /** Refreshes the HUD snapshot at most twice per second on the client tick. */
     public static void tick(Minecraft client) {

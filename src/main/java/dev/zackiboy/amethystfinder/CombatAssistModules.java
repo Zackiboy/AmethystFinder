@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 /** Movement utility and a radar for player entities already tracked by the client. */
 public final class CombatAssistModules {
     private static boolean autoSprintEnabled;
+    private static boolean sprintOnlyOnGround = true;
     private static boolean playerRadarEnabled;
     private static final int[] RADAR_RANGES = {32, 64, 96, 128};
     private static int radarRangeIndex = 1;
@@ -23,6 +24,9 @@ public final class CombatAssistModules {
     public static void setAutoSprintEnabled(boolean enabled) {
         autoSprintEnabled = enabled;
     }
+
+    public static boolean isSprintOnlyOnGround() { return sprintOnlyOnGround; }
+    public static void toggleSprintOnlyOnGround() { sprintOnlyOnGround = !sprintOnlyOnGround; }
 
     public static boolean isPlayerRadarEnabled() {
         return playerRadarEnabled;
@@ -48,6 +52,7 @@ public final class CombatAssistModules {
         Player player = client.player;
         if (autoSprintEnabled && client.screen == null
                 && client.options.keyUp.isDown()
+                && (!sprintOnlyOnGround || player.onGround())
                 && !player.isCrouching()
                 && !player.isPassenger()
                 && !player.isFallFlying()
