@@ -4,30 +4,29 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
-/** Configurable respawn-anchor macro with server-confirmed steps and item checks. */
+/**
+ * When enabled, watches the block the player is looking at. After the player
+ * places a fresh respawn anchor, it charges it twice and performs the final
+ * right-click, with server-state checks between each step.
+ */
 public final class AutoAnchorMacro {
-    private enum Stage { SEARCH, WAIT_PLACE, CHARGE_ONE, WAIT_ONE, CHARGE_TWO, WAIT_TWO, DETONATE, COOLDOWN }
+    private enum Stage { SEARCH, CHARGE_ONE, WAIT_ONE, CHARGE_TWO, WAIT_TWO, DETONATE, COOLDOWN }
 
     private static boolean enabled;
     private static boolean autoSwitchItems = true;
     private static int actionDelayTicks = 2;
     private static Stage stage = Stage.SEARCH;
     private static BlockPos anchorPosition;
-    private static LivingEntity target;
     private static long nextActionTick;
-    private static int retries;
     private static boolean warnedDimension;
     private static boolean warnedItems;
 
@@ -55,11 +54,10 @@ public final class AutoAnchorMacro {
     public static void tick(Minecraft client) {
         if (!enabled || client.player == null || client.level == null || client.gameMode == null
                 || client.screen != null || client.player.isSpectator()) return;
-        if (AutoCrystalModules.isBusy()) return;
 
         if (client.level.dimension() == Level.NETHER) {
             if (!warnedDimension) {
-                notify(client, "Auto Anchor paused: anchors do not explode in this dimension.");
+                notify(client, "Auto Anchor paused: respawn anchors are safe in the Nether.");
                 warnedDimension = true;
             }
             clearCycle();
@@ -69,8 +67,7 @@ public final class AutoAnchorMacro {
 
         long now = client.level.getGameTime();
         switch (stage) {
-            case SEARCH -> acquire(client, now);
-            case WAIT_PLACE -> verifyPlaced(client, now);
+            case SEARCH -> acquirePlayerPlacedAnchor(client, now);
             case CHARGE_ONE -> charge(client, now, Stage.WAIT_ONE);
             case WAIT_ONE -> verifyCharge(client, now, Stage.CHARGE_TWO);
             case CHARGE_TWO -> charge(client, now, Stage.WAIT_TWO);
@@ -82,55 +79,34 @@ public final class AutoAnchorMacro {
 
     public static void clearWorldState() { clearCycle(); }
 
-    private static void acquire(Minecraft client, long now) {
-        target = AutoCrystalModules.findClosestTarget(client);
-        if (target == null) return;
+    /** Only starts on an uncharged anchor directly under the player's crosshair. */
+    private static void acquirePlayerPlacedAnchor(Minecraft client, long now) {
+        if (!(client.hitResult instanceof BlockHitResult hit)) return;
+        BlockPos lookedAt = hit.getBlockPos();
+        if (!client.level.hasChunkAt(lookedAt)
+                || !client.level.getBlockState(lookedAt).is(Blocks.RESPAWN_ANCHOR)
+                || client.player.distanceToSqr(Vec3.atCenterOf(lookedAt)) > 36.0) return;
 
-        anchorPosition = findAnchorPosition(client, target);
-        if (anchorPosition == null) return;
+        int charge = client.level.getBlockState(lookedAt).getValue(
+                net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE);
+        if (charge != 0) return;
 
-        if (countHotbarItem(client, Items.RESPAWN_ANCHOR) < 1
-                || countHotbarItem(client, Items.GLOWSTONE) < 2) {
+        if (countHotbarItem(client, Items.GLOWSTONE) < 2) {
             if (!warnedItems) {
-                notify(client, "Auto Anchor paused: need an anchor and two glowstone.");
+                notify(client, "Auto Anchor paused: need two glowstone in your hotbar.");
                 warnedItems = true;
             }
             return;
         }
+
         warnedItems = false;
-
-        int slot = findHotbarSlot(client, Items.RESPAWN_ANCHOR);
-        if (slot < 0 || !selectAndUse(client, slot, topFace(anchorPosition.below()))) return;
-        stage = Stage.WAIT_PLACE;
-        nextActionTick = now + actionDelayTicks;
-        retries = 0;
-    }
-
-    private static void verifyPlaced(Minecraft client, long now) {
-        if (now < nextActionTick) return;
-        if (anchorPosition == null || !targetValid(client)) {
-            clearCycle();
-            return;
-        }
-        if (client.level.getBlockState(anchorPosition).is(Blocks.RESPAWN_ANCHOR)) {
-            stage = Stage.CHARGE_ONE;
-            nextActionTick = now;
-            return;
-        }
-        if (retries++ >= 3) {
-            clearCycle();
-            return;
-        }
-        int slot = findHotbarSlot(client, Items.RESPAWN_ANCHOR);
-        if (slot < 0 || !selectAndUse(client, slot, topFace(anchorPosition.below()))) {
-            clearCycle();
-            return;
-        }
+        anchorPosition = lookedAt.immutable();
+        stage = Stage.CHARGE_ONE;
         nextActionTick = now + actionDelayTicks;
     }
 
     private static void charge(Minecraft client, long now, Stage waitStage) {
-        if (now < nextActionTick || anchorPosition == null || !targetValid(client)) return;
+        if (now < nextActionTick || anchorPosition == null) return;
         if (!client.level.getBlockState(anchorPosition).is(Blocks.RESPAWN_ANCHOR)) {
             clearCycle();
             return;
@@ -154,8 +130,9 @@ public final class AutoAnchorMacro {
             clearCycle();
             return;
         }
+        int requiredCharge = nextStage == Stage.CHARGE_TWO ? 1 : 2;
         if (client.level.getBlockState(anchorPosition).getValue(
-                net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) < (nextStage == Stage.CHARGE_TWO ? 1 : 2)) {
+                net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) < requiredCharge) {
             clearCycle();
             return;
         }
@@ -164,10 +141,7 @@ public final class AutoAnchorMacro {
     }
 
     private static void detonate(Minecraft client, long now) {
-        if (now < nextActionTick || anchorPosition == null || !targetValid(client)) {
-            if (anchorPosition == null || !targetValid(client)) clearCycle();
-            return;
-        }
+        if (now < nextActionTick || anchorPosition == null) return;
         if (!client.level.getBlockState(anchorPosition).is(Blocks.RESPAWN_ANCHOR)
                 || client.level.getBlockState(anchorPosition).getValue(
                         net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) < 2) {
@@ -183,36 +157,6 @@ public final class AutoAnchorMacro {
         stage = Stage.COOLDOWN;
         nextActionTick = now + actionDelayTicks;
         anchorPosition = null;
-        target = null;
-    }
-
-    private static boolean targetValid(Minecraft client) {
-        return target != null && target.isAlive() && !target.isRemoved()
-                && client.player.distanceToSqr(target) <= 36.0
-                && target.blockPosition().getY() == client.player.blockPosition().getY() + 1;
-    }
-
-    private static BlockPos findAnchorPosition(Minecraft client, LivingEntity target) {
-        Player player = client.player;
-        double dx = target.getX() - player.getX();
-        double dz = target.getZ() - player.getZ();
-        Direction towardTarget = Math.abs(dx) >= Math.abs(dz)
-                ? (dx >= 0 ? Direction.EAST : Direction.WEST)
-                : (dz >= 0 ? Direction.SOUTH : Direction.NORTH);
-
-        for (int distance = 1; distance <= 3; distance++) {
-            BlockPos candidate = player.blockPosition().relative(towardTarget, distance);
-            BlockPos support = candidate.below();
-            if (!client.level.hasChunkAt(candidate)
-                    || !client.level.getBlockState(candidate).canBeReplaced()
-                    || !client.level.getBlockState(support).isFaceSturdy(
-                            client.level, support, Direction.UP)) continue;
-            AABB anchorBounds = new AABB(candidate);
-            if (anchorBounds.intersects(player.getBoundingBox())
-                    || anchorBounds.intersects(target.getBoundingBox())) continue;
-            return candidate;
-        }
-        return null;
     }
 
     private static boolean selectAndUse(Minecraft client, int slot, BlockHitResult hit) {
@@ -275,9 +219,9 @@ public final class AutoAnchorMacro {
         client.player.setYHeadRot(yaw);
     }
 
-    private static BlockHitResult topFace(BlockPos support) {
-        return new BlockHitResult(Vec3.atCenterOf(support).add(0.0, 0.5, 0.0),
-                Direction.UP, support, false);
+    private static BlockHitResult topFace(BlockPos blockPos) {
+        return new BlockHitResult(Vec3.atCenterOf(blockPos).add(0.0, 0.5, 0.0),
+                Direction.UP, blockPos, false);
     }
 
     private static void notify(Minecraft client, String message) {
@@ -290,8 +234,6 @@ public final class AutoAnchorMacro {
     private static void clearCycle() {
         stage = Stage.SEARCH;
         anchorPosition = null;
-        target = null;
         nextActionTick = 0;
-        retries = 0;
     }
 }
