@@ -76,6 +76,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AutoShieldBreaker.tick(client);
             CombatModules.tick(client);
             CombatAssistModules.tick(client);
+            TargetHunterModules.tick(client);
             UtilityAutomationModules.tick(client);
             ServerAutomationModules.tick(client);
             FreecamModules.tick(client);
@@ -94,6 +95,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     if (client.level != null && client.player != null && !client.options.hideGui) {
                         AmethystFinderMinimap.render(graphics, client);
                         ClientExtrasModules.renderHud(graphics, client);
+                        TargetHunterModules.renderHud(graphics, client);
                     }
                 });
 
@@ -119,6 +121,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             FreeLookModules.clearWorldState();
             AutoCrystalModules.clearWorldState();
             AutoShieldBreaker.clearWorldState();
+            TargetHunterModules.clearWorldState();
             FreecamModules.disable();
             FlyModules.disable(Minecraft.getInstance());
             BoatFlyModules.disable();
