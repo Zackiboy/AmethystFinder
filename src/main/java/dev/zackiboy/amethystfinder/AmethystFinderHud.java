@@ -121,7 +121,7 @@ public final class AmethystFinderHud {
             case "free_look" -> 4;
             case "auto_anchor", "boat_fly" -> 2;
             case "macro", "local_identity", "auto_relog", "low_health_alerts",
-                    "custom_sky", "custom_lighting" -> 1;
+                    "custom_sky", "custom_lighting", "target_hunter" -> 1;
             case "player_esp", "mob_esp" -> 3;
             case "block_esp" -> 2;
             case "sus_chunk" -> 5;
@@ -250,6 +250,7 @@ public final class AmethystFinderHud {
             case "low_health_alerts" -> "Alert below: " + CombatAssistModules.getLowHealthThreshold() + " HP";
             case "custom_sky" -> "Sky preset: " + WorldVisualModules.getSkyPresetName();
             case "custom_lighting" -> "Lighting: " + WorldVisualModules.getLightingPresetName();
+            case "target_hunter" -> "Range: " + TargetHunterModules.getRange() + " blocks";
             default -> "No extra settings";
         };
     }
@@ -320,6 +321,7 @@ public final class AmethystFinderHud {
             case "low_health_alerts" -> CombatAssistModules.cycleLowHealthThreshold();
             case "custom_sky" -> WorldVisualModules.cycleSkyPreset();
             case "custom_lighting" -> WorldVisualModules.cycleLightingPreset();
+            case "target_hunter" -> TargetHunterModules.cycleRange();
             default -> { }
         }
     }
@@ -553,7 +555,7 @@ public final class AmethystFinderHud {
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
                     "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp",
                     "sus_chunk", "local_identity", "auto_relog", "low_health_alerts",
-                    "custom_sky", "custom_lighting" -> true;
+                    "custom_sky", "custom_lighting", "target_hunter" -> true;
             default -> false;
         };
     }
