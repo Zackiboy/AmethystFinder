@@ -254,7 +254,7 @@ public final class AmethystFinderRenderer {
 
     /** Draws registry-path labels such as "pig" instead of translation keys or namespaces. */
     private static void drawMobLabel(Minecraft client, Mob mob, PoseStack matrices,
-                                     Vec3 camera, MultiBufferSource consumers, int colour) {
+                                     Vec3 camera, SubmitNodeCollector commandQueue, int colour) {
         String name = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath()
                 .replace('_', ' ').toLowerCase(Locale.ROOT);
 
