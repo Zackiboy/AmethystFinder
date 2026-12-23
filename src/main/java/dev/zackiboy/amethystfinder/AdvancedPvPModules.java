@@ -279,7 +279,7 @@ public final class AdvancedPvPModules {
         Vec3 look = local.getViewVector(1.0F).normalize();
         double maxDistanceSquared = range * range;
 
-        List<Player> targets = client.level.players().stream()
+        return client.level.players().stream()
                 .filter(candidate -> candidate != local)
                 .filter(Player::isAlive)
                 .filter(candidate -> !candidate.isSpectator())
@@ -290,10 +290,8 @@ public final class AdvancedPvPModules {
                             .subtract(local.getEyePosition()).normalize();
                     return look.dot(toward) >= 0.35;
                 })
-                .sorted(Comparator.comparingDouble(local::distanceToSqr))
-                .toList();
-
-        return targets.isEmpty() ? null : targets.get(0);
+                .min(Comparator.comparingDouble(local::distanceToSqr))
+                .orElse(null);
     }
 
     private static void rotateToward(Player local, Player target, float strength) {
