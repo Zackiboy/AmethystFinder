@@ -98,7 +98,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
             case "Render" -> 7;
-            case "Combat" -> 5;
+            case "Combat" -> 8;
             case "Misc" -> 4;
             default -> 3;
         };
@@ -142,17 +142,32 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()));
         addAction("Totem threshold: " + AutoTotem.getThreshold() + " HP",
                 x, y + step, w, AutoTotem::cycleThreshold);
-        addAction("Totem swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks",
-                x, y + step * 2, w, AutoTotem::cycleSwapDelayTicks);
         addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(),
                 x + w + 16, y + step, w, AntiSpectatorMonitor::toggleAlerts);
-        addAction("Spectator radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
-                x, y + step * 3, w, AntiSpectatorMonitor::cycleRadius);
+        addAction("Totem swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks",
+                x, y + step * 2, w, AutoTotem::cycleSwapDelayTicks);
         addToggle("Player Radar", CombatAssistModules.isPlayerRadarEnabled(),
                 x + w + 16, y + step * 2, w,
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
+        addAction("Spectator radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
+                x, y + step * 3, w, AntiSpectatorMonitor::cycleRadius);
         addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
                 x + w + 16, y + step * 3, w, CombatAssistModules::cycleRadarRange);
+
+        addToggle("Auto Crystal", AutoCrystalModules.isEnabled(),
+                x, y + step * 4, w, AutoCrystalModules::toggleEnabled);
+        addToggle("Auto Anchor", AutoAnchorMacro.isEnabled(),
+                x + w + 16, y + step * 4, w, AutoAnchorMacro::toggleEnabled);
+        addAction("Crystal targets: " + AutoCrystalModules.getTargetMode().label(),
+                x, y + step * 5, w, AutoCrystalModules::cycleTargetMode);
+        addAction("Crystal delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks",
+                x + w + 16, y + step * 5, w, AutoCrystalModules::cycleActionDelayTicks);
+        addToggle("Crystal auto-switch", AutoCrystalModules.isAutoSwitchItems(),
+                x, y + step * 6, w, AutoCrystalModules::toggleAutoSwitchItems);
+        addAction("Anchor delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks",
+                x + w + 16, y + step * 6, w, AutoAnchorMacro::cycleActionDelayTicks);
+        addToggle("Anchor auto-switch", AutoAnchorMacro.isAutoSwitchItems(),
+                x, y + step * 7, w, AutoAnchorMacro::toggleAutoSwitchItems);
     }
 
     private void initBases(int x, int y, int w, int step) {

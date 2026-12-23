@@ -69,6 +69,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
             AutoTotem.tick(client);
+            AutoAnchorMacro.tick(client);
+            AutoCrystalModules.tick(client);
             CombatModules.tick(client);
             CombatAssistModules.tick(client);
             UtilityAutomationModules.tick(client);
@@ -201,6 +203,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             CombatModules.clearWorldState();
             AntiSpectatorMonitor.clearWorldState();
             AmethystFinderRenderer.resetWorldState();
+            AutoAnchorMacro.clearWorldState();
+            AutoCrystalModules.clearWorldState();
             FreecamModules.disable();
         }
     }
