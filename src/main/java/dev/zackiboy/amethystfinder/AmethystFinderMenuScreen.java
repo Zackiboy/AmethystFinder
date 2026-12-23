@@ -22,12 +22,12 @@ public final class AmethystFinderMenuScreen extends Screen {
     @Override
     protected void init() {
         int gap = 10;
-        int buttonWidth = Math.min(190, (this.width - 54 - gap) / 2);
+        int buttonWidth = Math.min(190, (this.width - 64 - gap) / 2);
         int totalWidth = buttonWidth * 2 + gap;
         int left = this.width / 2 - totalWidth / 2;
         int right = left + buttonWidth + gap;
-        int top = Math.max(68, (this.height - 196) / 2);
-        int step = 32;
+        int top = Math.max(48, Math.min(86, (this.height - 170) / 2));
+        int step = 28;
 
         addModuleButton("Amethyst Finder", left, top, buttonWidth,
                 () -> AmethystFinderNavigator.open(AmethystFinderSettingsScreen::new));
@@ -57,14 +57,14 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     private void addModuleButton(String label, int x, int y, int width, Runnable action) {
         addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
-                .bounds(x, y, width, 26).build());
+                .bounds(x, y, width, 23).build());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
         graphics.fill(0, 0, this.width, this.height, theme.background());
-        graphics.fill(24, 58, this.width - 24, this.height - 39, theme.panel());
+        graphics.fill(24, 58, this.width - 24, this.height - 29, theme.panel());
         graphics.fill(24, 58, this.width - 24, 61, theme.accent());
         graphics.fill(24, 62, 28, this.height - 39, theme.accentSecondary());
         graphics.drawCenteredString(this.font, "AMETHYST FINDER", this.width / 2, 18, theme.accent());
@@ -75,13 +75,13 @@ public final class AmethystFinderMenuScreen extends Screen {
         graphics.drawCenteredString(this.font,
                 "Amethyst: " + (AmethystFinderConfig.isEnabled() ? "ON" : "OFF")
                         + "    Sound filters: " + SoundFinderConfig.getEnabledCount(),
-                this.width / 2, this.height - 63, theme.text());
+                this.width / 2, this.height - 47, theme.text());
         graphics.drawCenteredString(this.font,
                 "Theme: " + theme.name() + "    Map: "
                         + (AmethystFinderUiConfig.isMinimapEnabled() ? "ON" : "OFF")
                         + "    O: " + AmethystFinderKeybinds.openMenuName()
                         + "    M: " + AmethystFinderKeybinds.minimapName(),
-                this.width / 2, this.height - 50, theme.muted());
+                this.width / 2, this.height - 35, theme.muted());
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
