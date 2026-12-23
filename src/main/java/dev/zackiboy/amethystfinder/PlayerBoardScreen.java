@@ -149,7 +149,7 @@ public final class PlayerBoardScreen extends Screen {
             String name = names.get(i);
             int y = rowY + (i - start) * ROW_HEIGHT;
             graphics.fill(left + 12, y - 4, left + panelWidth - 12, y + 18,
-                    (i % 2 == 0) ? 0x252FFFFFFF : 0x14000000);
+                    (i % 2 == 0) ? 0x252F2F2F : 0x14000000);
             graphics.drawString(this.font, name, left + 20, y + 2, theme.text());
             String state = !connected ? "NOT CONNECTED"
                     : online.contains(name.toLowerCase(Locale.ROOT)) ? "ONLINE" : "OFFLINE";
