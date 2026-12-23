@@ -119,7 +119,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
             case "Render" -> 7;
-            case "Combat" -> 6;
+            case "Combat" -> 7;
             case "Misc" -> 10;
             default -> 3;
         };
@@ -203,7 +203,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                     return sy + 26;
                 });
 
-        cursor = addModuleRow("shield_breaker", "Auto Shield Breaker",
+        cursor = addModuleRow("target_hunter", "Target Hunter",\n                TargetHunterModules.isEnabled(), TargetHunterModules::toggle, x, cursor, width, (sx, sy, sw) -> {\n                    addAction("Detection range: " + TargetHunterModules.getRange() + " blocks",\n                            sx, sy, sw, TargetHunterModules::cycleRange);\n                    return sy + 26;\n                });\n\n        cursor = addModuleRow("shield_breaker", "Auto Shield Breaker",
                 AutoShieldBreaker.isEnabled(), AutoShieldBreaker::toggleEnabled,
                 x, cursor, width, (sx, sy, sw) -> sy);
 
