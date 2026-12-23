@@ -410,9 +410,11 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("minimap", "Minimap",
                 AmethystFinderUiConfig.isMinimapEnabled(), AmethystFinderUiConfig::toggleMinimap,
-                x, cursor, width, (sx, sy, sw) -> addToggle(
-                        "Show player dots", AmethystFinderUiConfig.isMinimapShowEntities(),
-                        sx, sy, sw, AmethystFinderUiConfig::toggleMinimapShowEntities));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Show player dots", AmethystFinderUiConfig.isMinimapShowEntities(),
+                            sx, sy, sw, AmethystFinderUiConfig::toggleMinimapShowEntities);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("name_protect", "Name Protect (local UI)",
                 ReconModules.isNameProtectEnabled(), ReconModules::toggleNameProtect,
