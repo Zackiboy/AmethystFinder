@@ -792,7 +792,9 @@ public final class AmethystFinderMenuScreen extends Screen {
             String label = raw;
             if (toggle && raw.contains(": ")) {
                 label = raw.substring(0, raw.lastIndexOf(": "));
-            } else if (raw.equals("ON") || raw.equals("OFF")) {
+            } else if (raw.equals("ON") || raw.equals("OFF")
+                    || raw.equals("EXPAND") || raw.equals("COLLAPSE")
+                    || raw.startsWith("INFO ")) {
                 label = "";
             }
 
