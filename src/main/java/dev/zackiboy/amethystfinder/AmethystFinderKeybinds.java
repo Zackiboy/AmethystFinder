@@ -12,6 +12,7 @@ public final class AmethystFinderKeybinds {
     private static KeyMapping openMenu;
     private static KeyMapping toggleMinimap;
     private static KeyMapping toggleCombatHud;
+    private static KeyMapping usePearl;
 
     private AmethystFinderKeybinds() {}
 
@@ -24,11 +25,14 @@ public final class AmethystFinderKeybinds {
                 "key.amethystfinder.toggle_minimap", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
         toggleCombatHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.amethystfinder.toggle_combat_hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
+        usePearl = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.use_pearl", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, category));
     }
 
     public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }
     public static boolean consumeMinimap() { return toggleMinimap != null && toggleMinimap.consumeClick(); }
     public static boolean consumeCombatHud() { return toggleCombatHud != null && toggleCombatHud.consumeClick(); }
+    public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
 
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
