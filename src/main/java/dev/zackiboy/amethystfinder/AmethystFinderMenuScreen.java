@@ -203,7 +203,14 @@ public final class AmethystFinderMenuScreen extends Screen {
                     return sy + 26;
                 });
 
-        cursor = addModuleRow("target_hunter", "Target Hunter",\n                TargetHunterModules.isEnabled(), TargetHunterModules::toggle, x, cursor, width, (sx, sy, sw) -> {\n                    addAction("Detection range: " + TargetHunterModules.getRange() + " blocks",\n                            sx, sy, sw, TargetHunterModules::cycleRange);\n                    return sy + 26;\n                });\n\n        cursor = addModuleRow("shield_breaker", "Auto Shield Breaker",
+        cursor = addModuleRow("target_hunter", "Target Hunter",
+                TargetHunterModules.isEnabled(), TargetHunterModules::toggle, x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Detection range: " + TargetHunterModules.getRange() + " blocks",
+                            sx, sy, sw, TargetHunterModules::cycleRange);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("shield_breaker", "Auto Shield Breaker",
                 AutoShieldBreaker.isEnabled(), AutoShieldBreaker::toggleEnabled,
                 x, cursor, width, (sx, sy, sw) -> sy);
 
