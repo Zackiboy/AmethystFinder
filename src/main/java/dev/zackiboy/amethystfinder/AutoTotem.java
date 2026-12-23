@@ -15,6 +15,7 @@ public final class AutoTotem {
     private static boolean enabled;
     private static int thresholdIndex = 1;
     private static long nextSwapTick;
+    private static int swapDelayTicks = 10;
     private static boolean warnedMissingTotem;
     private static boolean hadOffhandTotem;
 
@@ -36,6 +37,19 @@ public final class AutoTotem {
 
     public static void cycleThreshold() {
         thresholdIndex = (thresholdIndex + 1) % THRESHOLDS.length;
+    }
+
+    /** Delay between offhand swaps, clamped to the supported 1–10 tick range. */
+    public static int getSwapDelayTicks() {
+        return swapDelayTicks;
+    }
+
+    public static void setSwapDelayTicks(int ticks) {
+        swapDelayTicks = Math.max(1, Math.min(10, ticks));
+    }
+
+    public static void cycleSwapDelayTicks() {
+        swapDelayTicks = swapDelayTicks >= 10 ? 1 : swapDelayTicks + 1;
     }
 
     public static void tick(Minecraft client) {
@@ -82,7 +96,7 @@ public final class AutoTotem {
                     40,
                     ClickType.SWAP,
                     player);
-            nextSwapTick = gameTime + 10;
+            nextSwapTick = gameTime + swapDelayTicks;
             warnedMissingTotem = false;
             player.displayClientMessage(
                     Component.literal("Auto Totem: moved a totem to your offhand."),

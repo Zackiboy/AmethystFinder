@@ -98,7 +98,8 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
             case "Render" -> 5;
-            case "Combat", "Misc" -> 4;
+            case "Combat" -> 5;
+            case "Misc" -> 4;
             default -> 3;
         };
         int rowStep = Math.max(23, Math.min(32,
@@ -141,6 +142,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()));
         addAction("Totem threshold: " + AutoTotem.getThreshold() + " HP",
                 x, y + step, w, AutoTotem::cycleThreshold);
+        addAction("Totem swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks",
+                x, y + step * 2, w, AutoTotem::cycleSwapDelayTicks);
         addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(),
                 x + w + 16, y + step, w, AntiSpectatorMonitor::toggleAlerts);
         addAction("Spectator radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
@@ -149,7 +152,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x + w + 16, y + step * 2, w,
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
         addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
-                x, y + step * 3, w, CombatAssistModules::cycleRadarRange);
+                x + w + 16, y + step * 3, w, CombatAssistModules::cycleRadarRange);
     }
 
     private void initBases(int x, int y, int w, int step) {
