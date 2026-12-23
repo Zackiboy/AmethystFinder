@@ -1,5 +1,7 @@
 package dev.zackiboy.amethystfinder;
 
+import java.util.List;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -55,6 +57,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             SoundFinderTracker.getRecentMarkers();
             AutoTotem.tick(client);
             CombatModules.tick(client);
+            CombatAssistModules.tick(client);
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
         });
@@ -93,6 +96,41 @@ public final class AmethystFinderClient implements ClientModInitializer {
                                 target.getName().getString() + "  "
                                         + Math.round(target.getHealth() * 10.0F) / 10.0F + " HP",
                                 13, 58, 0xFFFFD36B, true);
+                    }
+                });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("amethystfinder", "player_radar"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (!CombatAssistModules.isPlayerRadarEnabled()
+                            || client.level == null || client.player == null) {
+                        return;
+                    }
+
+                    List<Player> nearby = CombatAssistModules.getNearbyPlayers(client);
+                    int visible = Math.min(6, nearby.size());
+                    int left = 7;
+                    int top = 75;
+                    int bottom = top + 20 + visible * 13;
+                    graphics.fill(left, top, 190, bottom, 0xB9101726);
+                    graphics.fill(left, top, 190, top + 2, 0xFF55DDFF);
+                    graphics.drawString(client.font,
+                            "PLAYER RADAR  " + visible + "/" + nearby.size()
+                                    + "  (" + CombatAssistModules.getRadarRange() + "b)",
+                            left + 6, top + 6, 0xFF55DDFF, true);
+
+                    for (int i = 0; i < visible; i++) {
+                        Player other = nearby.get(i);
+                        String name = other.getName().getString();
+                        if (name.length() > 14) {
+                            name = name.substring(0, 11) + "...";
+                        }
+                        int distance = Math.round(client.player.distanceTo(other));
+                        String line = name + "  " + CombatAssistModules.directionTo(client.player, other)
+                                + "  " + distance + "b  " + Math.round(other.getHealth()) + "HP";
+                        graphics.drawString(client.font, line, left + 6, top + 21 + i * 13,
+                                0xFFFFFFFF, true);
                     }
                 });
     }
