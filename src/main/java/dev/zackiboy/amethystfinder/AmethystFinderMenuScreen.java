@@ -184,8 +184,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
         addToggle("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled(),
                 x + w + 12, y, w, UtilityAutomationModules::toggleAutoFirework);
-        addAction("Pearl hotkey: " + AmethystFinderKeybinds.pearlName(),
-                x, y + step, w, () -> {});
+        // Pearl hotkey is rebound in Options > Controls > AmethystFinder.
     }
 
     private void initUtility(int x, int y, int w, int step) {
