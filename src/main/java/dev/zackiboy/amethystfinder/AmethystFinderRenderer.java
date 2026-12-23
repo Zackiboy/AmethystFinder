@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -99,7 +100,7 @@ public final class AmethystFinderRenderer {
         drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
         drawSoundMarkers(client.level, lines, pose, camera);
         drawPlayerHighlights(client, lines, pose, camera);
-        drawMobHighlights(client, lines, context.matrices(), camera, consumers);
+        drawMobHighlights(client, lines, context.matrices(), camera, context.commandQueue());
         drawWaypoint(lines, pose, camera);
     }
 
@@ -226,7 +227,7 @@ public final class AmethystFinderRenderer {
 
     private static void drawMobHighlights(Minecraft client, VertexConsumer lines,
                                             PoseStack matrices, Vec3 camera,
-                                            MultiBufferSource consumers) {
+                                            SubmitNodeCollector commandQueue) {
         if (!ReconModules.isMobEspEnabled()) {
             return;
         }
@@ -247,7 +248,7 @@ public final class AmethystFinderRenderer {
 
             drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
                     red, green, blue, alpha);
-            drawMobLabel(client, mob, matrices, camera, consumers, colour);
+            drawMobLabel(client, mob, matrices, camera, commandQueue, colour);
         }
     }
 
@@ -266,9 +267,9 @@ public final class AmethystFinderRenderer {
             matrices.scale(-0.025F, -0.025F, 0.025F);
 
             Font font = client.font;
-            font.drawInBatch(Component.literal(name), -font.width(name) / 2.0F, 0.0F,
-                    colour, true, matrices.last().pose(), consumers,
-                    Font.DisplayMode.SEE_THROUGH, 0x50000000, 15728880);
+            commandQueue.submitText(matrices, -font.width(name) / 2.0F, 0.0F,
+                    Component.literal(name).getVisualOrderText(), true,
+                    Font.DisplayMode.SEE_THROUGH, 15728880, colour, 0x50000000, 0);
         } finally {
             matrices.popPose();
         }
