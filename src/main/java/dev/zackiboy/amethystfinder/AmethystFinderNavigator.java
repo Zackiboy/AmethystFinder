@@ -14,13 +14,17 @@ public final class AmethystFinderNavigator {
         try {
             client.setScreen(screenFactory.get());
         } catch (Throwable error) {
-            System.err.println("[AmethystFinder] A module failed to open.");
-            error.printStackTrace();
-            try {
-                client.setScreen(new AmethystFinderErrorScreen(error));
-            } catch (Throwable fallbackError) {
-                fallbackError.printStackTrace();
-            }
+            showError(error);
+        }
+    }
+
+    public static void showError(Throwable error) {
+        System.err.println("[AmethystFinder] A module failed while opening or rendering.");
+        error.printStackTrace();
+        try {
+            Minecraft.getInstance().setScreen(new AmethystFinderErrorScreen(error));
+        } catch (Throwable fallbackError) {
+            fallbackError.printStackTrace();
         }
     }
 }
