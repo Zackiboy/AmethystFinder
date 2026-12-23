@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
  */
 public final class AmethystFinderMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
-            "Home", "Combat", "PvP+", "Bases", "Movement", "Utility", "Recon", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
+            "Home", "Combat", "Bases", "Movement", "Utility", "Recon", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
     };
     private static final int BLOCK_PAGE_SIZE = 7;
     private static final int SOUND_PAGE_SIZE = 7;
@@ -90,7 +90,6 @@ public final class AmethystFinderMenuScreen extends Screen {
         switch (category) {
             case "Home" -> initHome(contentX, rowY, halfWidth, rowStep);
             case "Combat" -> initCombat(contentX, rowY, halfWidth, rowStep);
-            case "PvP+" -> initAdvancedCombat(contentX, rowY, halfWidth, rowStep);
             case "Bases" -> initBases(contentX, rowY, halfWidth, rowStep);
             case "Movement" -> initMovement(contentX, rowY, halfWidth, rowStep);
             case "Utility" -> initUtility(contentX, rowY, halfWidth, rowStep);
@@ -167,27 +166,6 @@ public final class AmethystFinderMenuScreen extends Screen {
                 SoundFinderTracker::clear);
     }
 
-    private void initAdvancedCombat(int x, int y, int w, int step) {
-        addToggle("Kill Aura", AdvancedPvPModules.isKillAuraEnabled(), x, y, w,
-                AdvancedPvPModules::toggleKillAura);
-        addToggle("Aim Assist", AdvancedPvPModules.isAimAssistEnabled(),
-                x + w + 12, y, w, AdvancedPvPModules::toggleAimAssist);
-        addToggle("Velocity", AdvancedPvPModules.isVelocityEnabled(),
-                x, y + step, w, AdvancedPvPModules::toggleVelocity);
-        addToggle("Reach", AdvancedPvPModules.isReachEnabled(),
-                x + w + 12, y + step, w, AdvancedPvPModules::toggleReach);
-        addAction("Attack range: " + AdvancedPvPModules.getAttackRange() + " blocks",
-                x, y + step * 2, w, AdvancedPvPModules::cycleAttackRange);
-        addToggle("Auto Crystal", AdvancedPvPModules.isAutoCrystalEnabled(),
-                x + w + 12, y + step * 2, w, AdvancedPvPModules::toggleAutoCrystal);
-        addToggle("Auto Hit Crystal (place obsidian)",
-                AdvancedPvPModules.isAutoHitCrystalEnabled(),
-                x, y + step * 3, w, AdvancedPvPModules::toggleAutoHitCrystal);
-        addToggle("Anchor Macro",
-                AdvancedPvPModules.isAnchorMacroEnabled(),
-                x + w + 12, y + step * 3, w, AdvancedPvPModules::toggleAnchorMacro);
-    }
-
     private void initMovement(int x, int y, int w, int step) {
         addToggle("Auto Sprint", CombatAssistModules.isAutoSprintEnabled(), x, y, w,
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
@@ -219,6 +197,8 @@ public final class AmethystFinderMenuScreen extends Screen {
         addAction("Save current coordinates", x + w + 12, y + step, w,
                 () -> ReconModules.saveWaypoint(Minecraft.getInstance()));
         addAction("Clear waypoint", x, y + step * 2, w, ReconModules::clearWaypoint);
+        addToggle("Freecam", FreecamModules.isEnabled(), x + w + 12, y + step * 2, w,
+                () -> FreecamModules.toggle(Minecraft.getInstance()));
     }
 
     private void initWorld(int x, int y, int w, int step) {
@@ -412,7 +392,6 @@ public final class AmethystFinderMenuScreen extends Screen {
         switch (category) {
             case "Home" -> renderHome(graphics, theme);
             case "Combat" -> renderCombat(graphics, theme);
-            case "PvP+" -> renderAdvancedCombat(graphics, theme);
             case "Bases" -> renderBases(graphics, theme);
             case "Movement" -> renderMovement(graphics, theme);
             case "Utility" -> renderUtility(graphics, theme);
@@ -490,29 +469,6 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 140, t.muted());
     }
 
-    private void renderAdvancedCombat(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
-        int x = 140;
-        int y = 82;
-        g.drawString(this.font, "ADVANCED PVP", x, y, t.accent());
-        g.drawString(this.font, "Kill Aura: " + onOff(AdvancedPvPModules.isKillAuraEnabled())
-                        + "   Aim Assist: " + onOff(AdvancedPvPModules.isAimAssistEnabled()),
-                x, y + 23, t.text());
-        g.drawString(this.font, "Velocity: " + onOff(AdvancedPvPModules.isVelocityEnabled())
-                        + "   Reach: " + onOff(AdvancedPvPModules.isReachEnabled()),
-                x, y + 43, t.text());
-        g.drawString(this.font, "Configured attack range: " + AdvancedPvPModules.getAttackRange() + " blocks",
-                x, y + 63, t.text());
-        g.drawString(this.font, "Auto Crystal: " + onOff(AdvancedPvPModules.isAutoCrystalEnabled())
-                        + "   Auto Hit Crystal: " + onOff(AdvancedPvPModules.isAutoHitCrystalEnabled()),
-                x, y + 86, t.text());
-        g.drawString(this.font, "Anchor Macro: " + onOff(AdvancedPvPModules.isAnchorMacroEnabled()),
-                x, y + 106, t.text());
-        g.drawString(this.font, "Targets are client-tracked players with line of sight.",
-                x, y + 130, t.muted());
-        g.drawString(this.font, "Use only on servers where these modules are explicitly permitted.",
-                x, y + 150, t.muted());
-    }
-
     private void renderMovement(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         int x = 140;
         int y = 82;
@@ -522,10 +478,9 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Auto Firework: " + onOff(UtilityAutomationModules.isAutoFireworkEnabled()),
                 x, y + 44, t.text());
         g.drawString(this.font, "Pearl: " + AmethystFinderKeybinds.pearlName()
-                        + "   Elytra: " + AmethystFinderKeybinds.elytraName()
-                        + "   Mace: " + AmethystFinderKeybinds.maceName(),
+                        + "   Elytra: " + AmethystFinderKeybinds.elytraName(),
                 x, y + 64, t.text());
-        g.drawString(this.font, "Pearl uses an inventory pearl; Elytra swaps chest slot; Mace selects a hotbar Mace.",
+        g.drawString(this.font, "Pearl uses an inventory pearl; Elytra swaps the chest slot.",
                 x, y + 88, t.muted());
     }
 
@@ -598,6 +553,9 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Name Protect: " + onOff(ReconModules.isNameProtectEnabled())
                         + " (local AmethystFinder overlays only)",
                 x, y + 44, t.text());
+        g.drawString(this.font, "Freecam: " + onOff(FreecamModules.isEnabled())
+                        + "   Key: " + AmethystFinderKeybinds.freecamName(),
+                x, y + 64, t.text());
         var waypoint = ReconModules.getWaypoint();
         if (waypoint == null) {
             g.drawString(this.font, "Waypoint: none saved. Use Save current coordinates.",
@@ -726,8 +684,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Minimap key: " + AmethystFinderKeybinds.minimapName(), x, y + 22, t.text());
         g.drawString(this.font, "Combat HUD key: " + AmethystFinderKeybinds.combatHudName(), x, y + 44, t.text());
         g.drawString(this.font, "Pearl: " + AmethystFinderKeybinds.pearlName()
-                + "   Elytra: " + AmethystFinderKeybinds.elytraName()
-                + "   Mace: " + AmethystFinderKeybinds.maceName(), x, y + 66, t.text());
+                + "   Elytra: " + AmethystFinderKeybinds.elytraName(), x, y + 66, t.text());
         g.drawString(this.font, "Change keys in Options > Controls > AmethystFinder.", x, y + 88, t.muted());
         g.drawString(this.font, "This is one window: categories swap panels, not screens.", x, y + 91, t.accentSecondary());
     }
