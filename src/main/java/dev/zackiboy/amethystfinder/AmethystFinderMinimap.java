@@ -22,7 +22,7 @@ public final class AmethystFinderMinimap {
 
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
         int size = (RADIUS * 2 + 1) * TILE;
-        int left = graphics.guiWidth() - size - 14;
+        int left = client.getWindow().getGuiScaledWidth() - size - 14;
         int top = 12;
         int playerX = client.player.blockPosition().getX();
         int playerY = client.player.blockPosition().getY();
