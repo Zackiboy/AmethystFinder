@@ -628,6 +628,16 @@ public final class AmethystFinderMenuScreen extends Screen {
         int render(int x, int y, int width);
     }
 
+    /** Convenience overload for a settings panel that occupies one row. */
+    private int addModuleRow(String id, String label, boolean enabled, Runnable toggle,
+                             int x, int y, int width, Runnable settings) {
+        return addModuleRow(id, label, enabled, toggle, x, y, width,
+                (sx, sy, sw) -> {
+                    settings.run();
+                    return sy + 26;
+                });
+    }
+
     /**
      * A module row always has its own ON/OFF switch and a separate expand button.
      * Only one module is expanded at a time, keeping the one-window menu compact.
