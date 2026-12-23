@@ -1,20 +1,14 @@
 package dev.zackiboy.amethystfinder;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import org.lwjgl.glfw.GLFW;
 
 /** Client entry point for AmethystFinder. */
 public final class AmethystFinderClient implements ClientModInitializer {
@@ -28,10 +22,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(
                 client -> client.getSoundManager().addListener(SoundFinderTracker::onSoundPlayed));
 
-        KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("amethystfinder", "general"));
-        KeyMapping openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
+        AmethystFinderKeybinds.register();
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             handleWorldChange(world);
@@ -48,10 +39,16 @@ public final class AmethystFinderClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             handleWorldChange(client.level);
-            while (openMenu.consumeClick()) {
+            while (AmethystFinderKeybinds.consumeOpenMenu()) {
                 if (client.player != null && client.screen == null) {
-                    client.setScreen(new AmethystFinderMenuScreen());
+                    AmethystFinderNavigator.open(AmethystFinderMenuScreen::new);
                 }
+            }
+            while (AmethystFinderKeybinds.consumeMinimap()) {
+                AmethystFinderUiConfig.toggleMinimap();
+            }
+            while (AmethystFinderKeybinds.consumeCombatHud()) {
+                AmethystFinderPvpToolkitScreen.toggleHud();
             }
             BlockEspScanner.tick();
             AmethystChunkScanner.refreshKnownClusters(client);
@@ -67,7 +64,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
                 (graphics, deltaTracker) -> {
                     Minecraft client = Minecraft.getInstance();
                     if (client.level != null && client.player != null) {
-                        graphics.drawString(client.font, "Amethyst Finder", 8, 8, 0xFFFF55CC, true);
+                        AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
+                        graphics.drawString(client.font, "Amethyst Finder", 8, 8, theme.accent(), true);
+                        AmethystFinderMinimap.render(graphics, client);
                     }
                 });
 
