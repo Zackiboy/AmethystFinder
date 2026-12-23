@@ -113,7 +113,8 @@ public final class AmethystFinderHud {
 
     private static int settingsCount(String id) {
         return switch (id) {
-            case "auto_totem", "freecam", "free_look" -> 3;
+            case "auto_totem", "freecam", "free_look", "auto_crystal" -> 3;
+            case "auto_anchor" -> 2;
             case "boat_fly" -> 2;
             case "player_esp", "mob_esp" -> 3;
             case "block_esp" -> 2;
@@ -198,6 +199,14 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks";
             case "surround" -> "Placement delay: " + CombatModules.getActionDelayTicks() + " ticks";
             case "block_refill" -> "Refill threshold: " + AutoRefill.getThreshold();
+            case "auto_crystal" -> switch (index) {
+                case 0 -> "Targets: " + AutoCrystalModules.getTargetMode().label();
+                case 1 -> "Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks";
+                default -> "Auto switch items: " + onOff(AutoCrystalModules.isAutoSwitchItems());
+            };
+            case "auto_anchor" -> index == 0
+                    ? "Action delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks"
+                    : "Auto switch items: " + onOff(AutoAnchorMacro.isAutoSwitchItems());
             case "player_esp" -> switch (index) {
                 case 0 -> "Colour: " + ReconModules.getPlayerEspColourName();
                 case 1 -> "Box style: " + ReconModules.getPlayerEspStyleName();
@@ -241,6 +250,15 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> AntiSpectatorMonitor.cycleRadius();
             case "surround" -> CombatModules.cycleActionDelayTicks();
             case "block_refill" -> AutoRefill.cycleThreshold();
+            case "auto_crystal" -> {
+                if (index == 0) AutoCrystalModules.cycleTargetMode();
+                else if (index == 1) AutoCrystalModules.cycleActionDelayTicks();
+                else AutoCrystalModules.toggleAutoSwitchItems();
+            }
+            case "auto_anchor" -> {
+                if (index == 0) AutoAnchorMacro.cycleActionDelayTicks();
+                else AutoAnchorMacro.toggleAutoSwitchItems();
+            }
             case "player_esp" -> {
                 if (index == 0) ReconModules.cyclePlayerEspColour();
                 else if (index == 1) ReconModules.cyclePlayerEspStyle();
@@ -365,6 +383,8 @@ public final class AmethystFinderHud {
             case "combat" -> List.of(
                     new ModuleEntry("combat_hud", "Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled()),
                     new ModuleEntry("auto_totem", "Auto Totem", AutoTotem.isEnabled()),
+                    new ModuleEntry("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled()),
+                    new ModuleEntry("auto_anchor", "Auto Anchor", AutoAnchorMacro.isEnabled()),
                     new ModuleEntry("spectator_alerts", "Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled()),
                     new ModuleEntry("player_radar", "Player Radar", CombatAssistModules.isPlayerRadarEnabled()),
                     new ModuleEntry("shield_breaker", "Shield Breaker", AutoShieldBreaker.isEnabled()),
@@ -439,7 +459,7 @@ public final class AmethystFinderHud {
             case "freecam" -> true;
             case "boat_fly", "free_look" -> true;
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
-                    "player_esp", "mob_esp", "block_esp" -> true;
+                    "auto_crystal", "auto_anchor", "player_esp", "mob_esp", "block_esp" -> true;
             default -> false;
         };
     }
