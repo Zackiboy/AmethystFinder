@@ -111,6 +111,9 @@ public final class AmethystFinderKeybinds {
             case "local_identity" -> {
                 if (client != null) client.setScreen(new LocalIdentityScreen(client.screen));
             }
+            case "player_tracers" -> ReconModules.toggleTracers();
+            case "low_health_alerts" -> CombatAssistModules.toggleLowHealthAlerts();
+            case "network_hud" -> ClientExtrasModules.toggleNetworkHud();
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
             case "player_radar" -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled());
             case "shield_breaker" -> AutoShieldBreaker.toggleEnabled();
