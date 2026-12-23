@@ -17,7 +17,7 @@ public final class UtilityAutomationModules {
             Items.BREAD, Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN,
             Items.COOKED_MUTTON, Items.COOKED_RABBIT, Items.COOKED_COD, Items.COOKED_SALMON,
             Items.BAKED_POTATO, Items.GOLDEN_CARROT, Items.CARROT, Items.APPLE,
-            Items.GOLDEN_APPLE, Items.MELON_SLICE, Items.PUMPKIN_PIE, Items.COOKED_TROPICAL_FISH
+            Items.GOLDEN_APPLE, Items.MELON_SLICE, Items.PUMPKIN_PIE
     );
 
     private static boolean autoMineEnabled;
@@ -28,7 +28,6 @@ public final class UtilityAutomationModules {
     private static long nextFireworkTick;
     private static BlockPos miningTarget;
     private static boolean miningStarted;
-    private static int pearlReturnSlot = -1;
 
     private UtilityAutomationModules() {}
 
