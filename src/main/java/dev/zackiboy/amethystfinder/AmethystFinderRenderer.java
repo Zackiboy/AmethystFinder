@@ -221,10 +221,10 @@ public final class AmethystFinderRenderer {
             }
             if (ReconModules.isTracersEnabled()) {
                 Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
-                int colour = ReconModules.getTracerColour();
+                int tracerColour = ReconModules.getTracerColour();
                 drawWorldLine(lines, pose, camera, camera, end,
-                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
-                        colour & 0xFF, (colour >>> 24) & 0xFF);
+                        (tracerColour >> 16) & 0xFF, (tracerColour >> 8) & 0xFF,
+                        tracerColour & 0xFF, (tracerColour >>> 24) & 0xFF);
             }
         }
     }
