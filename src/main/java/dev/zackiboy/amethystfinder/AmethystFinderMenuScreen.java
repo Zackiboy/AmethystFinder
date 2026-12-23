@@ -1011,11 +1011,13 @@ public final class AmethystFinderMenuScreen extends Screen {
                 graphics.drawString(this.font, tabText, textX, y + 6,
                         selectedTab ? theme.accent() : hovered ? theme.text() : 0xFFD4DAE5);
                 if (selectedTab) {
-                    graphics.fill(x + 8, y + height - 2, x + width - 8, y + height,
-                            theme.accent());
+                    fillRoundedRect(graphics, x + 2, y + 1, x + width - 2, y + height - 1,
+                            0x334B82C9, 9);
+                    fillRoundedRect(graphics, x + 12, y + height - 2,
+                            x + width - 12, y + height, theme.accent(), 1);
                 } else if (hovered) {
-                    graphics.fill(x + 8, y + height - 1, x + width - 8, y + height,
-                            0x668F9BB0);
+                    fillRoundedRect(graphics, x + 2, y + 1, x + width - 2, y + height - 1,
+                            0x223F83D8, 9);
                 }
                 continue;
             }
@@ -1027,11 +1029,9 @@ public final class AmethystFinderMenuScreen extends Screen {
             }
 
             if (y < 92 || y + height > this.height - 38) continue;
-            // Keep rows visually open; hover is indicated by a thin underline only.
-            if (hovered) {
-                graphics.fill(x + 2, y + height - 1, x + width - 2, y + height,
-                        0x887E9FC8);
-            }
+            // Compact pill rows use subtle surfaces and a stronger hover tint.
+            fillRoundedRect(graphics, x + 2, y + 1, x + width - 2, y + height - 1,
+                    hovered ? 0x4A3F83D8 : 0x182E3B52, 8);
 
             String label = raw;
             if (toggle && raw.contains(": ")) {
@@ -1058,13 +1058,13 @@ public final class AmethystFinderMenuScreen extends Screen {
                 int sx = x + width - 39;
                 int sy = y + (height - 12) / 2;
                 fillRoundedRect(graphics, sx, sy, sx + 30, sy + 12,
-                        enabled ? 0xFF3F83D8 : 0xFF3A414E, 6);
+                        enabled ? 0xFF3F83D8 : 0xFF3A414E, 7);
                 int dotX = enabled ? sx + 21 : sx + 3;
                 fillRoundedRect(graphics, dotX, sy + 2, dotX + 8, sy + 10,
-                        0xFFF5F7FC, 4);
+                        0xFFF5F7FC, 5);
             } else if (raw.equals("EXPAND") || raw.equals("COLLAPSE")) {
                 fillRoundedRect(graphics, x + 2, y + 2, x + width - 2, y + height - 2,
-                        hovered ? 0x443F83D8 : 0x222F3B50, 6);
+                        hovered ? 0x553F83D8 : 0x2A2F3B50, 9);
                 String arrow = raw.equals("COLLAPSE") ? "⌄" : "›";
                 int arrowWidth = this.font.width(arrow);
                 graphics.drawString(this.font, arrow,
