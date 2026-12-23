@@ -13,6 +13,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -38,6 +40,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     private final int soundPage;
     private final Map<Button, String> buttonLabels = new IdentityHashMap<>();
     private static String expandedModuleId = "";
+    private static String pendingKeybindId;
 
     public AmethystFinderMenuScreen() {
         this(null, "Combat", 0, 0);
@@ -438,9 +441,27 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("freecam", "Freecam", FreecamModules.isEnabled(),
                 () -> FreecamModules.toggle(Minecraft.getInstance()),
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Moves the client camera locally. Multiplayer behaviour depends on the server.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Movement speed: " + FreecamModules.getSpeedLabel(),
+                            sx, sy, sw, FreecamModules::cycleSpeed);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("free_look", "Free Look", FreeLookModules.isEnabled(),
+                () -> FreeLookModules.toggle(Minecraft.getInstance()),
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Camera distance: " + FreeLookModules.getDistance() + " blocks",
+                            sx, sy, sw / 2 - 4, FreeLookModules::cycleDistance);
+                    addToggle("Through blocks", FreeLookModules.isThroughWalls(),
+                            sx + sw / 2 + 4, sy, sw / 2 - 4, FreeLookModules::toggleThroughWalls);
+                    addAction("Sensitivity: " + FreeLookModules.getSensitivityLabel(),
+                            sx, sy + 26, sw / 2 - 4, FreeLookModules::cycleSensitivity);
+                    addToggle("Invert vertical", FreeLookModules.isInvertVertical(),
+                            sx + sw / 2 + 4, sy + 26, sw / 2 - 4, FreeLookModules::toggleInvertVertical);
+                    addAction("Reset camera angle", sx, sy + 52, sw,
+                            () -> FreeLookModules.resetView(Minecraft.getInstance()));
+                    return sy + 78;
+                });
 
         cursor = addModuleRow("coordinates_hud", "Coordinates HUD",
                 ClientExtrasModules.isCoordinatesHudEnabled(), ClientExtrasModules::toggleCoordinatesHud,
@@ -663,6 +684,17 @@ public final class AmethystFinderMenuScreen extends Screen {
         if (expanded) {
             nextY = settings.render(x + 12, nextY, Math.max(1, width - 24));
             nextY += 4;
+            String keyName = AmethystFinderKeybinds.moduleKeyName(id);
+            if (keyName != null) {
+                String bindLabel = id.equals(pendingKeybindId)
+                        ? "Keybind: press a key (ESC cancels)"
+                        : "Keybind: " + keyName + "  [click to change]";
+                addAction(bindLabel, x + 12, nextY, Math.max(1, width - 24), () -> {
+                    pendingKeybindId = id;
+                    refresh();
+                });
+                nextY += 26;
+            }
         }
         return nextY;
     }
@@ -709,6 +741,27 @@ public final class AmethystFinderMenuScreen extends Screen {
             }
         }
         BlockEspScanner.rescanLoadedChunks();
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (pendingKeybindId != null) {
+            int keyCode = event.key();
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                pendingKeybindId = null;
+                refresh();
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                keyCode = GLFW.GLFW_KEY_UNKNOWN;
+            }
+            String target = pendingKeybindId;
+            pendingKeybindId = null;
+            AmethystFinderKeybinds.setModuleKey(target, keyCode);
+            refresh();
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override

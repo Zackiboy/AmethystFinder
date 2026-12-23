@@ -8,11 +8,20 @@ public final class FreecamModules {
     private static boolean enabled;
     private static Vec3 offset = Vec3.ZERO;
     private static double speed = 0.55;
+    private static final double[] SPEEDS = {0.25, 0.4, 0.55, 0.75, 1.0};
 
     private FreecamModules() {}
 
     public static boolean isEnabled() { return enabled; }
     public static Vec3 getOffset() { return enabled ? offset : Vec3.ZERO; }
+    public static String getSpeedLabel() { return String.format(java.util.Locale.ROOT, "%.2fx", speed); }
+    public static void cycleSpeed() {
+        int current = 0;
+        for (int i = 0; i < SPEEDS.length; i++) {
+            if (Math.abs(SPEEDS[i] - speed) < 0.001) current = i;
+        }
+        speed = SPEEDS[(current + 1) % SPEEDS.length];
+    }
 
     public static void toggle(Minecraft client) {
         if (enabled) {

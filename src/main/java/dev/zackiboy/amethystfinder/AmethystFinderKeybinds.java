@@ -26,6 +26,7 @@ public final class AmethystFinderKeybinds {
         toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_V);
         editHudLayout = register("key.amethystfinder.edit_hud_layout", GLFW.GLFW_KEY_Y);
         registerModule("shadow_client", "key.amethystfinder.toggle_shadow_client", GLFW.GLFW_KEY_B);
+        registerModule("free_look", "key.amethystfinder.toggle_free_look", GLFW.GLFW_KEY_N);
         registerModule("surface_markers", "key.amethystfinder.toggle_surface_markers", GLFW.GLFW_KEY_KP_0);
         registerModule("auto_totem", "key.amethystfinder.toggle_auto_totem", GLFW.GLFW_KEY_KP_1);
         registerModule("spectator_alerts", "key.amethystfinder.toggle_spectator_alerts", GLFW.GLFW_KEY_KP_2);
@@ -78,6 +79,7 @@ public final class AmethystFinderKeybinds {
     private static void toggleModule(String id, Minecraft client) {
         switch (id) {
             case "shadow_client" -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled());
+            case "free_look" -> FreeLookModules.toggle(client);
             case "surface_markers" -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible());
             case "auto_totem" -> AutoTotem.setEnabled(!AutoTotem.isEnabled());
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
@@ -111,6 +113,38 @@ public final class AmethystFinderKeybinds {
             case "threat_counter" -> ClientExtrasModules.toggleThreatCounter();
             default -> { }
         }
+    }
+
+    /** Name of a module keybind for the expanded module settings panel. */
+    public static String moduleKeyName(String id) {
+        KeyMapping mapping = mappingForModule(id);
+        return mapping == null ? null : mapping.getTranslatedKeyMessage().getString();
+    }
+
+    /** Rebinds the safe utility / visual module controls from the ClickGUI. */
+    public static boolean setModuleKey(String id, int keyCode) {
+        KeyMapping mapping = mappingForModule(id);
+        if (mapping == null) return false;
+        mapping.setKey(InputConstants.Type.KEYSYM.getOrCreate(keyCode));
+        KeyMapping.resetMapping();
+        Minecraft client = Minecraft.getInstance();
+        if (client != null) client.options.save();
+        return true;
+    }
+
+    private static KeyMapping mappingForModule(String id) {
+        // Keep automated attack controls outside the in-menu rebind workflow.
+        if ("auto_crystal".equals(id) || "auto_anchor".equals(id)
+                || "shield_breaker".equals(id)) return null;
+        return switch (id) {
+            case "combat_hud" -> toggleCombatHud;
+            case "minimap" -> toggleMinimap;
+            case "freecam" -> toggleFreecam;
+            case "amethyst_scanner" -> MODULE_TOGGLES.get("shadow_client");
+            case "block_refill" -> MODULE_TOGGLES.get("auto_refill");
+            case "container_sound_hunt" -> MODULE_TOGGLES.get("sound_finder");
+            default -> MODULE_TOGGLES.get(id);
+        };
     }
 
     public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }

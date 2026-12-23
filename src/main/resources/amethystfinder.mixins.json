@@ -3,7 +3,8 @@
   "package": "dev.zackiboy.amethystfinder.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "CameraFreecamMixin"
+    "CameraFreecamMixin",
+    "EntityFreeLookMixin"
   ],
   "injectors": {
     "defaultRequire": 1
