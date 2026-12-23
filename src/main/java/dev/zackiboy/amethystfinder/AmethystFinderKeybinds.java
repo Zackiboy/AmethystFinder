@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 /** Key mappings are registered with Minecraft so players can rebind them in Controls. */
-public final class AmethystFinderKeybinds {
+public final class Shadow ClientKeybinds {
     private static KeyMapping.Category category;
     private static KeyMapping openMenu;
     private static KeyMapping toggleMinimap;
@@ -16,7 +16,7 @@ public final class AmethystFinderKeybinds {
     private static KeyMapping swapElytra;
     private static KeyMapping toggleFreecam;
 
-    private AmethystFinderKeybinds() {}
+    private Shadow ClientKeybinds() {}
 
     public static void register() {
         category = KeyMapping.Category.register(
