@@ -43,14 +43,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             handleWorldChange(client.level);
-            while (AmethystFinderKeybinds.consumeEditHudLayout()) {
-                if (client.player != null && client.screen == null) {
-                    client.setScreen(new AmethystFinderHudLayoutScreen());
-                }
-            }
             while (AmethystFinderKeybinds.consumeOpenMenu()) {
                 if (client.player != null && client.screen == null) {
-                    AmethystFinderNavigator.open(AmethystFinderMenuScreen::new);
+                    client.setScreen(new AmethystFinderHudLayoutScreen());
                 }
             }
             while (AmethystFinderKeybinds.consumeMinimap()) {
@@ -93,7 +88,6 @@ public final class AmethystFinderClient implements ClientModInitializer {
                 (graphics, deltaTracker) -> {
                     Minecraft client = Minecraft.getInstance();
                     if (client.level != null && client.player != null && !client.options.hideGui) {
-                        AmethystFinderHud.render(graphics, client);
                         AmethystFinderMinimap.render(graphics, client);
                     }
                 });
