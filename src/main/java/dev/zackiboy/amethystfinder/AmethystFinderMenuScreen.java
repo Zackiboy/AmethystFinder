@@ -65,7 +65,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private AmethystFinderMenuScreen(Screen parent, String category, int blockPage, int soundPage) {
-        super(Component.literal("Shadow Client"));
+        super(Component.literal("Shadow Client Module Settings"));
         this.parent = parent;
         this.category = category;
         this.blockPage = Math.max(0, blockPage);
@@ -882,6 +882,11 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+            AmethystFinderUiConfig.saveHudPositions();
+            Minecraft.getInstance().setScreen(null);
+            return true;
+        }
         if (pendingKeybindId != null) {
             int keyCode = event.key();
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
