@@ -25,6 +25,7 @@ public final class ClientExtrasModules {
     private static int threatRangeIndex = 2;
 
     private static boolean coordinatesHudEnabled;
+    private static boolean coordinatesShowFacing = true;
     private static boolean armourHudEnabled;
     private static boolean totemCounterEnabled;
     private static boolean threatCounterEnabled;
@@ -69,6 +70,9 @@ public final class ClientExtrasModules {
         }
         zoomEnabled = false;
     }
+
+    public static boolean isCoordinatesShowFacing() { return coordinatesShowFacing; }
+    public static void toggleCoordinatesShowFacing() { coordinatesShowFacing = !coordinatesShowFacing; }
 
     public static boolean isCoordinatesHudEnabled() {
         return coordinatesHudEnabled;

@@ -280,7 +280,8 @@ public final class AmethystFinderHud {
                 if (ClientExtrasModules.isCoordinatesHudEnabled()) {
                     BlockPos pos = player.blockPosition();
                     lines.add("XYZ " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
-                            + " " + player.getDirection().getName().toUpperCase(Locale.ROOT));
+                            + (ClientExtrasModules.isCoordinatesShowFacing()
+                                    ? " " + player.getDirection().getName().toUpperCase(Locale.ROOT) : ""));
                 }
                 if (ClientExtrasModules.isArmourHudEnabled()) {
                     lines.add("ARM " + durability(player.getItemBySlot(EquipmentSlot.HEAD))

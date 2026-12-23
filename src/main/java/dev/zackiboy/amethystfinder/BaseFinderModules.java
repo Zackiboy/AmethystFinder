@@ -22,6 +22,8 @@ public final class BaseFinderModules {
     private static boolean hudEnabled;
     private static boolean hudShowCounts = true;
     private static boolean hudShowNearest = true;
+    private static final int[] HUD_REFRESH_TICKS = {5, 10, 20, 40};
+    private static int hudRefreshIndex = 1;
     private static int refreshTicks;
     private static int cachedStorageCount;
     private static int cachedClueCount;
@@ -132,6 +134,8 @@ public final class BaseFinderModules {
         hudEnabled = !hudEnabled;
     }
 
+    public static int getHudRefreshTicks() { return HUD_REFRESH_TICKS[Math.floorMod(hudRefreshIndex, HUD_REFRESH_TICKS.length)]; }
+    public static void cycleHudRefreshTicks() { hudRefreshIndex = (hudRefreshIndex + 1) % HUD_REFRESH_TICKS.length; refreshTicks = 0; }
     public static boolean isHudShowCounts() { return hudShowCounts; }
     public static void toggleHudShowCounts() { hudShowCounts = !hudShowCounts; }
     public static boolean isHudShowNearest() { return hudShowNearest; }
@@ -147,7 +151,7 @@ public final class BaseFinderModules {
             refreshTicks = 0;
             return;
         }
-        if (++refreshTicks < 10) {
+        if (++refreshTicks < getHudRefreshTicks()) {
             return;
         }
         refreshTicks = 0;

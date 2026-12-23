@@ -11,6 +11,8 @@ public final class ReconModules {
     private static boolean mobLabelsEnabled = true;
     private static boolean tracersEnabled;
     private static boolean nameProtectEnabled;
+    private static final String[] SELF_LABELS = {"You", "Me", "Self"};
+    private static int selfLabelIndex;
     private static final int[] ESP_COLOURS = {
             0xFFFF4D6D, 0xFF35D7FF, 0xFF65E572, 0xFFFFC857, 0xFFB58CFF, 0xFFFFFFFF
     };
@@ -32,6 +34,8 @@ public final class ReconModules {
     public static boolean isTracersEnabled() { return tracersEnabled; }
     public static void toggleTracers() { tracersEnabled = !tracersEnabled; }
     public static boolean isNameProtectEnabled() { return nameProtectEnabled; }
+    public static String getSelfLabel() { return SELF_LABELS[Math.floorMod(selfLabelIndex, SELF_LABELS.length)]; }
+    public static void cycleSelfLabel() { selfLabelIndex = (selfLabelIndex + 1) % SELF_LABELS.length; }
     public static void toggleNameProtect() { nameProtectEnabled = !nameProtectEnabled; }
 
     public static int getEspColour() { return ESP_COLOURS[espColourIndex]; }
@@ -58,7 +62,7 @@ public final class ReconModules {
     }
 
     public static String displayName(Player target, Player local) {
-        if (nameProtectEnabled && target == local) return "You";
+        if (nameProtectEnabled && target == local) return getSelfLabel();
         return target.getName().getString();
     }
 }
