@@ -42,7 +42,8 @@ public final class TargetHunterModules {
         if (!enabled || client == null || client.level == null || targetId == null) return null;
         for (Player candidate : client.level.players()) {
             if (candidate.getUUID().equals(targetId) && candidate.isAlive()
-                    && !candidate.isSpectator()) return candidate;
+                    && !candidate.isSpectator() && client.player != null
+                    && client.player.distanceToSqr(candidate) <= (double) getRange() * getRange()) return candidate;
         }
         return null;
     }
