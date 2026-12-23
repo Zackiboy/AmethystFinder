@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "amethystfinder",
   "version": "${version}",
-  "name": "AmethystFinder",
-  "description": "Amethyst scanner, block and sound locator, PvP toolkit, spectator watch, and world utilities.",
+  "name": "Shadow Client",
+  "description": "Client-side world utilities and interface tools.",
   "authors": ["Zackiboy"],
   "contact": {
     "sources": "https://github.com/Zackiboy/AmethystFinder"
