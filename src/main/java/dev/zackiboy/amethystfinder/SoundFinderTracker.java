@@ -15,7 +15,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
  */
 public final class SoundFinderTracker {
     private static final int MAX_EVENTS = 32;
-    private static final long EVENT_LIFETIME_MILLIS = 12_000L;
+    // Configurable lifetime is read from SoundFinderConfig when markers are pruned.
     private static final ArrayDeque<SoundMarker> RECENT = new ArrayDeque<>();
 
     private SoundFinderTracker() {

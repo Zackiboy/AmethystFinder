@@ -161,6 +161,23 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
         addAction("Clear sound markers", x + w + 12, y + step * 2, w,
                 SoundFinderTracker::clear);
+
+        addToggle("Sus Chunk", SusChunkFinderConfig.isEnabled(), x, y + step * 3, w,
+                () -> SusChunkFinderConfig.setEnabled(!SusChunkFinderConfig.isEnabled()));
+        addAction("Min containers: " + SusChunkFinderConfig.getMinimumCount(),
+                x + w + 12, y + step * 3, w, SusChunkFinderConfig::cycleMinimumCount);
+        addToggle("Chests", SusChunkFinderConfig.isChestsEnabled(), x, y + step * 4, w,
+                SusChunkFinderConfig::toggleChests);
+        addToggle("Barrels", SusChunkFinderConfig.isBarrelsEnabled(), x + w + 12, y + step * 4, w,
+                SusChunkFinderConfig::toggleBarrels);
+        addToggle("Hoppers", SusChunkFinderConfig.isHoppersEnabled(), x, y + step * 5, w,
+                SusChunkFinderConfig::toggleHoppers);
+        addToggle("Shulkers", SusChunkFinderConfig.isShulkersEnabled(), x + w + 12, y + step * 5, w,
+                SusChunkFinderConfig::toggleShulkers);
+        addToggle("Ender chests", SusChunkFinderConfig.isEnderChestsEnabled(), x, y + step * 6, w,
+                SusChunkFinderConfig::toggleEnderChests);
+        addAction("Sus marker colour", x + w + 12, y + step * 6, w,
+                SusChunkFinderConfig::cycleMarkerColour);
     }
 
     private void initMovement(int x, int y, int w, int step) {
@@ -201,12 +218,19 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void initWorld(int x, int y, int w, int step) {
         addToggle("Amethyst scanning", AmethystFinderConfig.isEnabled(), x, y, w,
                 () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
-        addToggle("Surface circles", AmethystFinderConfig.areMarkersVisible(), x + w + 12, y, w,
+        addToggle("Surface markers", AmethystFinderConfig.areMarkersVisible(), x + w + 12, y, w,
                 () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()));
-        addAction("Refresh loaded-chunk scan", x, y + step, w,
-                AmethystChunkScanner::rescanLoadedChunks);
-        addAction("Clear sound markers", x + w + 12, y + step, w,
-                SoundFinderTracker::clear);
+        addAction("Refresh Amethyst scan", x, y + step, w, AmethystChunkScanner::rescanLoadedChunks);
+        addAction("Clear sound markers", x + w + 12, y + step, w, SoundFinderTracker::clear);
+        addToggle("Fully grown", AmethystFinderConfig.isFullyGrownEnabled(), x, y + step * 2, w,
+                AmethystFinderConfig::toggleFullyGrown);
+        addToggle("Large buds", AmethystFinderConfig.isLargeBudEnabled(), x + w + 12, y + step * 2, w,
+                AmethystFinderConfig::toggleLargeBud);
+        addToggle("Medium buds", AmethystFinderConfig.isMediumBudEnabled(), x, y + step * 3, w,
+                AmethystFinderConfig::toggleMediumBud);
+        addToggle("Small buds", AmethystFinderConfig.isSmallBudEnabled(), x + w + 12, y + step * 3, w,
+                AmethystFinderConfig::toggleSmallBud);
+        addAction("Amethyst marker colour", x, y + step * 4, w, AmethystFinderConfig::cycleMarkerColor);
     }
 
     private void initBlocks(int x, int y, int contentWidth) {
@@ -279,6 +303,16 @@ public final class AmethystFinderMenuScreen extends Screen {
                         refresh();
                     }).bounds(x, rowY, 54, 20).build());
         }
+
+        int settingsY = y + SOUND_PAGE_SIZE * 26 + 4;
+        addAction("Marker colour", x, settingsY, Math.max(90, (contentWidth - 16) / 3),
+                SoundFinderConfig::cycleMarkerColour);
+        addAction("Lifetime: " + SoundFinderConfig.getMarkerLifetimeSeconds() + "s",
+                x + Math.max(90, (contentWidth - 16) / 3) + 8, settingsY,
+                Math.max(90, (contentWidth - 16) / 3), SoundFinderConfig::cycleMarkerLifetime);
+        addAction("Range: " + SoundFinderConfig.getMaxRenderDistance() + " blocks",
+                x + (Math.max(90, (contentWidth - 16) / 3) + 8) * 2, settingsY,
+                Math.max(90, (contentWidth - 16) / 3), SoundFinderConfig::cycleMaxRenderDistance);
 
         addRenderableWidget(Button.builder(Component.literal("Previous"),
                 button -> navigatePages(category, blockPage, Math.max(0, page - 1)))
@@ -599,6 +633,12 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 136, t.muted());
         g.drawString(this.font, "Only chunks already loaded by your client are scanned. A clue is not proof of a base.",
                 x, y + 156, t.muted());
+        g.drawString(this.font, "Sus Chunk: " + onOff(SusChunkFinderConfig.isEnabled())
+                        + "   Matching containers: " + SusChunkScanner.getSuspiciousChunks().size()
+                        + "   Threshold: " + SusChunkFinderConfig.getMinimumCount(),
+                x, y + 179, t.accentSecondary());
+        g.drawString(this.font, "Sus Chunk counts selected storage blocks in loaded chunks only.",
+                x, y + 198, t.muted());
     }
 
     private void renderRecon(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
@@ -642,11 +682,16 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Dimension: " + client.level.dimension().identifier(), x, y, t.text());
         g.drawString(this.font, "Position: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ(), x, y + 20, t.text());
         g.drawString(this.font, "Chunk: " + (pos.getX() >> 4) + ", " + (pos.getZ() >> 4), x, y + 40, t.text());
-        g.drawString(this.font, "Amethyst clusters found: " + AmethystChunkScanner.getFoundClusters().size(),
+        g.drawString(this.font, "Amethyst markers found: " + AmethystChunkScanner.getFoundClusters().size(),
                 x, y + 60, t.accentSecondary());
         g.drawString(this.font, "Block highlights cached: " + BlockEspScanner.getHighlights().size(),
                 x, y + 80, t.accentSecondary());
-        g.drawString(this.font, "Only already-loaded client chunks are scanned.", x, y + 100, t.muted());
+        g.drawString(this.font, "Sizes: full " + onOff(AmethystFinderConfig.isFullyGrownEnabled())
+                        + " / large " + onOff(AmethystFinderConfig.isLargeBudEnabled())
+                        + " / medium " + onOff(AmethystFinderConfig.isMediumBudEnabled())
+                        + " / small " + onOff(AmethystFinderConfig.isSmallBudEnabled()),
+                x, y + 100, t.text());
+        g.drawString(this.font, "Only already-loaded client chunks are scanned.", x, y + 122, t.muted());
     }
 
     private void renderBlocks(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
@@ -690,6 +735,11 @@ public final class AmethystFinderMenuScreen extends Screen {
             String recentId = recent.get(0).soundId();
             g.drawString(this.font, "Last heard: " + recentId, x, this.height - 58, t.muted());
         }
+        g.drawString(this.font, "Marker colour and lifetime are configurable below the sound list.",
+                x, y + 190, t.muted());
+        g.drawString(this.font, "Range " + SoundFinderConfig.getMaxRenderDistance() + " blocks"
+                        + "   Lifetime " + SoundFinderConfig.getMarkerLifetimeSeconds() + "s",
+                x, y + 206, t.accentSecondary());
         g.drawString(this.font, "Page " + (page + 1) + " / " + pages, x, this.height - 43, t.text());
     }
 

@@ -84,24 +84,54 @@ public final class AmethystFinderRenderer {
 
             // Heightmap is read only for the chunk already represented by a detected cluster.
             int surfaceY = client.level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
-            drawCircle(lines, pose, camera, centerX, surfaceY + 0.12, centerZ);
+            drawShadowMarker(lines, pose, camera, centerX, surfaceY + 0.12, centerZ,
+                    RADIUS, AmethystFinderConfig.getMarkerColor());
         }
         }
 
+        drawSusChunkMarkers(client.level, lines, pose, camera);
         drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
         drawSoundMarkers(client.level, lines, pose, camera);
         drawPlayerHighlights(client, lines, pose, camera);
         drawWaypoint(lines, pose, camera);
     }
 
-    private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
-                                   double centerX, double y, double centerZ) {
-        drawRing(lines, pose, camera, centerX, y, centerZ, RADIUS, 255, 85, 204, 230, CIRCLE_SEGMENTS);
+    private static void drawShadowMarker(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
+                                          double centerX, double y, double centerZ,
+                                          float radius, int argb) {
+        // Dark outer halo plus two coloured rings creates a shadowed surface marker.
+        drawRing(lines, pose, camera, centerX, y - 0.025, centerZ,
+                radius + 0.65f, 4, 5, 10, 210, CIRCLE_SEGMENTS);
+        int red = (argb >> 16) & 0xFF;
+        int green = (argb >> 8) & 0xFF;
+        int blue = argb & 0xFF;
+        drawRing(lines, pose, camera, centerX, y, centerZ, radius,
+                red, green, blue, 245, CIRCLE_SEGMENTS);
+        drawRing(lines, pose, camera, centerX, y + 0.015, centerZ, radius - 0.7f,
+                red, green, blue, 120, CIRCLE_SEGMENTS);
+    }
+
+    private static void drawSusChunkMarkers(Level level, VertexConsumer lines,
+                                             PoseStack.Pose pose, Vec3 camera) {
+        if (!SusChunkFinderConfig.isEnabled()) return;
+        for (SusChunkScanner.ChunkMarker marker : SusChunkScanner.getSuspiciousChunks()) {
+            int centerX = marker.chunkX() * 16 + 8;
+            int centerZ = marker.chunkZ() * 16 + 8;
+            if (camera.distanceToSqr(centerX, camera.y, centerZ) > MAX_MARKER_DISTANCE_SQUARED) {
+                continue;
+            }
+            BlockPos sample = new BlockPos(centerX, level.getMinBuildHeight(), centerZ);
+            if (!level.hasChunkAt(sample)) continue;
+            int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
+            drawShadowMarker(lines, pose, camera, centerX, surfaceY + 0.16, centerZ,
+                    7.8f, SusChunkFinderConfig.getMarkerColor());
+        }
     }
 
     private static void drawSoundMarkers(Level level, VertexConsumer lines,
                                          PoseStack.Pose pose, Vec3 camera) {
-        final double maxDistanceSquared = 128.0 * 128.0;
+        final double maxDistance = SoundFinderConfig.getMaxRenderDistance();
+        final double maxDistanceSquared = maxDistance * maxDistance;
         final Set<Long> renderedChunks = new HashSet<>();
 
         for (SoundFinderTracker.SoundMarker marker : SoundFinderTracker.getRecentMarkers()) {
@@ -125,12 +155,14 @@ public final class AmethystFinderRenderer {
                 int centerX = chunkX * 16 + 8;
                 int centerZ = chunkZ * 16 + 8;
                 int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
-                drawRing(lines, pose, camera, centerX, surfaceY + 0.14, centerZ,
-                        7.0f, 60, 220, 255, 235, CIRCLE_SEGMENTS);
+                drawShadowMarker(lines, pose, camera, centerX, surfaceY + 0.14, centerZ,
+                        6.8f, SoundFinderConfig.getMarkerColor());
             } else {
                 // If the source chunk is no longer loaded, only draw at the sound's own position.
+                int colour = SoundFinderConfig.getMarkerColor();
                 drawRing(lines, pose, camera, sourceX, sourceY, sourceZ,
-                        1.65f, 60, 220, 255, 235, 28);
+                        1.65f, (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
+                        colour & 0xFF, 235, 28);
             }
         }
     }

@@ -31,12 +31,14 @@ public final class AmethystFinderClient implements ClientModInitializer {
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
                 BlockEspScanner.onChunkLoaded(chunk);
+                SusChunkScanner.onChunkLoaded(chunk);
             }
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkUnloaded(chunk);
                 BlockEspScanner.onChunkUnloaded(chunk);
+                SusChunkScanner.onChunkUnloaded(chunk);
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -62,6 +64,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
                 FreecamModules.toggle(client);
             }
             BlockEspScanner.tick();
+            SusChunkScanner.tick(client);
             BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
@@ -185,6 +188,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             lastLevel = level;
             BlockEspScanner.clear();
             AmethystChunkScanner.clear();
+            SusChunkScanner.clear();
             SoundFinderTracker.clear();
             CombatModules.clearWorldState();
             AntiSpectatorMonitor.clearWorldState();

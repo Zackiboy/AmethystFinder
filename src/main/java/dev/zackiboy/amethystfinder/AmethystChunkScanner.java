@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Finds fully-grown amethyst clusters in the player's 128x128 Overworld area.
+ * Finds selected amethyst growth stages in loaded chunks near the player.
  * It scans only client-loaded chunks and never requests missing chunk data.
  */
 public final class AmethystChunkScanner {
@@ -173,7 +173,7 @@ public final class AmethystChunkScanner {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     cursor.set(chunk.getPos().x * 16 + x, y, chunk.getPos().z * 16 + z);
-                    if (chunk.getBlockState(cursor).is(Blocks.AMETHYST_CLUSTER)) {
+                    if (AmethystFinderConfig.matches(chunk.getBlockState(cursor))) {
                         found.add(cursor.immutable());
                     }
                 }
@@ -192,7 +192,7 @@ public final class AmethystChunkScanner {
         for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
             List<BlockPos> stillPresent = new ArrayList<>();
             for (BlockPos pos : entry.getValue()) {
-                if (client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
+                if (AmethystFinderConfig.matches(client.level.getBlockState(pos))) {
                     stillPresent.add(pos);
                 }
             }
