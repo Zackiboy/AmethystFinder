@@ -38,8 +38,8 @@ jobs:
           keybinds = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderKeybinds.java").read_text()
           locale = json.loads(Path("src/main/resources/assets/amethystfinder/lang/en_us.json").read_text())
 
-          module_ids = set(re.findall(r'new ModuleEntry\\("([^"]+)"', hud))
-          registered_ids = set(re.findall(r'registerModule\\("([^"]+)"', keybinds))
+          module_ids = set(re.findall(r'new ModuleEntry\("([^"]+)"', hud))
+          registered_ids = set(re.findall(r'registerModule\("([^"]+)"', keybinds))
           special_ids = {
               "combat_hud", "minimap", "freecam",
               "amethyst_scanner", "block_refill", "container_sound_hunt"
@@ -48,7 +48,7 @@ jobs:
           missing_bindings = sorted(module_ids - registered_ids - special_ids)
           missing_handlers = sorted(module_ids - handlers)
           translation_keys = set(re.findall(
-              r'registerModule\\("[^"]+",\\s*"([^"]+)"', keybinds
+              r'registerModule\("[^"]+",\s*"([^"]+)"', keybinds
           ))
           translation_keys.update({
               "key.amethystfinder.toggle_minimap",
