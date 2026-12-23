@@ -120,7 +120,7 @@ public final class AmethystFinderRenderer {
             if (camera.distanceToSqr(centerX, camera.y, centerZ) > MAX_MARKER_DISTANCE_SQUARED) {
                 continue;
             }
-            BlockPos sample = new BlockPos(centerX, level.getMinBuildHeight(), centerZ);
+            BlockPos sample = new BlockPos(centerX, 0, centerZ);
             if (!level.hasChunkAt(sample)) continue;
             int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, centerX, centerZ);
             drawShadowMarker(lines, pose, camera, centerX, surfaceY + 0.16, centerZ,
