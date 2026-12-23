@@ -69,6 +69,7 @@ public final class AmethystFinderKeybinds {
         registerModule("fullbright", "key.amethystfinder.toggle_fullbright", GLFW.GLFW_KEY_F12);
         registerModule("custom_sky", "key.amethystfinder.toggle_custom_sky", GLFW.GLFW_KEY_F4);
         registerModule("custom_lighting", "key.amethystfinder.toggle_custom_lighting", GLFW.GLFW_KEY_KP_7);
+        registerModule("target_hunter", "key.amethystfinder.toggle_target_hunter", GLFW.GLFW_KEY_F3);
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
@@ -120,6 +121,7 @@ public final class AmethystFinderKeybinds {
             case "fullbright" -> FullbrightModules.toggle(client);
             case "custom_sky" -> WorldVisualModules.toggleSky();
             case "custom_lighting" -> WorldVisualModules.toggleLighting();
+            case "target_hunter" -> TargetHunterModules.toggle();
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
             case "player_radar" -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled());
             case "shield_breaker" -> AutoShieldBreaker.toggleEnabled();
