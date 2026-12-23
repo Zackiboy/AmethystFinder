@@ -48,5 +48,7 @@
   "key.amethystfinder.toggle_auto_relog": "Toggle Auto Relog",
   "key.amethystfinder.open_local_identity": "Open Local Name and Skin Settings",
   "key.amethystfinder.toggle_fullbright": "Toggle Fullbright",
-  "key.amethystfinder.toggle_macro": "Toggle Macro"
+  "key.amethystfinder.toggle_macro": "Toggle Macro",
+  "key.amethystfinder.toggle_custom_sky": "Toggle Custom Sky",
+  "key.amethystfinder.toggle_custom_lighting": "Toggle Custom Lighting"
 }
