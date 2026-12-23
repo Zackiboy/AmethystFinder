@@ -156,16 +156,20 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("spectator_alerts", "Spectator Alerts",
                 AntiSpectatorMonitor.areAlertsEnabled(), AntiSpectatorMonitor::toggleAlerts,
-                x, cursor, width, (sx, sy, sw) -> addAction(
-                        "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
-                        sx, sy, sw, AntiSpectatorMonitor::cycleRadius));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
+                            sx, sy, sw, AntiSpectatorMonitor::cycleRadius);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("player_radar", "Player Radar",
                 CombatAssistModules.isPlayerRadarEnabled(),
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()),
-                x, cursor, width, (sx, sy, sw) -> addAction(
-                        "Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
-                        sx, sy, sw, CombatAssistModules::cycleRadarRange));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
+                            sx, sy, sw, CombatAssistModules::cycleRadarRange);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled(),
                 AutoCrystalModules::toggleEnabled, x, cursor, width,
@@ -306,9 +310,11 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("auto_eat", "Auto Eat",
                 UtilityAutomationModules.isAutoEatEnabled(), UtilityAutomationModules::toggleAutoEat,
-                x, cursor, width, (sx, sy, sw) -> addAction(
-                        "Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
-                        sx, sy, sw, UtilityAutomationModules::cycleEatAtHunger));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
+                            sx, sy, sw, UtilityAutomationModules::cycleEatAtHunger);
+                    return sy + 26;
+                });
 
         addModuleRow("auto_tpa", "Auto TPA to crosshair player",
                 ServerAutomationModules.isAutoTpaEnabled(), ServerAutomationModules::toggleAutoTpa,
@@ -322,15 +328,19 @@ public final class AmethystFinderMenuScreen extends Screen {
         int cursor = y;
         cursor = addModuleRow("player_esp", "Player ESP",
                 ReconModules.isPlayerEspEnabled(), ReconModules::togglePlayerEsp,
-                x, cursor, width, (sx, sy, sw) -> addAction(
-                        "ESP colour: " + ReconModules.getEspColourName(),
-                        sx, sy, sw, ReconModules::cycleEspColour));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("ESP colour: " + ReconModules.getEspColourName(),
+                            sx, sy, sw, ReconModules::cycleEspColour);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("player_tracers", "Player Tracers",
                 ReconModules.isTracersEnabled(), ReconModules::toggleTracers,
-                x, cursor, width, (sx, sy, sw) -> addAction(
-                        "Tracer colour: " + ReconModules.getTracerColourName(),
-                        sx, sy, sw, ReconModules::cycleTracerColour));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Tracer colour: " + ReconModules.getTracerColourName(),
+                            sx, sy, sw, ReconModules::cycleTracerColour);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("mob_esp", "Mob ESP",
                 ReconModules.isMobEspEnabled(), ReconModules::toggleMobEsp,
@@ -626,21 +636,6 @@ public final class AmethystFinderMenuScreen extends Screen {
     @FunctionalInterface
     private interface ModuleSettings {
         int render(int x, int y, int width);
-    }
-
-    @FunctionalInterface
-    private interface ModuleSettingsAction {
-        void render(int x, int y, int width);
-    }
-
-    /** Convenience overload for a settings panel that occupies one row. */
-    private int addModuleRow(String id, String label, boolean enabled, Runnable toggle,
-                             int x, int y, int width, ModuleSettingsAction settings) {
-        return addModuleRow(id, label, enabled, toggle, x, y, width,
-                (sx, sy, sw) -> {
-                    settings.render(sx, sy, sw);
-                    return sy + 26;
-                });
     }
 
     /**
