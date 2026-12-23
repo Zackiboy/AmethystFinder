@@ -34,6 +34,20 @@ public final class AutoAnchorMacro {
     private AutoAnchorMacro() {}
 
     public static boolean isEnabled() { return enabled; }
+
+    public static String getStatusLabel() {
+        if (!enabled) return "Disabled";
+        if (warnedDimension) return "Paused in Nether";
+        if (warnedItems) return "Missing anchor or glowstone";
+        return switch (stage) {
+            case SEARCH -> "Searching for a target";
+            case WAIT_PLACE -> "Waiting for anchor placement";
+            case CHARGE_ONE, WAIT_ONE -> "Charging anchor";
+            case CHARGE_TWO, WAIT_TWO -> "Adding second charge";
+            case DETONATE -> "Waiting to detonate";
+            case COOLDOWN -> "Cooldown";
+        };
+    }
     public static void setEnabled(boolean value) {
         enabled = value;
         clearCycle();
@@ -189,7 +203,7 @@ public final class AutoAnchorMacro {
     private static boolean targetValid(Minecraft client) {
         return target != null && target.isAlive() && !target.isRemoved()
                 && client.player.distanceToSqr(target) <= 36.0
-                && target.blockPosition().getY() == client.player.blockPosition().getY() + 1;
+                && Math.abs(target.getY() - client.player.getY()) <= 2.5;
     }
 
     private static BlockPos findAnchorPosition(Minecraft client, LivingEntity target) {
