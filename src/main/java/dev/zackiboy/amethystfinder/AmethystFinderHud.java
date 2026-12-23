@@ -64,7 +64,10 @@ public final class AmethystFinderHud {
         int index = CATEGORY_IDS.indexOf(id);
         if (index < 0) return DEFAULT_LEFT;
         int columns = columns(screenWidth);
-        int defaultX = DEFAULT_LEFT + (index % columns) * (PANEL_WIDTH + GAP);
+        int rightLimit = AmethystFinderUiConfig.isMinimapEnabled() ? screenWidth - 97 : screenWidth - 8;
+        int groupWidth = columns * PANEL_WIDTH + (columns - 1) * GAP;
+        int groupLeft = Math.max(DEFAULT_LEFT, (rightLimit - groupWidth) / 2);
+        int defaultX = groupLeft + (index % columns) * (PANEL_WIDTH + GAP);
         int x = AmethystFinderUiConfig.getHudPanelX(id, defaultX);
         return Math.max(0, Math.min(Math.max(0, screenWidth - PANEL_WIDTH), x));
     }
@@ -113,7 +116,9 @@ public final class AmethystFinderHud {
 
     private static int customSettingsCount(String id) {
         return switch (id) {
-            case "auto_totem", "freecam", "free_look", "auto_crystal" -> 3;
+            case "freecam", "auto_crystal" -> 3;
+            case "auto_totem" -> 2;
+            case "free_look" -> 4;
             case "auto_anchor", "boat_fly" -> 2;
             case "macro", "local_identity", "auto_relog", "low_health_alerts" -> 1;
             case "player_esp", "mob_esp" -> 3;
