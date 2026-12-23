@@ -114,6 +114,9 @@ public final class ClientExtrasModules {
         threatCounterEnabled = !threatCounterEnabled;
     }
 
+    public static boolean isNetworkHudEnabled() { return networkHudEnabled; }
+    public static void toggleNetworkHud() { networkHudEnabled = !networkHudEnabled; }
+
     public static void tick(Minecraft client) {
         if (client == null || client.player == null || client.level == null) {
             nearbyThreats = 0;
@@ -186,7 +189,7 @@ public final class ClientExtrasModules {
             int latency = playerInfo == null ? -1 : playerInfo.getLatency();
             String ping = latency < 0 ? "—" : latency + " ms";
             y = drawRight(graphics, client,
-                    "FPS  " + Minecraft.getFps() + "   PING  " + ping,
+                    "FPS  " + client.getFps() + "   PING  " + ping,
                     right, y, 0xFF9BD5FF);
         }
     }
