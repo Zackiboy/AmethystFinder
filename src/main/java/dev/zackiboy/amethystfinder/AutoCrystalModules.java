@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
 /**
  * Client-side crystal helper. It finds the nearest selected target within six
@@ -305,12 +306,14 @@ public final class AutoCrystalModules {
             if (!client.level.hasChunkAt(candidate)) continue;
             var state = client.level.getBlockState(candidate);
             boolean validBase = state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK);
-            if (!validBase && (!state.canBeReplaced()
-                    || !client.level.getBlockState(candidate.below()).isFaceSturdy(
-                            client.level, candidate.below(), Direction.UP))) {
+            boolean canPlaceObsidian = state.canBeReplaced()
+                    && client.level.getBlockState(candidate.below()).isFaceSturdy(
+                            client.level, candidate.below(), Direction.UP);
+            if ((!validBase && !canPlaceObsidian)
+                    || !hasCrystalSpace(client, candidate, target)) {
                 continue;
             }
-            if (validBase || hasCrystalSpace(client, candidate, target)) return candidate;
+            return candidate;
         }
         return null;
     }
@@ -361,10 +364,18 @@ public final class AutoCrystalModules {
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
         player.getInventory().setSelectedSlot(slot);
+        if (client.getConnection() != null) {
+            client.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+        }
         faceBlock(client, hit.getBlockPos());
         client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
-        player.getInventory().setSelectedSlot(previous);
+        if (previous != slot) {
+            player.getInventory().setSelectedSlot(previous);
+            if (client.getConnection() != null) {
+                client.getConnection().send(new ServerboundSetCarriedItemPacket(previous));
+            }
+        }
         return true;
     }
 

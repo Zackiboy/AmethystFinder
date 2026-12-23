@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
 /** Configurable respawn-anchor macro with server-confirmed steps and item checks. */
 public final class AutoAnchorMacro {
@@ -220,10 +221,18 @@ public final class AutoAnchorMacro {
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
         player.getInventory().setSelectedSlot(slot);
+        if (client.getConnection() != null) {
+            client.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+        }
         faceBlock(client, hit.getBlockPos());
         client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
-        player.getInventory().setSelectedSlot(previous);
+        if (previous != slot) {
+            player.getInventory().setSelectedSlot(previous);
+            if (client.getConnection() != null) {
+                client.getConnection().send(new ServerboundSetCarriedItemPacket(previous));
+            }
+        }
         return true;
     }
 

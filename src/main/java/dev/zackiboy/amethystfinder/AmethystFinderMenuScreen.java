@@ -168,6 +168,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x + w + 16, y + step * 6, w, AutoAnchorMacro::cycleActionDelayTicks);
         addToggle("Anchor auto-switch", AutoAnchorMacro.isAutoSwitchItems(),
                 x, y + step * 7, w, AutoAnchorMacro::toggleAutoSwitchItems);
+        addToggle("Shield Breaker", AutoShieldBreaker.isEnabled(),
+                x + w + 16, y + step * 7, w, AutoShieldBreaker::toggleEnabled);
     }
 
     private void initBases(int x, int y, int w, int step) {
@@ -198,6 +200,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 SusChunkFinderConfig::toggleShulkers);
         addToggle("Ender chests", SusChunkFinderConfig.isEnderChestsEnabled(), x, y + step * 6, w,
                 SusChunkFinderConfig::toggleEnderChests);
+        addToggle("Advanced base clues", BaseFinderModules.isAdvancedCluesEnabled(),
+                x + w + 12, y + step * 6, w, BaseFinderModules::toggleAdvancedClues);
         addAction("Sus marker colour", x + w + 12, y + step * 6, w,
                 SusChunkFinderConfig::cycleMarkerColour);
     }
@@ -730,8 +734,11 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Base clues ESP: " + onOff(BaseFinderModules.isBaseCluesEnabled())
                         + "   Found: " + BaseFinderModules.getBaseClueCount(),
                 x, y + 42, t.text());
-        g.drawString(this.font, "Storage HUD: " + onOff(BaseFinderModules.isHudEnabled()),
+        g.drawString(this.font, "Advanced clues: " + onOff(BaseFinderModules.isAdvancedCluesEnabled())
+                        + "   Found: " + BaseFinderModules.getAdvancedBaseClueCount(),
                 x, y + 62, t.text());
+        g.drawString(this.font, "Storage HUD: " + onOff(BaseFinderModules.isHudEnabled()),
+                x, y + 82, t.text());
 
         if (client.player != null && client.level != null) {
             var nearest = BaseFinderModules.getNearestStorage();

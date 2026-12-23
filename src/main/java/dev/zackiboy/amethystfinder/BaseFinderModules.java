@@ -15,12 +15,15 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class BaseFinderModules {
     private static final int STORAGE_COLOUR = 0xFF55DDFF;
     private static final int CLUE_COLOUR = 0xFFFFB454;
+    private static final int ADVANCED_CLUE_COLOUR = 0xFFAA88FF;
     private static final Set<String> STORAGE_IDS = collectIds(true);
     private static final Set<String> BASE_CLUE_IDS = collectIds(false);
+    private static final Set<String> ADVANCED_CLUE_IDS = collectAdvancedIds();
     private static boolean hudEnabled;
     private static int refreshTicks;
     private static int cachedStorageCount;
     private static int cachedClueCount;
+    private static int cachedAdvancedClueCount;
     private static BlockPos cachedNearestStorage;
 
     private BaseFinderModules() {}
@@ -87,6 +90,38 @@ public final class BaseFinderModules {
         BlockEspScanner.rescanLoadedChunks();
     }
 
+    private static Set<String> collectAdvancedIds() {
+        Set<String> ids = new LinkedHashSet<>();
+        for (var block : BuiltInRegistries.BLOCK) {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            if (id.equals("minecraft:respawn_anchor")
+                    || id.equals("minecraft:beacon")
+                    || id.equals("minecraft:lodestone")
+                    || id.equals("minecraft:conduit")
+                    || id.equals("minecraft:bell")
+                    || id.equals("minecraft:nether_portal")
+                    || id.equals("minecraft:end_portal_frame")) {
+                ids.add(id);
+            }
+        }
+        return Set.copyOf(ids);
+    }
+
+    public static boolean isAdvancedCluesEnabled() {
+        return !ADVANCED_CLUE_IDS.isEmpty()
+                && ADVANCED_CLUE_IDS.stream().allMatch(BlockEspConfig::isEnabled);
+    }
+
+    public static void toggleAdvancedClues() {
+        setAdvancedCluesEnabled(!isAdvancedCluesEnabled());
+    }
+
+    public static void setAdvancedCluesEnabled(boolean enabled) {
+        BlockEspConfig.setColorForIds(ADVANCED_CLUE_IDS, ADVANCED_CLUE_COLOUR);
+        BlockEspConfig.setEnabledForIds(ADVANCED_CLUE_IDS, enabled);
+        BlockEspScanner.rescanLoadedChunks();
+    }
+
     public static boolean isHudEnabled() {
         return hudEnabled;
     }
@@ -100,6 +135,7 @@ public final class BaseFinderModules {
         if (client.player == null || client.level == null) {
             cachedStorageCount = 0;
             cachedClueCount = 0;
+            cachedAdvancedClueCount = 0;
             cachedNearestStorage = null;
             refreshTicks = 0;
             return;
@@ -111,6 +147,7 @@ public final class BaseFinderModules {
 
         int storageCount = 0;
         int clueCount = 0;
+        int advancedClueCount = 0;
         BlockPos nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         BlockPos playerPos = client.player.blockPosition();
@@ -130,10 +167,14 @@ public final class BaseFinderModules {
             if (BASE_CLUE_IDS.contains(id)) {
                 clueCount++;
             }
+            if (ADVANCED_CLUE_IDS.contains(id)) {
+                advancedClueCount++;
+            }
         }
 
         cachedStorageCount = storageCount;
         cachedClueCount = clueCount;
+        cachedAdvancedClueCount = advancedClueCount;
         cachedNearestStorage = nearest;
     }
 
@@ -143,6 +184,10 @@ public final class BaseFinderModules {
 
     public static int getBaseClueCount() {
         return cachedClueCount;
+    }
+
+    public static int getAdvancedBaseClueCount() {
+        return cachedAdvancedClueCount;
     }
 
     private static int countHighlights(Set<String> ids) {
@@ -166,5 +211,9 @@ public final class BaseFinderModules {
 
     public static List<String> getBaseClueIds() {
         return BASE_CLUE_IDS.stream().sorted().toList();
+    }
+
+    public static List<String> getAdvancedClueIds() {
+        return ADVANCED_CLUE_IDS.stream().sorted().toList();
     }
 }
