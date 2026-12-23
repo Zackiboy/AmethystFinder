@@ -512,9 +512,13 @@ public final class AmethystFinderMenuScreen extends Screen {
                     : theme.text();
 
             int leftInset = x < 130 ? 7 : 5;
-            // Controls outside the safe inner window are not painted.
+            boolean pageControl = rawLabel.equals("Previous") || rawLabel.equals("Next");
+            int minY = close || pageControl ? this.height - 62 : 54;
+            int maxY = close ? this.height - 9
+                    : pageControl ? this.height - 42 : this.height - 42;
+            // Keep main content inside its viewport; footer actions use their own strip.
             if (x < 12 || x + width > this.width - 12
-                    || y < 54 || y + height > this.height - 42) {
+                    || y < minY || y + height > maxY) {
                 continue;
             }
             graphics.drawString(this.font, shown, x + leftInset,
