@@ -31,6 +31,7 @@ public final class ClientExtrasModules {
     private static boolean totemCounterIncludeOffhand = true;
     private static boolean totemCounterEnabled;
     private static boolean threatCounterEnabled;
+    private static boolean networkHudEnabled;
 
     private static int nearbyThreats;
     private static int ticksUntilThreatRefresh;
@@ -177,6 +178,16 @@ public final class ClientExtrasModules {
         if (threatCounterEnabled) {
             y = drawRight(graphics, client, "HOSTILE MOBS  " + nearbyThreats + "  (" + getThreatRange() + " blocks)",
                     right, y, nearbyThreats > 0 ? 0xFFFFC078 : 0xFFB8C0CE);
+        }
+
+        if (networkHudEnabled) {
+            var connection = client.getConnection();
+            var playerInfo = connection == null ? null : connection.getPlayerInfo(player.getUUID());
+            int latency = playerInfo == null ? -1 : playerInfo.getLatency();
+            String ping = latency < 0 ? "—" : latency + " ms";
+            y = drawRight(graphics, client,
+                    "FPS  " + Minecraft.getFps() + "   PING  " + ping,
+                    right, y, 0xFF9BD5FF);
         }
     }
 
