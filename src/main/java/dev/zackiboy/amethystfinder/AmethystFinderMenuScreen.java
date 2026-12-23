@@ -37,6 +37,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     private final int blockPage;
     private final int soundPage;
     private final Map<Button, String> buttonLabels = new IdentityHashMap<>();
+    private static String expandedModuleId = "";
 
     public AmethystFinderMenuScreen() {
         this(null, "Combat", 0, 0);
@@ -136,142 +137,314 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void initCombat(int x, int y, int w, int step) {
-        addToggle("Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled(), x, y, w,
-                AmethystFinderPvpToolkitScreen::toggleHud);
-        addToggle("Auto Totem", AutoTotem.isEnabled(), x + w + 16, y, w,
-                () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()));
-        addAction("Totem threshold: " + AutoTotem.getThreshold() + " HP",
-                x, y + step, w, AutoTotem::cycleThreshold);
-        addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(),
-                x + w + 16, y + step, w, AntiSpectatorMonitor::toggleAlerts);
-        addAction("Totem swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks",
-                x, y + step * 2, w, AutoTotem::cycleSwapDelayTicks);
-        addToggle("Player Radar", CombatAssistModules.isPlayerRadarEnabled(),
-                x + w + 16, y + step * 2, w,
-                () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
-        addAction("Spectator radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
-                x, y + step * 3, w, AntiSpectatorMonitor::cycleRadius);
-        addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
-                x + w + 16, y + step * 3, w, CombatAssistModules::cycleRadarRange);
+        int width = this.width - 52;
+        int cursor = y;
+        cursor = addModuleRow("combat_hud", "Combat HUD",
+                AmethystFinderPvpToolkitScreen.isHudEnabled(),
+                AmethystFinderPvpToolkitScreen::toggleHud, x, cursor, width,
+                (sx, sy, sw) -> addInfoRow("INFO  Health, armour and attack cooldown overlay.", sx, sy, sw));
 
-        addToggle("Auto Crystal", AutoCrystalModules.isEnabled(),
-                x, y + step * 4, w, AutoCrystalModules::toggleEnabled);
-        addToggle("Auto Anchor", AutoAnchorMacro.isEnabled(),
-                x + w + 16, y + step * 4, w, AutoAnchorMacro::toggleEnabled);
-        addAction("Crystal targets: " + AutoCrystalModules.getTargetMode().label(),
-                x, y + step * 5, w, AutoCrystalModules::cycleTargetMode);
-        addAction("Crystal delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks",
-                x + w + 16, y + step * 5, w, AutoCrystalModules::cycleActionDelayTicks);
-        addToggle("Crystal auto-switch", AutoCrystalModules.isAutoSwitchItems(),
-                x, y + step * 6, w, AutoCrystalModules::toggleAutoSwitchItems);
-        addAction("Anchor delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks",
-                x + w + 16, y + step * 6, w, AutoAnchorMacro::cycleActionDelayTicks);
-        addToggle("Anchor auto-switch", AutoAnchorMacro.isAutoSwitchItems(),
-                x, y + step * 7, w, AutoAnchorMacro::toggleAutoSwitchItems);
-        addToggle("Shield Breaker", AutoShieldBreaker.isEnabled(),
-                x + w + 16, y + step * 7, w, AutoShieldBreaker::toggleEnabled);
+        cursor = addModuleRow("auto_totem", "Auto Totem", AutoTotem.isEnabled(),
+                () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()), x, cursor, width,
+                (sx, sy, sw) -> {
+                    addAction("Health threshold: " + AutoTotem.getThreshold() + " HP",
+                            sx, sy, sw, AutoTotem::cycleThreshold);
+                    addAction("Swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks",
+                            sx + sw / 2 + 4, sy, sw / 2 - 4, AutoTotem::cycleSwapDelayTicks);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("spectator_alerts", "Spectator Alerts",
+                AntiSpectatorMonitor.areAlertsEnabled(), AntiSpectatorMonitor::toggleAlerts,
+                x, cursor, width, (sx, sy, sw) -> addAction(
+                        "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
+                        sx, sy, sw, AntiSpectatorMonitor::cycleRadius));
+
+        cursor = addModuleRow("player_radar", "Player Radar",
+                CombatAssistModules.isPlayerRadarEnabled(),
+                () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()),
+                x, cursor, width, (sx, sy, sw) -> addAction(
+                        "Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
+                        sx, sy, sw, CombatAssistModules::cycleRadarRange));
+
+        cursor = addModuleRow("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled(),
+                AutoCrystalModules::toggleEnabled, x, cursor, width,
+                (sx, sy, sw) -> {
+                    addAction("Targets: " + AutoCrystalModules.getTargetMode().label(),
+                            sx, sy, sw / 2 - 4, AutoCrystalModules::cycleTargetMode);
+                    addAction("Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks",
+                            sx + sw / 2 + 4, sy, sw / 2 - 4, AutoCrystalModules::cycleActionDelayTicks);
+                    addToggle("Auto switch items", AutoCrystalModules.isAutoSwitchItems(),
+                            sx, sy + 26, sw, AutoCrystalModules::toggleAutoSwitchItems);
+                    return sy + 52;
+                });
+
+        cursor = addModuleRow("auto_anchor", "Auto Anchor", AutoAnchorMacro.isEnabled(),
+                AutoAnchorMacro::toggleEnabled, x, cursor, width,
+                (sx, sy, sw) -> {
+                    addAction("Action delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks",
+                            sx, sy, sw / 2 - 4, AutoAnchorMacro::cycleActionDelayTicks);
+                    addToggle("Auto switch items", AutoAnchorMacro.isAutoSwitchItems(),
+                            sx + sw / 2 + 4, sy, sw / 2 - 4, AutoAnchorMacro::toggleAutoSwitchItems);
+                    addInfoRow("INFO  Uses the target mode selected in Auto Crystal.", sx, sy + 26, sw);
+                    return sy + 52;
+                });
+
+        cursor = addModuleRow("shield_breaker", "Auto Shield Breaker",
+                AutoShieldBreaker.isEnabled(), AutoShieldBreaker::toggleEnabled,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Switches to an axe for a nearby blocking player, then restores your slot.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("surround", "Surround", CombatModules.isSurroundEnabled(),
+                () -> CombatModules.setSurroundEnabled(!CombatModules.isSurroundEnabled()),
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Places support blocks around your feet when available.", sx, sy, sw));
+
+        addModuleRow("block_refill", "Block Refill", AutoRefill.isEnabled(),
+                () -> AutoRefill.setEnabled(!AutoRefill.isEnabled()),
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Refills supported building blocks from your inventory.", sx, sy, sw));
     }
 
     private void initBases(int x, int y, int w, int step) {
-        addToggle("Storage ESP", BaseFinderModules.isStorageEspEnabled(), x, y, w,
-                BaseFinderModules::toggleStorageEsp);
-        addToggle("Base clues ESP", BaseFinderModules.isBaseCluesEnabled(),
-                x + w + 12, y, w, BaseFinderModules::toggleBaseClues);
-        addToggle("Storage HUD", BaseFinderModules.isHudEnabled(),
-                x, y + step, w, BaseFinderModules::toggleHud);
-        addAction("Rescan loaded chunks", x + w + 12, y + step, w,
-                BlockEspScanner::rescanLoadedChunks);
-        addAction("Enable container sound hunt", x, y + step * 2, w,
-                () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
-        addAction("Clear sound markers", x + w + 12, y + step * 2, w,
-                SoundFinderTracker::clear);
+        int width = this.width - 52;
+        int cursor = y;
+        cursor = addModuleRow("storage_esp", "Storage ESP",
+                BaseFinderModules.isStorageEspEnabled(), BaseFinderModules::toggleStorageEsp,
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Rescan loaded chunks", sx, sy, sw / 2 - 4,
+                            BlockEspScanner::rescanLoadedChunks);
+                    addInfoRow("INFO  Highlights chests, barrels, hoppers and shulker boxes.", sx + sw / 2 + 4,
+                            sy, sw / 2 - 4);
+                    return sy + 26;
+                });
 
-        addToggle("Sus Chunk", SusChunkFinderConfig.isEnabled(), x, y + step * 3, w,
-                () -> SusChunkFinderConfig.setEnabled(!SusChunkFinderConfig.isEnabled()));
-        addAction("Min containers: " + SusChunkFinderConfig.getMinimumCount(),
-                x + w + 12, y + step * 3, w, SusChunkFinderConfig::cycleMinimumCount);
-        addToggle("Chests", SusChunkFinderConfig.isChestsEnabled(), x, y + step * 4, w,
-                SusChunkFinderConfig::toggleChests);
-        addToggle("Barrels", SusChunkFinderConfig.isBarrelsEnabled(), x + w + 12, y + step * 4, w,
-                SusChunkFinderConfig::toggleBarrels);
-        addToggle("Hoppers", SusChunkFinderConfig.isHoppersEnabled(), x, y + step * 5, w,
-                SusChunkFinderConfig::toggleHoppers);
-        addToggle("Shulkers", SusChunkFinderConfig.isShulkersEnabled(), x + w + 12, y + step * 5, w,
-                SusChunkFinderConfig::toggleShulkers);
-        addToggle("Ender chests", SusChunkFinderConfig.isEnderChestsEnabled(), x, y + step * 6, w,
-                SusChunkFinderConfig::toggleEnderChests);
-        addToggle("Advanced base clues", BaseFinderModules.isAdvancedCluesEnabled(),
-                x + w + 12, y + step * 6, w, BaseFinderModules::toggleAdvancedClues);
-        addAction("Sus marker colour", x + w + 12, y + step * 6, w,
-                SusChunkFinderConfig::cycleMarkerColour);
+        cursor = addModuleRow("base_clues", "Base Clues ESP",
+                BaseFinderModules.isBaseCluesEnabled(), BaseFinderModules::toggleBaseClues,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Highlights beds, workstations, furnaces and anvils in loaded chunks.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("advanced_base_clues", "Advanced Base Clues",
+                BaseFinderModules.isAdvancedCluesEnabled(), BaseFinderModules::toggleAdvancedClues,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Highlights anchors, beacons, lodestones, conduits and portals.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("storage_hud", "Storage HUD",
+                BaseFinderModules.isHudEnabled(), BaseFinderModules::toggleHud,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Shows the nearest scanned storage coordinates and clue counts.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("sus_chunk", "Sus Chunk Finder",
+                SusChunkFinderConfig.isEnabled(),
+                () -> SusChunkFinderConfig.setEnabled(!SusChunkFinderConfig.isEnabled()),
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Minimum containers: " + SusChunkFinderConfig.getMinimumCount(),
+                            sx, sy, sw, SusChunkFinderConfig::cycleMinimumCount);
+                    addToggle("Chests", SusChunkFinderConfig.isChestsEnabled(),
+                            sx, sy + 26, sw / 2 - 4, SusChunkFinderConfig::toggleChests);
+                    addToggle("Barrels", SusChunkFinderConfig.isBarrelsEnabled(),
+                            sx + sw / 2 + 4, sy + 26, sw / 2 - 4, SusChunkFinderConfig::toggleBarrels);
+                    addToggle("Hoppers", SusChunkFinderConfig.isHoppersEnabled(),
+                            sx, sy + 52, sw / 2 - 4, SusChunkFinderConfig::toggleHoppers);
+                    addToggle("Shulkers", SusChunkFinderConfig.isShulkersEnabled(),
+                            sx + sw / 2 + 4, sy + 52, sw / 2 - 4, SusChunkFinderConfig::toggleShulkers);
+                    addToggle("Ender chests", SusChunkFinderConfig.isEnderChestsEnabled(),
+                            sx, sy + 78, sw / 2 - 4, SusChunkFinderConfig::toggleEnderChests);
+                    addAction("Marker colour", sx + sw / 2 + 4, sy + 78, sw / 2 - 4,
+                            SusChunkFinderConfig::cycleMarkerColour);
+                    return sy + 104;
+                });
+
+        addModuleRow("container_sound_hunt", "Container Sound Hunt",
+                SoundFinderConfig.isModuleEnabled(), SoundFinderConfig::toggleModuleEnabled,
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Apply container sound preset", sx, sy, sw / 2 - 4,
+                            () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
+                    addAction("Clear sound markers", sx + sw / 2 + 4, sy, sw / 2 - 4,
+                            SoundFinderTracker::clear);
+                    return sy + 26;
+                });
     }
 
     private void initMisc(int x, int y, int w, int step) {
-        addToggle("Auto Sprint", CombatAssistModules.isAutoSprintEnabled(), x, y, w,
-                () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
-        addToggle("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled(),
-                x + w + 16, y, w, UtilityAutomationModules::toggleAutoFirework);
-        addToggle("Zoom", ClientExtrasModules.isZoomEnabled(),
-                x, y + step, w, () -> ClientExtrasModules.toggleZoom(Minecraft.getInstance()));
-        addToggle("Auto Mine", UtilityAutomationModules.isAutoMineEnabled(),
-                x + w + 16, y + step, w, UtilityAutomationModules::toggleAutoMine);
-        addToggle("Auto Tool", UtilityAutomationModules.isAutoToolEnabled(),
-                x, y + step * 2, w, UtilityAutomationModules::toggleAutoTool);
-        addToggle("Auto Eat", UtilityAutomationModules.isAutoEatEnabled(),
-                x + w + 16, y + step * 2, w, UtilityAutomationModules::toggleAutoEat);
-        addAction("Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
-                x, y + step * 3, w, UtilityAutomationModules::cycleEatAtHunger);
-        addToggle("Auto TPA to crosshair player", ServerAutomationModules.isAutoTpaEnabled(),
-                x + w + 16, y + step * 3, w, ServerAutomationModules::toggleAutoTpa);
+        int width = this.width - 52;
+        int cursor = y;
+        cursor = addModuleRow("auto_sprint", "Auto Sprint",
+                CombatAssistModules.isAutoSprintEnabled(),
+                () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()),
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Automatically sprints while moving forward.", sx, sy, sw));
+
+        cursor = addModuleRow("auto_firework", "Auto Firework",
+                UtilityAutomationModules.isAutoFireworkEnabled(),
+                UtilityAutomationModules::toggleAutoFirework, x, cursor, width,
+                (sx, sy, sw) -> addInfoRow(
+                        "INFO  Uses a hotbar firework while elytra-flying, with a cooldown.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("zoom", "Zoom", ClientExtrasModules.isZoomEnabled(),
+                () -> ClientExtrasModules.toggleZoom(Minecraft.getInstance()),
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Temporarily narrows the field of view; toggle again to restore it.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("auto_mine", "Auto Mine",
+                UtilityAutomationModules.isAutoMineEnabled(), UtilityAutomationModules::toggleAutoMine,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Continuously mines the block under your crosshair while enabled.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("auto_tool", "Auto Tool",
+                UtilityAutomationModules.isAutoToolEnabled(), UtilityAutomationModules::toggleAutoTool,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Selects the fastest suitable tool from your hotbar.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("auto_eat", "Auto Eat",
+                UtilityAutomationModules.isAutoEatEnabled(), UtilityAutomationModules::toggleAutoEat,
+                x, cursor, width, (sx, sy, sw) -> addAction(
+                        "Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
+                        sx, sy, sw, UtilityAutomationModules::cycleEatAtHunger));
+
+        addModuleRow("auto_tpa", "Auto TPA to crosshair player",
+                ServerAutomationModules.isAutoTpaEnabled(), ServerAutomationModules::toggleAutoTpa,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Sends the server's standard /tpa command when aiming at a player.",
+                        sx, sy, sw));
     }
 
     private void initRender(int x, int y, int w, int step) {
-        addToggle("Player ESP", ReconModules.isPlayerEspEnabled(), x, y, w,
-                ReconModules::togglePlayerEsp);
-        addToggle("Player Tracers", ReconModules.isTracersEnabled(),
-                x + w + 16, y, w, ReconModules::toggleTracers);
-        addToggle("Mob ESP (all)", ReconModules.isMobEspEnabled(),
-                x, y + step, w, ReconModules::toggleMobEsp);
-        addToggle("Amethyst scanning", AmethystFinderConfig.isEnabled(),
-                x + w + 16, y + step, w, () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
-        addToggle("Surface markers", AmethystFinderConfig.areMarkersVisible(),
-                x, y + step * 2, w,
-                () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()));
-        addToggle("Fully grown clusters", AmethystFinderConfig.isFullyGrownEnabled(),
-                x + w + 16, y + step * 2, w, AmethystFinderConfig::toggleFullyGrown);
-        addToggle("Large buds", AmethystFinderConfig.isLargeBudEnabled(),
-                x, y + step * 3, w, AmethystFinderConfig::toggleLargeBud);
-        addToggle("Medium buds", AmethystFinderConfig.isMediumBudEnabled(),
-                x + w + 16, y + step * 3, w, AmethystFinderConfig::toggleMediumBud);
-        addToggle("Small buds", AmethystFinderConfig.isSmallBudEnabled(),
-                x, y + step * 4, w, AmethystFinderConfig::toggleSmallBud);
-        addAction("Amethyst marker colour", x + w + 16, y + step * 4, w,
-                AmethystFinderConfig::cycleMarkerColor);
-        addAction("Block ESP colour preset", x, y + step * 5, w,
-                this::cycleEnabledBlockColours);
-        addAction("ESP box colour: " + ReconModules.getEspColourName(),
-                x + w + 16, y + step * 5, w, ReconModules::cycleEspColour);
-        addAction("Tracer colour: " + ReconModules.getTracerColourName(),
-                x, y + step * 6, w, ReconModules::cycleTracerColour);
+        int width = this.width - 52;
+        int cursor = y;
+        cursor = addModuleRow("player_esp", "Player ESP",
+                ReconModules.isPlayerEspEnabled(), ReconModules::togglePlayerEsp,
+                x, cursor, width, (sx, sy, sw) -> addAction(
+                        "ESP colour: " + ReconModules.getEspColourName(),
+                        sx, sy, sw, ReconModules::cycleEspColour));
+
+        cursor = addModuleRow("player_tracers", "Player Tracers",
+                ReconModules.isTracersEnabled(), ReconModules::toggleTracers,
+                x, cursor, width, (sx, sy, sw) -> addAction(
+                        "Tracer colour: " + ReconModules.getTracerColourName(),
+                        sx, sy, sw, ReconModules::cycleTracerColour));
+
+        cursor = addModuleRow("mob_esp", "Mob ESP",
+                ReconModules.isMobEspEnabled(), ReconModules::toggleMobEsp,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Uses the current ESP box colour for visible mobs.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("amethyst_scanner", "Amethyst Scanner",
+                AmethystFinderConfig.isEnabled(),
+                () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()),
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Fully grown clusters", AmethystFinderConfig.isFullyGrownEnabled(),
+                            sx, sy, sw / 2 - 4, AmethystFinderConfig::toggleFullyGrown);
+                    addToggle("Large buds", AmethystFinderConfig.isLargeBudEnabled(),
+                            sx + sw / 2 + 4, sy, sw / 2 - 4, AmethystFinderConfig::toggleLargeBud);
+                    addToggle("Medium buds", AmethystFinderConfig.isMediumBudEnabled(),
+                            sx, sy + 26, sw / 2 - 4, AmethystFinderConfig::toggleMediumBud);
+                    addToggle("Small buds", AmethystFinderConfig.isSmallBudEnabled(),
+                            sx + sw / 2 + 4, sy + 26, sw / 2 - 4, AmethystFinderConfig::toggleSmallBud);
+                    addAction("Marker colour", sx, sy + 52, sw / 2 - 4,
+                            AmethystFinderConfig::cycleMarkerColor);
+                    addAction("Rescan loaded chunks", sx + sw / 2 + 4, sy + 52, sw / 2 - 4,
+                            AmethystChunkScanner::rescanLoadedChunks);
+                    return sy + 78;
+                });
+
+        cursor = addModuleRow("surface_markers", "Surface Markers",
+                AmethystFinderConfig.areMarkersVisible(),
+                () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()),
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Displays the surface marker for discovered amethyst clusters.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("block_esp", "Block ESP",
+                BlockEspConfig.isModuleEnabled(), BlockEspConfig::toggleModuleEnabled,
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Cycle enabled block colours", sx, sy, sw / 2 - 4,
+                            this::cycleEnabledBlockColours);
+                    addAction("Rescan loaded chunks", sx + sw / 2 + 4, sy, sw / 2 - 4,
+                            BlockEspScanner::rescanLoadedChunks);
+                    addInfoRow("INFO  Per-block enable and colour options are in the Blocks view.",
+                            sx, sy + 26, sw);
+                    return sy + 52;
+                });
+
+        addModuleRow("sound_finder", "Sound Finder",
+                SoundFinderConfig.isModuleEnabled(), SoundFinderConfig::toggleModuleEnabled,
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Container preset", sx, sy, sw / 2 - 4,
+                            () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
+                    addAction("Interactables preset", sx + sw / 2 + 4, sy, sw / 2 - 4,
+                            () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.INTERACTABLES));
+                    addAction("Marker colour", sx, sy + 26, sw / 2 - 4,
+                            SoundFinderConfig::cycleMarkerColour);
+                    addAction("Lifetime: " + SoundFinderConfig.getMarkerLifetimeSeconds() + "s",
+                            sx + sw / 2 + 4, sy + 26, sw / 2 - 4,
+                            SoundFinderConfig::cycleMarkerLifetime);
+                    addAction("Range: " + SoundFinderConfig.getMaxRenderDistance() + " blocks",
+                            sx, sy + 52, sw / 2 - 4, SoundFinderConfig::cycleMaxRenderDistance);
+                    addAction("Clear sound markers", sx + sw / 2 + 4, sy + 52, sw / 2 - 4,
+                            SoundFinderTracker::clear);
+                    return sy + 78;
+                });
     }
 
     private void initClient(int x, int y, int w, int step) {
-        addToggle("Shadow Client enabled", AmethystFinderConfig.isEnabled(),
-                x, y, w, () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
-        addAction("Colour theme: " + AmethystFinderUiConfig.theme().name(),
-                x + w + 16, y, w, AmethystFinderUiConfig::cycleTheme);
-        addToggle("Minimap", AmethystFinderUiConfig.isMinimapEnabled(),
-                x, y + step, w, AmethystFinderUiConfig::toggleMinimap);
-        addToggle("Minimap player dots", AmethystFinderUiConfig.isMinimapShowEntities(),
-                x + w + 16, y + step, w, AmethystFinderUiConfig::toggleMinimapShowEntities);
-        addToggle("Name Protect (local UI)", ReconModules.isNameProtectEnabled(),
-                x, y + step * 2, w, ReconModules::toggleNameProtect);
-        addAction("Save current coordinates", x + w + 16, y + step * 2, w,
-                () -> ReconModules.saveWaypoint(Minecraft.getInstance()));
-        addToggle("Block ESP", BlockEspConfig.isModuleEnabled(),
-                x, y + step * 3, w, BlockEspConfig::toggleModuleEnabled);
-        addToggle("Sound Finder", SoundFinderConfig.isModuleEnabled(),
-                x + w + 16, y + step * 3, w, SoundFinderConfig::toggleModuleEnabled);
+        int width = this.width - 52;
+        int cursor = y;
+        cursor = addModuleRow("shadow_client", "Shadow Client Scanning",
+                AmethystFinderConfig.isEnabled(),
+                () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()),
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Colour theme: " + AmethystFinderUiConfig.theme().name(),
+                            sx, sy, sw, AmethystFinderUiConfig::cycleTheme);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("minimap", "Minimap",
+                AmethystFinderUiConfig.isMinimapEnabled(), AmethystFinderUiConfig::toggleMinimap,
+                x, cursor, width, (sx, sy, sw) -> addToggle(
+                        "Show player dots", AmethystFinderUiConfig.isMinimapShowEntities(),
+                        sx, sy, sw, AmethystFinderUiConfig::toggleMinimapShowEntities));
+
+        cursor = addModuleRow("name_protect", "Name Protect (local UI)",
+                ReconModules.isNameProtectEnabled(), ReconModules::toggleNameProtect,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Changes only local mod overlays; it does not hide your server username.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("freecam", "Freecam", FreecamModules.isEnabled(),
+                () -> FreecamModules.toggle(Minecraft.getInstance()),
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Moves the client camera locally. Multiplayer behaviour depends on the server.",
+                        sx, sy, sw));
+
+        cursor = addModuleRow("coordinates_hud", "Coordinates HUD",
+                ClientExtrasModules.isCoordinatesHudEnabled(), ClientExtrasModules::toggleCoordinatesHud,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Shows your current coordinates and facing direction.", sx, sy, sw));
+
+        cursor = addModuleRow("armour_hud", "Armour HUD",
+                ClientExtrasModules.isArmourHudEnabled(), ClientExtrasModules::toggleArmourHud,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Shows equipped armour and durability.", sx, sy, sw));
+
+        cursor = addModuleRow("totem_counter", "Totem Counter",
+                ClientExtrasModules.isTotemCounterEnabled(), ClientExtrasModules::toggleTotemCounter,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Displays the number of totems available in your inventory.", sx, sy, sw));
+
+        addModuleRow("threat_counter", "Threat Counter",
+                ClientExtrasModules.isThreatCounterEnabled(), ClientExtrasModules::toggleThreatCounter,
+                x, cursor, width, (sx, sy, sw) -> addInfoRow(
+                        "INFO  Counts nearby hostile mobs already tracked by your client.", sx, sy, sw));
     }
 
     private void initMovement(int x, int y, int w, int step) {
@@ -448,6 +621,42 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + step, w, AmethystFinderUiConfig::toggleMinimapShowEntities);
     }
 
+    @FunctionalInterface
+    private interface ModuleSettings {
+        int render(int x, int y, int width);
+    }
+
+    /**
+     * A module row always has its own ON/OFF switch and a separate expand button.
+     * Only one module is expanded at a time, keeping the one-window menu compact.
+     */
+    private int addModuleRow(String id, String label, boolean enabled, Runnable toggle,
+                             int x, int y, int width, ModuleSettings settings) {
+        int arrowWidth = 28;
+        int rowWidth = Math.max(80, width - arrowWidth - 6);
+        addToggle(label, enabled, x, y, rowWidth, toggle);
+
+        boolean expanded = id.equals(expandedModuleId);
+        String arrowLabel = expanded ? "COLLAPSE" : "EXPAND";
+        addTextButton(Button.builder(Component.literal(arrowLabel), button -> {
+                    expandedModuleId = expanded ? "" : id;
+                    refresh();
+                }).bounds(x + rowWidth + 6, y, arrowWidth, 22).build());
+
+        int nextY = y + 26;
+        if (expanded) {
+            nextY = settings.render(x + 12, nextY, Math.max(1, width - 24));
+            nextY += 4;
+        }
+        return nextY;
+    }
+
+    private int addInfoRow(String label, int x, int y, int width) {
+        addTextButton(Button.builder(Component.literal(label), button -> { })
+                .bounds(x, y, width, 22).build());
+        return y + 26;
+    }
+
     private void addToggle(String label, boolean enabled, int x, int y, int width, Runnable action) {
         addTextButton(Button.builder(Component.literal(label + ": " + (enabled ? "ON" : "OFF")),
                 button -> { action.run(); refresh(); })
@@ -607,6 +816,24 @@ public final class AmethystFinderMenuScreen extends Screen {
                 int dotX = enabled ? sx + 21 : sx + 3;
                 fillRoundedRect(graphics, dotX, sy + 2, dotX + 8, sy + 10,
                         0xFFF5F7FC, 4);
+            } else if (raw.equals("EXPAND") || raw.equals("COLLAPSE")) {
+                fillRoundedRect(graphics, x + 2, y + 2, x + width - 2, y + height - 2,
+                        hovered ? 0x443F83D8 : 0x222F3B50, 6);
+                String arrow = raw.equals("COLLAPSE") ? "⌄" : "›";
+                int arrowWidth = this.font.width(arrow);
+                graphics.drawString(this.font, arrow,
+                        x + (width - arrowWidth) / 2, y + (height - 8) / 2,
+                        hovered ? theme.accent() : theme.muted());
+            } else if (raw.startsWith("INFO ")) {
+                String info = raw.substring(5);
+                while (!info.isEmpty() && this.font.width(info) > width - 18) {
+                    info = info.substring(0, info.length() - 1);
+                }
+                if (!raw.substring(5).equals(info) && !info.isEmpty()) {
+                    info = info.substring(0, Math.max(0, info.length() - 1)) + "…";
+                }
+                graphics.drawString(this.font, info, x + 8, y + (height - 8) / 2,
+                        0xFF9AA7BB);
             } else {
                 graphics.drawString(this.font, "›", x + width - 14,
                         y + (height - 8) / 2, theme.muted());
