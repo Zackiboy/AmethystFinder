@@ -32,6 +32,8 @@ public final class AmethystFinderKeybinds {
         registerModule("free_look", "key.amethystfinder.toggle_free_look", GLFW.GLFW_KEY_N);
         registerModule("surface_markers", "key.amethystfinder.toggle_surface_markers", GLFW.GLFW_KEY_KP_0);
         registerModule("auto_totem", "key.amethystfinder.toggle_auto_totem", GLFW.GLFW_KEY_KP_1);
+        registerModule("auto_crystal", "key.amethystfinder.toggle_auto_crystal", GLFW.GLFW_KEY_KP_4);
+        registerModule("auto_anchor", "key.amethystfinder.toggle_auto_anchor", GLFW.GLFW_KEY_KP_5);
         registerModule("spectator_alerts", "key.amethystfinder.toggle_spectator_alerts", GLFW.GLFW_KEY_KP_2);
         registerModule("player_radar", "key.amethystfinder.toggle_player_radar", GLFW.GLFW_KEY_KP_3);
         registerModule("shield_breaker", "key.amethystfinder.toggle_shield_breaker", GLFW.GLFW_KEY_G);
@@ -91,6 +93,8 @@ public final class AmethystFinderKeybinds {
             case "free_look" -> FreeLookModules.toggle(client);
             case "surface_markers" -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible());
             case "auto_totem" -> AutoTotem.setEnabled(!AutoTotem.isEnabled());
+            case "auto_crystal" -> AutoCrystalModules.toggleEnabled();
+            case "auto_anchor" -> AutoAnchorMacro.toggleEnabled();
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
             case "player_radar" -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled());
             case "shield_breaker" -> AutoShieldBreaker.toggleEnabled();
