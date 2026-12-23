@@ -28,17 +28,17 @@ public final class AmethystFinderClient implements ClientModInitializer {
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             handleWorldChange(world);
+            SusChunkScanner.onChunkLoaded(chunk);
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
                 BlockEspScanner.onChunkLoaded(chunk);
-                SusChunkScanner.onChunkLoaded(chunk);
             }
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            SusChunkScanner.onChunkUnloaded(chunk);
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkUnloaded(chunk);
                 BlockEspScanner.onChunkUnloaded(chunk);
-                SusChunkScanner.onChunkUnloaded(chunk);
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
