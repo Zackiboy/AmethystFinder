@@ -133,9 +133,6 @@ public final class AmethystFinderKeybinds {
     }
 
     private static KeyMapping mappingForModule(String id) {
-        // Keep automated attack controls outside the in-menu rebind workflow.
-        if ("auto_crystal".equals(id) || "auto_anchor".equals(id)
-                || "shield_breaker".equals(id)) return null;
         return switch (id) {
             case "combat_hud" -> toggleCombatHud;
             case "minimap" -> toggleMinimap;

@@ -220,6 +220,7 @@ public final class AmethystFinderHud {
                     new ModuleEntry("Minimap", AmethystFinderUiConfig.isMinimapEnabled()),
                     new ModuleEntry("Name Protect", ReconModules.isNameProtectEnabled()),
                     new ModuleEntry("Freecam", FreecamModules.isEnabled()),
+                    new ModuleEntry("Free Look", FreeLookModules.isEnabled()),
                     new ModuleEntry("Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled()),
                     new ModuleEntry("Armour HUD", ClientExtrasModules.isArmourHudEnabled()),
                     new ModuleEntry("Totem Counter", ClientExtrasModules.isTotemCounterEnabled()),
