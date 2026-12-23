@@ -33,8 +33,6 @@ public final class AmethystFinderKeybinds {
         registerModule("auto_totem", "key.amethystfinder.toggle_auto_totem", GLFW.GLFW_KEY_KP_1);
         registerModule("spectator_alerts", "key.amethystfinder.toggle_spectator_alerts", GLFW.GLFW_KEY_KP_2);
         registerModule("player_radar", "key.amethystfinder.toggle_player_radar", GLFW.GLFW_KEY_KP_3);
-        registerModule("auto_crystal", "key.amethystfinder.toggle_auto_crystal", GLFW.GLFW_KEY_KP_4);
-        registerModule("auto_anchor", "key.amethystfinder.toggle_auto_anchor", GLFW.GLFW_KEY_KP_5);
         registerModule("shield_breaker", "key.amethystfinder.toggle_shield_breaker", GLFW.GLFW_KEY_G);
         registerModule("advanced_base_clues", "key.amethystfinder.toggle_advanced_base_clues", GLFW.GLFW_KEY_J);
         registerModule("player_esp", "key.amethystfinder.toggle_player_esp", GLFW.GLFW_KEY_KP_6);
@@ -95,8 +93,6 @@ public final class AmethystFinderKeybinds {
             case "auto_totem" -> AutoTotem.setEnabled(!AutoTotem.isEnabled());
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
             case "player_radar" -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled());
-            case "auto_crystal" -> AutoCrystalModules.toggleEnabled();
-            case "auto_anchor" -> AutoAnchorMacro.toggleEnabled();
             case "shield_breaker" -> AutoShieldBreaker.toggleEnabled();
             case "advanced_base_clues" -> BaseFinderModules.toggleAdvancedClues();
             case "player_esp" -> ReconModules.togglePlayerEsp();
