@@ -8,12 +8,17 @@ public final class ServerAutomationModules {
     private static boolean autoTpaEnabled;
     private static String lastTargetName = "";
     private static long nextTpaTick;
+    private static final int[] TPA_COOLDOWNS = {100, 200, 300, 600};
+    private static int cooldownIndex = 1;
 
     private ServerAutomationModules() {}
 
     public static boolean isAutoTpaEnabled() {
         return autoTpaEnabled;
     }
+
+    public static int getCooldownTicks() { return TPA_COOLDOWNS[Math.floorMod(cooldownIndex, TPA_COOLDOWNS.length)]; }
+    public static void cycleCooldownTicks() { cooldownIndex = (cooldownIndex + 1) % TPA_COOLDOWNS.length; }
 
     public static void toggleAutoTpa() {
         autoTpaEnabled = !autoTpaEnabled;
@@ -40,7 +45,7 @@ public final class ServerAutomationModules {
         if (client.getConnection() == null) return;
         client.getConnection().sendCommand("tpa " + targetName);
         lastTargetName = targetName;
-        nextTpaTick = now + 200;
+        nextTpaTick = now + getCooldownTicks();
         client.player.displayClientMessage(
                 net.minecraft.network.chat.Component.literal("Auto TPA: requested " + targetName), true);
     }

@@ -25,6 +25,12 @@ public final class UtilityAutomationModules {
     private static boolean autoEatEnabled;
     private static boolean autoFireworkEnabled;
     private static int eatAtHunger = 14;
+    private static final int[] FIREWORK_COOLDOWNS = {10, 20, 30, 40, 60};
+    private static int fireworkCooldownIndex = 1;
+    private static final int[] MINE_INTERVALS = {1, 2, 3, 4, 5};
+    private static int mineIntervalIndex;
+    private static boolean preferCorrectTool = true;
+    private static long nextMineTick;
     private static long nextFireworkTick;
     private static BlockPos miningTarget;
     private static boolean miningStarted;
@@ -40,6 +46,22 @@ public final class UtilityAutomationModules {
     public static boolean isAutoFireworkEnabled() { return autoFireworkEnabled; }
     public static void toggleAutoFirework() { autoFireworkEnabled = !autoFireworkEnabled; }
     public static int getEatAtHunger() { return eatAtHunger; }
+
+    public static int getFireworkCooldownTicks() {
+        return FIREWORK_COOLDOWNS[Math.floorMod(fireworkCooldownIndex, FIREWORK_COOLDOWNS.length)];
+    }
+    public static void cycleFireworkCooldownTicks() {
+        fireworkCooldownIndex = (fireworkCooldownIndex + 1) % FIREWORK_COOLDOWNS.length;
+    }
+    public static int getMineIntervalTicks() {
+        return MINE_INTERVALS[Math.floorMod(mineIntervalIndex, MINE_INTERVALS.length)];
+    }
+    public static void cycleMineIntervalTicks() {
+        mineIntervalIndex = (mineIntervalIndex + 1) % MINE_INTERVALS.length;
+        nextMineTick = 0;
+    }
+    public static boolean isPreferCorrectTool() { return preferCorrectTool; }
+    public static void togglePreferCorrectTool() { preferCorrectTool = !preferCorrectTool; }
 
     public static void cycleEatAtHunger() {
         if (eatAtHunger == 10) eatAtHunger = 14;
@@ -76,7 +98,7 @@ public final class UtilityAutomationModules {
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = client.player.getInventory().getItem(slot);
             float speed = stack.getDestroySpeed(state);
-            if (stack.isCorrectToolForDrops(state)) speed += 1000.0F;
+            if (preferCorrectTool && stack.isCorrectToolForDrops(state)) speed += 1000.0F;
             if (speed > bestSpeed) {
                 bestSpeed = speed;
                 bestSlot = slot;
@@ -88,6 +110,8 @@ public final class UtilityAutomationModules {
     }
 
     private static void mineCrosshairBlock(Minecraft client) {
+        long now = client.level.getGameTime();
+        if (now < nextMineTick) return;
         if (!(client.hitResult instanceof BlockHitResult hit)) {
             resetMining();
             return;
@@ -112,11 +136,13 @@ public final class UtilityAutomationModules {
             client.gameMode.continueDestroyBlock(pos, direction);
         }
         client.player.swing(InteractionHand.MAIN_HAND);
+        nextMineTick = now + getMineIntervalTicks();
     }
 
     private static void resetMining() {
         miningTarget = null;
         miningStarted = false;
+        nextMineTick = 0;
     }
 
     private static void autoEat(Minecraft client) {
@@ -143,7 +169,7 @@ public final class UtilityAutomationModules {
             if (player.getInventory().getItem(slot).is(Items.FIREWORK_ROCKET)) {
                 player.getInventory().setSelectedSlot(slot);
                 client.gameMode.useItem(player, InteractionHand.MAIN_HAND);
-                nextFireworkTick = now + 20;
+                nextFireworkTick = now + getFireworkCooldownTicks();
                 return;
             }
         }

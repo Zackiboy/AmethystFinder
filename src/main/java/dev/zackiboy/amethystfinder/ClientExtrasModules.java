@@ -19,6 +19,10 @@ import net.minecraft.world.item.Items;
 public final class ClientExtrasModules {
     private static boolean zoomEnabled;
     private static int previousFov = 70;
+    private static final int[] ZOOM_FOVS = {15, 25, 30, 40, 50};
+    private static int zoomFovIndex = 2;
+    private static final int[] THREAT_RANGES = {16, 24, 32, 48, 64};
+    private static int threatRangeIndex = 2;
 
     private static boolean coordinatesHudEnabled;
     private static boolean armourHudEnabled;
@@ -34,6 +38,15 @@ public final class ClientExtrasModules {
         return nearbyThreats;
     }
 
+    public static int getZoomFov() { return ZOOM_FOVS[Math.floorMod(zoomFovIndex, ZOOM_FOVS.length)]; }
+    public static void cycleZoomFov() {
+        zoomFovIndex = (zoomFovIndex + 1) % ZOOM_FOVS.length;
+        Minecraft client = Minecraft.getInstance();
+        if (zoomEnabled && client.options != null) client.options.fov().set(getZoomFov());
+    }
+    public static int getThreatRange() { return THREAT_RANGES[Math.floorMod(threatRangeIndex, THREAT_RANGES.length)]; }
+    public static void cycleThreatRange() { threatRangeIndex = (threatRangeIndex + 1) % THREAT_RANGES.length; }
+
     public static boolean isZoomEnabled() {
         return zoomEnabled;
     }
@@ -44,7 +57,7 @@ public final class ClientExtrasModules {
         if (!zoomEnabled) {
             previousFov = client.options.fov().get();
             zoomEnabled = true;
-            client.options.fov().set(30);
+            client.options.fov().set(getZoomFov());
         } else {
             restoreZoom(client);
         }
@@ -97,14 +110,14 @@ public final class ClientExtrasModules {
         }
 
         if (zoomEnabled && client.options != null
-                && client.options.fov().get() != 30) {
+                && client.options.fov().get() != getZoomFov()) {
             client.options.fov().set(30);
         }
 
         if (ticksUntilThreatRefresh-- <= 0) {
             Player player = client.player;
             List<Monster> monsters = client.level.getEntitiesOfClass(
-                    Monster.class, player.getBoundingBox().inflate(32.0),
+                    Monster.class, player.getBoundingBox().inflate(getThreatRange()),
                     monster -> monster.isAlive() && !monster.isRemoved());
             nearbyThreats = monsters.size();
             ticksUntilThreatRefresh = 10;
@@ -151,7 +164,7 @@ public final class ClientExtrasModules {
         }
 
         if (threatCounterEnabled) {
-            y = drawRight(graphics, client, "HOSTILE MOBS  " + nearbyThreats + "  (32 blocks)",
+            y = drawRight(graphics, client, "HOSTILE MOBS  " + nearbyThreats + "  (" + getThreatRange() + " blocks)",
                     right, y, nearbyThreats > 0 ? 0xFFFFC078 : 0xFFB8C0CE);
         }
     }

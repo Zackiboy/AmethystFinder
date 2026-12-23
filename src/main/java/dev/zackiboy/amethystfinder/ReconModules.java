@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 public final class ReconModules {
     private static boolean playerEspEnabled;
     private static boolean mobEspEnabled;
+    private static boolean mobLabelsEnabled = true;
     private static boolean tracersEnabled;
     private static boolean nameProtectEnabled;
     private static final int[] ESP_COLOURS = {
@@ -26,6 +27,8 @@ public final class ReconModules {
     public static void togglePlayerEsp() { playerEspEnabled = !playerEspEnabled; }
     public static boolean isMobEspEnabled() { return mobEspEnabled; }
     public static void toggleMobEsp() { mobEspEnabled = !mobEspEnabled; }
+    public static boolean areMobLabelsEnabled() { return mobLabelsEnabled; }
+    public static void toggleMobLabels() { mobLabelsEnabled = !mobLabelsEnabled; }
     public static boolean isTracersEnabled() { return tracersEnabled; }
     public static void toggleTracers() { tracersEnabled = !tracersEnabled; }
     public static boolean isNameProtectEnabled() { return nameProtectEnabled; }
