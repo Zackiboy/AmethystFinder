@@ -27,6 +27,8 @@ public final class ClientExtrasModules {
     private static boolean coordinatesHudEnabled;
     private static boolean coordinatesShowFacing = true;
     private static boolean armourHudEnabled;
+    private static boolean showEmptyArmourSlots = true;
+    private static boolean totemCounterIncludeOffhand = true;
     private static boolean totemCounterEnabled;
     private static boolean threatCounterEnabled;
 
@@ -81,6 +83,11 @@ public final class ClientExtrasModules {
     public static void toggleCoordinatesHud() {
         coordinatesHudEnabled = !coordinatesHudEnabled;
     }
+
+    public static boolean isShowEmptyArmourSlots() { return showEmptyArmourSlots; }
+    public static void toggleShowEmptyArmourSlots() { showEmptyArmourSlots = !showEmptyArmourSlots; }
+    public static boolean isTotemCounterIncludeOffhand() { return totemCounterIncludeOffhand; }
+    public static void toggleTotemCounterIncludeOffhand() { totemCounterIncludeOffhand = !totemCounterIncludeOffhand; }
 
     public static boolean isArmourHudEnabled() {
         return armourHudEnabled;

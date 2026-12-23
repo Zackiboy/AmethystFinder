@@ -284,10 +284,13 @@ public final class AmethystFinderHud {
                                     ? " " + player.getDirection().getName().toUpperCase(Locale.ROOT) : ""));
                 }
                 if (ClientExtrasModules.isArmourHudEnabled()) {
-                    lines.add("ARM " + durability(player.getItemBySlot(EquipmentSlot.HEAD))
-                            + " " + durability(player.getItemBySlot(EquipmentSlot.CHEST))
-                            + " " + durability(player.getItemBySlot(EquipmentSlot.LEGS))
-                            + " " + durability(player.getItemBySlot(EquipmentSlot.FEET)));
+                    List<String> armour = new ArrayList<>();
+                    for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                            EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+                        String value = durability(player.getItemBySlot(slot));
+                        if (!value.isEmpty()) armour.add(value);
+                    }
+                    if (!armour.isEmpty()) lines.add("ARM " + String.join(" ", armour));
                 }
                 if (ClientExtrasModules.isTotemCounterEnabled()) {
                     lines.add("Totems: " + countTotems(player));
@@ -302,7 +305,7 @@ public final class AmethystFinderHud {
     }
 
     private static String durability(ItemStack stack) {
-        if (stack.isEmpty()) return "—";
+        if (stack.isEmpty()) return ClientExtrasModules.isShowEmptyArmourSlots() ? "—" : "";
         if (stack.getMaxDamage() <= 0) return "OK";
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         return Math.max(0, Math.round(remaining * 100.0F / stack.getMaxDamage())) + "%";
@@ -314,8 +317,10 @@ public final class AmethystFinderHud {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.is(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
         }
-        ItemStack offhand = player.getOffhandItem();
-        if (offhand.is(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+        if (ClientExtrasModules.isTotemCounterIncludeOffhand()) {
+            ItemStack offhand = player.getOffhandItem();
+            if (offhand.is(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+        }
         return count;
     }
 }
