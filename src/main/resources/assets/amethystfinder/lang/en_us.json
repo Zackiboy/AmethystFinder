@@ -47,5 +47,6 @@
   "key.amethystfinder.toggle_network_hud": "Toggle Network HUD",
   "key.amethystfinder.toggle_auto_relog": "Toggle Auto Relog",
   "key.amethystfinder.open_local_identity": "Open Local Name and Skin Settings",
-  "key.amethystfinder.toggle_fullbright": "Toggle Fullbright"
+  "key.amethystfinder.toggle_fullbright": "Toggle Fullbright",
+  "key.amethystfinder.toggle_macro": "Toggle Macro"
 }
