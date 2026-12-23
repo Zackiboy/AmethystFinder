@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
  */
 public final class AmethystFinderMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
-            "Home", "Combat", "Bases", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
+            "Home", "Combat", "PvP+", "Bases", "Movement", "Utility", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
     };
     private static final int BLOCK_PAGE_SIZE = 7;
     private static final int SOUND_PAGE_SIZE = 7;
@@ -70,7 +70,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int sidebarX = 16;
         int sidebarY = 62;
         int sidebarWidth = 102;
-        int sidebarStep = 27;
+        int sidebarStep = 22;
 
         for (int i = 0; i < CATEGORIES.length; i++) {
             String item = CATEGORIES[i];
@@ -90,7 +90,10 @@ public final class AmethystFinderMenuScreen extends Screen {
         switch (category) {
             case "Home" -> initHome(contentX, rowY, halfWidth, rowStep);
             case "Combat" -> initCombat(contentX, rowY, halfWidth, rowStep);
+            case "PvP+" -> initAdvancedCombat(contentX, rowY, halfWidth, rowStep);
             case "Bases" -> initBases(contentX, rowY, halfWidth, rowStep);
+            case "Movement" -> initMovement(contentX, rowY, halfWidth, rowStep);
+            case "Utility" -> initUtility(contentX, rowY, halfWidth, rowStep);
             case "World" -> initWorld(contentX, rowY, halfWidth, rowStep);
             case "Blocks" -> initBlocks(contentX, rowY, contentWidth);
             case "Sounds" -> initSounds(contentX, rowY, contentWidth);
@@ -161,6 +164,39 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
         addAction("Clear sound markers", x + w + 12, y + step * 2, w,
                 SoundFinderTracker::clear);
+    }
+
+    private void initAdvancedCombat(int x, int y, int w, int step) {
+        addToggle("Kill Aura", AdvancedPvPModules.isKillAuraEnabled(), x, y, w,
+                AdvancedPvPModules::toggleKillAura);
+        addToggle("Aim Assist", AdvancedPvPModules.isAimAssistEnabled(),
+                x + w + 12, y, w, AdvancedPvPModules::toggleAimAssist);
+        addToggle("Velocity", AdvancedPvPModules.isVelocityEnabled(),
+                x, y + step, w, AdvancedPvPModules::toggleVelocity);
+        addToggle("Reach", AdvancedPvPModules.isReachEnabled(),
+                x + w + 12, y + step, w, AdvancedPvPModules::toggleReach);
+        addAction("Attack range: " + AdvancedPvPModules.getAttackRange() + " blocks",
+                x, y + step * 2, w, AdvancedPvPModules::cycleAttackRange);
+    }
+
+    private void initMovement(int x, int y, int w, int step) {
+        addToggle("Auto Sprint", CombatAssistModules.isAutoSprintEnabled(), x, y, w,
+                () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
+        addToggle("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled(),
+                x + w + 12, y, w, UtilityAutomationModules::toggleAutoFirework);
+        addAction("Pearl hotkey: " + AmethystFinderKeybinds.pearlName(),
+                x, y + step, w, () -> {});
+    }
+
+    private void initUtility(int x, int y, int w, int step) {
+        addToggle("Auto Mine", UtilityAutomationModules.isAutoMineEnabled(), x, y, w,
+                UtilityAutomationModules::toggleAutoMine);
+        addToggle("Auto Tool", UtilityAutomationModules.isAutoToolEnabled(),
+                x + w + 12, y, w, UtilityAutomationModules::toggleAutoTool);
+        addToggle("Auto Eat", UtilityAutomationModules.isAutoEatEnabled(),
+                x, y + step, w, UtilityAutomationModules::toggleAutoEat);
+        addAction("Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
+                x + w + 12, y + step, w, UtilityAutomationModules::cycleEatAtHunger);
     }
 
     private void initWorld(int x, int y, int w, int step) {
@@ -354,7 +390,10 @@ public final class AmethystFinderMenuScreen extends Screen {
         switch (category) {
             case "Home" -> renderHome(graphics, theme);
             case "Combat" -> renderCombat(graphics, theme);
+            case "PvP+" -> renderAdvancedCombat(graphics, theme);
             case "Bases" -> renderBases(graphics, theme);
+            case "Movement" -> renderMovement(graphics, theme);
+            case "Utility" -> renderUtility(graphics, theme);
             case "World" -> renderWorld(graphics, theme);
             case "Blocks" -> renderBlocks(graphics, theme);
             case "Sounds" -> renderSounds(graphics, theme);
@@ -425,6 +464,54 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 120, t.text());
         g.drawString(this.font, "Triggerbot only attacks a player already under your crosshair.",
                 x, y + 140, t.muted());
+    }
+
+    private void renderAdvancedCombat(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        int x = 140;
+        int y = 82;
+        g.drawString(this.font, "ADVANCED PVP", x, y, t.accent());
+        g.drawString(this.font, "Kill Aura: " + onOff(AdvancedPvPModules.isKillAuraEnabled())
+                        + "   Aim Assist: " + onOff(AdvancedPvPModules.isAimAssistEnabled()),
+                x, y + 23, t.text());
+        g.drawString(this.font, "Velocity: " + onOff(AdvancedPvPModules.isVelocityEnabled())
+                        + "   Reach: " + onOff(AdvancedPvPModules.isReachEnabled()),
+                x, y + 43, t.text());
+        g.drawString(this.font, "Configured attack range: " + AdvancedPvPModules.getAttackRange() + " blocks",
+                x, y + 63, t.text());
+        g.drawString(this.font, "Targets are client-tracked players with line of sight.",
+                x, y + 89, t.muted());
+        g.drawString(this.font, "Use only on servers where these modules are explicitly permitted.",
+                x, y + 109, t.muted());
+    }
+
+    private void renderMovement(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        int x = 140;
+        int y = 82;
+        g.drawString(this.font, "MOVEMENT AUTOMATION", x, y, t.accent());
+        g.drawString(this.font, "Auto Sprint: " + onOff(CombatAssistModules.isAutoSprintEnabled()),
+                x, y + 24, t.text());
+        g.drawString(this.font, "Auto Firework: " + onOff(UtilityAutomationModules.isAutoFireworkEnabled()),
+                x, y + 44, t.text());
+        g.drawString(this.font, "Pearl hotkey: " + AmethystFinderKeybinds.pearlName(),
+                x, y + 64, t.text());
+        g.drawString(this.font, "Press the key to use a pearl from your hotbar or main inventory.",
+                x, y + 88, t.muted());
+    }
+
+    private void renderUtility(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        int x = 140;
+        int y = 82;
+        g.drawString(this.font, "UTILITY AUTOMATION", x, y, t.accent());
+        g.drawString(this.font, "Auto Mine: " + onOff(UtilityAutomationModules.isAutoMineEnabled())
+                        + "   Auto Tool: " + onOff(UtilityAutomationModules.isAutoToolEnabled()),
+                x, y + 24, t.text());
+        g.drawString(this.font, "Auto Eat: " + onOff(UtilityAutomationModules.isAutoEatEnabled())
+                        + "   Hunger threshold: " + UtilityAutomationModules.getEatAtHunger(),
+                x, y + 44, t.text());
+        g.drawString(this.font, "Auto Mine breaks the block under your crosshair while enabled.",
+                x, y + 70, t.muted());
+        g.drawString(this.font, "Auto Tool chooses the fastest suitable hotbar tool for that block.",
+                x, y + 90, t.muted());
     }
 
     private void renderBases(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
