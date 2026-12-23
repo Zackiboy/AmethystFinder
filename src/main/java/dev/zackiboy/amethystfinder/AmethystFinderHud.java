@@ -120,7 +120,8 @@ public final class AmethystFinderHud {
             case "auto_totem" -> 2;
             case "free_look" -> 4;
             case "auto_anchor", "boat_fly" -> 2;
-            case "macro", "local_identity", "auto_relog", "low_health_alerts" -> 1;
+            case "macro", "local_identity", "auto_relog", "low_health_alerts",
+                    "custom_sky", "custom_lighting" -> 1;
             case "player_esp", "mob_esp" -> 3;
             case "block_esp" -> 2;
             case "sus_chunk" -> 5;
@@ -247,6 +248,8 @@ public final class AmethystFinderHud {
                     ? "Box style: " + BlockEspConfig.getRenderModeLabel()
                     : "Choose blocks and colours";
             case "low_health_alerts" -> "Alert below: " + CombatAssistModules.getLowHealthThreshold() + " HP";
+            case "custom_sky" -> "Sky preset: " + WorldVisualModules.getSkyPresetName();
+            case "custom_lighting" -> "Lighting: " + WorldVisualModules.getLightingPresetName();
             default -> "No extra settings";
         };
     }
@@ -315,6 +318,8 @@ public final class AmethystFinderHud {
                 else client.setScreen(new BlockEspScreen());
             }
             case "low_health_alerts" -> CombatAssistModules.cycleLowHealthThreshold();
+            case "custom_sky" -> WorldVisualModules.cycleSkyPreset();
+            case "custom_lighting" -> WorldVisualModules.cycleLightingPreset();
             default -> { }
         }
     }
@@ -497,6 +502,8 @@ public final class AmethystFinderHud {
                     new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
                     new ModuleEntry("block_esp", "Block ESP", BlockEspConfig.isModuleEnabled()),
                     new ModuleEntry("fullbright", "Fullbright", FullbrightModules.isEnabled()),
+                    new ModuleEntry("custom_sky", "Custom Sky", WorldVisualModules.isSkyEnabled()),
+                    new ModuleEntry("custom_lighting", "Custom Lighting", WorldVisualModules.isLightingEnabled()),
                     new ModuleEntry("sound_finder", "Sound Finder", SoundFinderConfig.isModuleEnabled())
             );
             case "client" -> List.of(
@@ -545,7 +552,8 @@ public final class AmethystFinderHud {
             case "boat_fly", "free_look" -> true;
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
                     "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp",
-                    "sus_chunk", "local_identity", "auto_relog", "low_health_alerts" -> true;
+                    "sus_chunk", "local_identity", "auto_relog", "low_health_alerts",
+                    "custom_sky", "custom_lighting" -> true;
             default -> false;
         };
     }
