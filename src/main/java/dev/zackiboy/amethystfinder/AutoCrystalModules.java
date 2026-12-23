@@ -325,7 +325,7 @@ public final class AutoCrystalModules {
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
         player.getInventory().setSelectedSlot(slot);
-        client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
         player.getInventory().setSelectedSlot(previous);
         return true;

@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -55,7 +56,7 @@ public final class AutoAnchorMacro {
                 || client.screen != null || client.player.isSpectator()) return;
         if (AutoCrystalModules.isBusy()) return;
 
-        if (client.level.dimensionType().respawnAnchorWorks()) {
+        if (client.level.dimension() == Level.NETHER) {
             if (!warnedDimension) {
                 notify(client, "Auto Anchor paused: anchors do not explode in this dimension.");
                 warnedDimension = true;
@@ -219,7 +220,7 @@ public final class AutoAnchorMacro {
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
         player.getInventory().setSelectedSlot(slot);
-        client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
         player.getInventory().setSelectedSlot(previous);
         return true;
