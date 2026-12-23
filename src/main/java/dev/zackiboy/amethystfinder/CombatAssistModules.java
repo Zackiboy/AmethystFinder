@@ -3,9 +3,13 @@ package dev.zackiboy.amethystfinder;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 
 /** Movement utility and a radar for player entities already tracked by the client. */
 public final class CombatAssistModules {
@@ -14,6 +18,11 @@ public final class CombatAssistModules {
     private static boolean playerRadarEnabled;
     private static final int[] RADAR_RANGES = {32, 64, 96, 128};
     private static int radarRangeIndex = 1;
+    private static boolean lowHealthAlertsEnabled;
+    private static final float[] LOW_HEALTH_THRESHOLDS = {4.0F, 6.0F, 8.0F, 10.0F, 12.0F};
+    private static int lowHealthThresholdIndex = 1;
+    private static int lowHealthRefreshTicks;
+    private static final Set<UUID> LOW_HEALTH_ALERTED = new HashSet<>();
 
     private CombatAssistModules() {}
 
@@ -59,6 +68,34 @@ public final class CombatAssistModules {
                 && !player.isUsingItem()) {
             player.setSprinting(true);
         }
+
+        if (!lowHealthAlertsEnabled) {
+            LOW_HEALTH_ALERTED.clear();
+            lowHealthRefreshTicks = 0;
+            return;
+        }
+        if (client.screen != null) return;
+        if (lowHealthRefreshTicks-- > 0) return;
+        lowHealthRefreshTicks = 10;
+
+        Set<UUID> currentlyLow = new HashSet<>();
+        double maxDistanceSquared = (double) getRadarRange() * getRadarRange();
+        for (Player other : client.level.players()) {
+            if (other == player || !other.isAlive() || other.isSpectator()
+                    || player.distanceToSqr(other) > maxDistanceSquared
+                    || other.getHealth() > getLowHealthThreshold()) {
+                continue;
+            }
+            UUID id = other.getUUID();
+            currentlyLow.add(id);
+            if (LOW_HEALTH_ALERTED.add(id)) {
+                player.displayClientMessage(Component.literal(
+                        "Low health nearby: " + other.getName().getString()
+                                + " (" + String.format(java.util.Locale.ROOT, "%.1f", other.getHealth()) + " HP)"),
+                        true);
+            }
+        }
+        LOW_HEALTH_ALERTED.retainAll(currentlyLow);
     }
 
     /** Only includes players whose entities are currently tracked by the client. */
