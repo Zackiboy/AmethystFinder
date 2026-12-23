@@ -1,0 +1,132 @@
+package dev.zackiboy.amethystfinder;
+
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+
+/**
+ * Base and storage finder presets. All outlines come from BlockEspScanner,
+ * which only scans chunks already loaded by the client.
+ */
+public final class BaseFinderModules {
+    private static final int STORAGE_COLOUR = 0xFF55DDFF;
+    private static final int CLUE_COLOUR = 0xFFFFB454;
+    private static final Set<String> STORAGE_IDS = collectIds(true);
+    private static final Set<String> BASE_CLUE_IDS = collectIds(false);
+
+    private BaseFinderModules() {}
+
+    private static Set<String> collectIds(boolean storage) {
+        Set<String> ids = new LinkedHashSet<>();
+        for (var block : BuiltInRegistries.BLOCK) {
+            String id = BuiltInRegistries.BLOCK.getKey(block).toString();
+            if (storage) {
+                if (id.equals("minecraft:chest")
+                        || id.equals("minecraft:trapped_chest")
+                        || id.equals("minecraft:ender_chest")
+                        || id.equals("minecraft:barrel")
+                        || id.equals("minecraft:hopper")
+                        || id.endsWith("_shulker_box")) {
+                    ids.add(id);
+                }
+            } else if (id.equals("minecraft:crafting_table")
+                    || id.equals("minecraft:furnace")
+                    || id.equals("minecraft:blast_furnace")
+                    || id.equals("minecraft:smoker")
+                    || id.equals("minecraft:brewing_stand")
+                    || id.equals("minecraft:enchanting_table")
+                    || id.equals("minecraft:anvil")
+                    || id.equals("minecraft:chipped_anvil")
+                    || id.equals("minecraft:damaged_anvil")
+                    || id.equals("minecraft:smithing_table")
+                    || id.equals("minecraft:stonecutter")
+                    || id.equals("minecraft:grindstone")
+                    || id.equals("minecraft:loom")
+                    || id.equals("minecraft:cartography_table")
+                    || id.endsWith("_bed")) {
+                ids.add(id);
+            }
+        }
+        return Set.copyOf(ids);
+    }
+
+    public static boolean isStorageEspEnabled() {
+        return !STORAGE_IDS.isEmpty() && STORAGE_IDS.stream().allMatch(BlockEspConfig::isEnabled);
+    }
+
+    public static void toggleStorageEsp() {
+        setStorageEspEnabled(!isStorageEspEnabled());
+    }
+
+    public static void setStorageEspEnabled(boolean enabled) {
+        BlockEspConfig.setColorForIds(STORAGE_IDS, STORAGE_COLOUR);
+        BlockEspConfig.setEnabledForIds(STORAGE_IDS, enabled);
+        BlockEspScanner.rescanLoadedChunks();
+    }
+
+    public static boolean isBaseCluesEnabled() {
+        return !BASE_CLUE_IDS.isEmpty() && BASE_CLUE_IDS.stream().allMatch(BlockEspConfig::isEnabled);
+    }
+
+    public static void toggleBaseClues() {
+        setBaseCluesEnabled(!isBaseCluesEnabled());
+    }
+
+    public static void setBaseCluesEnabled(boolean enabled) {
+        BlockEspConfig.setColorForIds(BASE_CLUE_IDS, CLUE_COLOUR);
+        BlockEspConfig.setEnabledForIds(BASE_CLUE_IDS, enabled);
+        BlockEspScanner.rescanLoadedChunks();
+    }
+
+    public static int getStorageCount() {
+        return countHighlights(STORAGE_IDS);
+    }
+
+    public static int getBaseClueCount() {
+        return countHighlights(BASE_CLUE_IDS);
+    }
+
+    private static int countHighlights(Set<String> ids) {
+        int count = 0;
+        for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
+            String id = BuiltInRegistries.BLOCK.getKey(highlight.block()).toString();
+            if (ids.contains(id)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static BlockPos getNearestStorage(Minecraft client) {
+        if (client.player == null || client.level == null) {
+            return null;
+        }
+        BlockPos player = client.player.blockPosition();
+        BlockPos nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (BlockEspScanner.Highlight highlight : BlockEspScanner.getHighlights()) {
+            String id = BuiltInRegistries.BLOCK.getKey(highlight.block()).toString();
+            if (!STORAGE_IDS.contains(id) || !client.level.hasChunkAt(highlight.position())) {
+                continue;
+            }
+            double distance = player.distSqr(highlight.position());
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = highlight.position();
+            }
+        }
+        return nearest;
+    }
+
+    public static List<String> getStorageIds() {
+        return STORAGE_IDS.stream().sorted().toList();
+    }
+
+    public static List<String> getBaseClueIds() {
+        return BASE_CLUE_IDS.stream().sorted().toList();
+    }
+}
