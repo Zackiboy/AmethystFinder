@@ -884,7 +884,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void addAction(String label, int x, int y, int width, Runnable action) {
         addTextButton(Button.builder(Component.literal(label),
                 button -> { action.run(); refresh(); })
-                .bounds(x, y, width, 22).build());
+                .bounds(x, y, width, 18).build());
     }
 
     private void refresh() {
