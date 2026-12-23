@@ -46,6 +46,7 @@ public final class AmethystFinderKeybinds {
         registerModule("zoom", "key.amethystfinder.toggle_zoom", GLFW.GLFW_KEY_KP_MULTIPLY);
         registerModule("auto_mine", "key.amethystfinder.toggle_auto_mine", GLFW.GLFW_KEY_KP_SUBTRACT);
         registerModule("auto_tool", "key.amethystfinder.toggle_auto_tool", GLFW.GLFW_KEY_KP_ADD);
+        registerModule("macro", "key.amethystfinder.toggle_macro", GLFW.GLFW_KEY_F6);
         registerModule("auto_eat", "key.amethystfinder.toggle_auto_eat", GLFW.GLFW_KEY_PAGE_UP);
         registerModule("auto_tpa", "key.amethystfinder.toggle_auto_tpa", GLFW.GLFW_KEY_PAGE_DOWN);
         registerModule("storage_esp", "key.amethystfinder.toggle_storage_esp", GLFW.GLFW_KEY_HOME);
@@ -93,6 +94,12 @@ public final class AmethystFinderKeybinds {
             case "free_look" -> FreeLookModules.toggle(client);
             case "surface_markers" -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible());
             case "auto_totem" -> AutoTotem.setEnabled(!AutoTotem.isEnabled());
+            case "macro" -> {
+                MacroModule.toggleEnabled(client);
+                if (MacroModule.isEnabled() && client != null && client.screen != null) {
+                    client.setScreen(null);
+                }
+            }
             case "auto_crystal" -> AutoCrystalModules.toggleEnabled();
             case "auto_anchor" -> AutoAnchorMacro.toggleEnabled();
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
