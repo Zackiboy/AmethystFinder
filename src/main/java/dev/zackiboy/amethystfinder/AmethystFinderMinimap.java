@@ -28,9 +28,13 @@ public final class AmethystFinderMinimap {
         int playerY = client.player.blockPosition().getY();
         int playerZ = client.player.blockPosition().getZ();
 
-        graphics.fill(left - 5, top - 15, left + size + 5, top + size + 16, theme.panel());
-        graphics.fill(left - 5, top - 15, left + size + 5, top - 13, theme.accent());
-        graphics.drawString(client.font, "MAP", left, top - 11, theme.text(), true);
+        ShadowHudRenderer.fillRoundedRect(graphics,
+                left - 6, top - 16, left + size + 6, top + size + 17, 0xFF394254, 8);
+        ShadowHudRenderer.fillRoundedRect(graphics,
+                left - 5, top - 15, left + size + 5, top + size + 16, 0xE810131C, 7);
+        ShadowHudRenderer.fillRoundedRect(graphics,
+                left - 1, top - 13, left + 28, top - 3, theme.accent(), 5);
+        graphics.drawString(client.font, "MAP", left + 4, top - 12, 0xFF10131A, true);
 
         for (int dz = -RADIUS; dz <= RADIUS; dz++) {
             for (int dx = -RADIUS; dx <= RADIUS; dx++) {
