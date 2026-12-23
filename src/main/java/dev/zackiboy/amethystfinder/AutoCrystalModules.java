@@ -7,12 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -21,12 +19,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
-/**
- * Client-side crystal helper. It finds the nearest selected target within six
- * blocks and exactly one block above the local player's feet Y. The base is
- * placed on the player's Y-level in front of the player, toward the target,
- * leaving the crystal's spawn space clear of the target's hitbox.
- */
+/** Auto Crystal: sword-hit a nearby target into the air, then run a repeated crystal cycle. */
 public final class AutoCrystalModules {
     public enum TargetMode {
         PLAYERS_ONLY("Players only"),
@@ -38,8 +31,20 @@ public final class AutoCrystalModules {
     }
 
     private enum Stage {
-        SEARCH, WAIT_FOR_OBSIDIAN, PLACE_CRYSTAL, WAIT_FOR_CRYSTAL, DETONATE, COOLDOWN
+        SEARCH,
+        HIT_TARGET,
+        WAIT_FOR_LAUNCH,
+        FIND_BASE,
+        WAIT_FOR_OBSIDIAN,
+        PLACE_CRYSTAL,
+        WAIT_FOR_CRYSTAL,
+        DETONATE,
+        CYCLE_DELAY
     }
+
+    private static final double MAX_TARGET_DISTANCE_SQUARED = 36.0;
+    private static final double LAUNCH_HEIGHT = 1.0;
+    private static final int BASE_SEARCH_RADIUS = 4;
 
     private static boolean enabled;
     private static boolean autoSwitchItems = true;
@@ -48,8 +53,10 @@ public final class AutoCrystalModules {
     private static Stage stage = Stage.SEARCH;
     private static LivingEntity target;
     private static BlockPos basePosition;
+    private static double targetStartY;
     private static long nextActionTick;
     private static int retries;
+    private static boolean warnedMissingSword;
     private static boolean warnedMissingObsidian;
     private static boolean warnedMissingCrystal;
     private static boolean warnedNoSpace;
@@ -57,13 +64,16 @@ public final class AutoCrystalModules {
     private AutoCrystalModules() {}
 
     public static boolean isEnabled() { return enabled; }
+
     public static void setEnabled(boolean value) {
         enabled = value;
         clearCycle();
     }
+
     public static void toggleEnabled() { setEnabled(!enabled); }
 
     public static TargetMode getTargetMode() { return targetMode; }
+
     public static void cycleTargetMode() {
         targetMode = targetMode == TargetMode.PLAYERS_ONLY
                 ? TargetMode.PLAYERS_AND_MOBS : TargetMode.PLAYERS_ONLY;
@@ -71,11 +81,13 @@ public final class AutoCrystalModules {
     }
 
     public static int getActionDelayTicks() { return actionDelayTicks; }
+
     public static void cycleActionDelayTicks() {
         actionDelayTicks = actionDelayTicks >= 10 ? 1 : actionDelayTicks + 1;
     }
 
     public static boolean isAutoSwitchItems() { return autoSwitchItems; }
+
     public static void toggleAutoSwitchItems() { autoSwitchItems = !autoSwitchItems; }
 
     public static boolean isBusy() {
@@ -94,12 +106,21 @@ public final class AutoCrystalModules {
         long now = client.level.getGameTime();
         switch (stage) {
             case SEARCH -> acquireTarget(client, now);
+            case HIT_TARGET -> hitTarget(client, now);
+            case WAIT_FOR_LAUNCH -> waitForLaunch(client, now);
+            case FIND_BASE -> findBase(client, now);
             case WAIT_FOR_OBSIDIAN -> verifyObsidian(client, now);
             case PLACE_CRYSTAL -> placeCrystal(client, now);
             case WAIT_FOR_CRYSTAL -> waitForCrystal(client, now);
             case DETONATE -> detonate(client, now);
-            case COOLDOWN -> {
-                if (now >= nextActionTick) clearCycle();
+            case CYCLE_DELAY -> {
+                if (now >= nextActionTick) {
+                    if (!isTargetInRange(client)) {
+                        clearCycle();
+                    } else {
+                        stage = Stage.FIND_BASE;
+                    }
+                }
             }
         }
     }
@@ -112,21 +133,19 @@ public final class AutoCrystalModules {
     static LivingEntity findClosestTarget(Minecraft client) {
         if (client.player == null || client.level == null) return null;
         Player local = client.player;
-        double maxDistanceSquared = 36.0;
         return client.level.getEntitiesOfClass(
                         LivingEntity.class,
                         local.getBoundingBox().inflate(6.0),
-                        entity -> isValidTarget(local, entity, maxDistanceSquared))
+                        entity -> isValidSharedTarget(local, entity))
                 .stream()
                 .min(Comparator.comparingDouble(local::distanceToSqr))
                 .orElse(null);
     }
 
-    private static boolean isValidTarget(Player local, LivingEntity entity,
-                                         double maxDistanceSquared) {
+    private static boolean isValidSharedTarget(Player local, LivingEntity entity) {
         if (entity == local || !entity.isAlive() || entity.isRemoved()
                 || entity instanceof Player player && player.isSpectator()
-                || local.distanceToSqr(entity) > maxDistanceSquared
+                || local.distanceToSqr(entity) > MAX_TARGET_DISTANCE_SQUARED
                 || entity.blockPosition().getY() != local.blockPosition().getY() + 1) {
             return false;
         }
@@ -135,192 +154,312 @@ public final class AutoCrystalModules {
                 : entity instanceof Player || entity instanceof Mob;
     }
 
+    private static LivingEntity findClosestCrystalTarget(Minecraft client) {
+        Player local = client.player;
+        return client.level.getEntitiesOfClass(
+                        LivingEntity.class,
+                        local.getBoundingBox().inflate(6.0),
+                        entity -> entity != local && entity.isAlive() && !entity.isRemoved()
+                                && !(entity instanceof Player player && player.isSpectator())
+                                && local.distanceToSqr(entity) <= MAX_TARGET_DISTANCE_SQUARED
+                                && (targetMode == TargetMode.PLAYERS_ONLY
+                                    ? entity instanceof Player
+                                    : entity instanceof Player || entity instanceof Mob))
+                .stream()
+                .min(Comparator.comparingDouble(local::distanceToSqr))
+                .orElse(null);
+    }
+
     private static void acquireTarget(Minecraft client, long now) {
-        target = findClosestTarget(client);
+        target = findClosestCrystalTarget(client);
         if (target == null) return;
 
+        targetStartY = target.getY();
+        basePosition = null;
+        retries = 0;
+        warnedMissingSword = false;
+        warnedMissingObsidian = false;
+        warnedMissingCrystal = false;
+        warnedNoSpace = false;
+        stage = Stage.HIT_TARGET;
+        nextActionTick = now;
+    }
+
+    private static void hitTarget(Minecraft client, long now) {
+        if (!isTargetInRange(client)) {
+            clearCycle();
+            return;
+        }
+        if (hasReachedLaunchHeight()) {
+            stage = Stage.FIND_BASE;
+            nextActionTick = now;
+            return;
+        }
+        if (now < nextActionTick) return;
+
+        int swordSlot = findSwordSlot(client);
+        if (swordSlot < 0) {
+            if (!warnedMissingSword) {
+                notify(client, autoSwitchItems
+                        ? "Auto Crystal paused: put a sword in your hotbar."
+                        : "Auto Crystal paused: hold a sword or enable auto-switch.");
+                warnedMissingSword = true;
+            }
+            nextActionTick = now + 20;
+            return;
+        }
+        warnedMissingSword = false;
+
+        if (client.player.getAttackStrengthScale(0.5F) < 0.9F) {
+            nextActionTick = now + 1;
+            return;
+        }
+
+        Player player = client.player;
+        int previousSlot = player.getInventory().getSelectedSlot();
+        if (previousSlot != swordSlot) {
+            player.getInventory().setSelectedSlot(swordSlot);
+            sendSelectedSlot(client, swordSlot);
+        }
+
+        facePosition(client, target.getEyePosition());
+        client.gameMode.attack(player, target);
+        player.swing(InteractionHand.MAIN_HAND);
+
+        if (previousSlot != swordSlot) {
+            player.getInventory().setSelectedSlot(previousSlot);
+            sendSelectedSlot(client, previousSlot);
+        }
+
+        stage = Stage.WAIT_FOR_LAUNCH;
+        nextActionTick = now + Math.max(1, actionDelayTicks);
+    }
+
+    private static void waitForLaunch(Minecraft client, long now) {
+        if (!isTargetInRange(client)) {
+            clearCycle();
+            return;
+        }
+        if (hasReachedLaunchHeight()) {
+            stage = Stage.FIND_BASE;
+            nextActionTick = now;
+        } else if (now >= nextActionTick) {
+            stage = Stage.HIT_TARGET;
+        }
+    }
+
+    private static boolean hasReachedLaunchHeight() {
+        return target != null && target.getY() > targetStartY + LAUNCH_HEIGHT;
+    }
+
+    private static void findBase(Minecraft client, long now) {
+        if (!isTargetInRange(client)) {
+            clearCycle();
+            return;
+        }
+        if (now < nextActionTick) return;
+
+        BlockPos existing = findNearestExistingBase(client, target);
+        if (existing != null) {
+            basePosition = existing;
+            stage = Stage.PLACE_CRYSTAL;
+            nextActionTick = now;
+            return;
+        }
+
+        BlockPos placePosition = findNearestPlacePosition(client, target);
+        if (placePosition == null) {
+            if (!warnedNoSpace) {
+                notify(client, "Auto Crystal: no safe crystal position near the target.");
+                warnedNoSpace = true;
+            }
+            nextActionTick = now + Math.max(1, actionDelayTicks);
+            return;
+        }
+        warnedNoSpace = false;
+
         int obsidianSlot = findHotbarSlot(client, Items.OBSIDIAN);
-        int crystalSlot = findHotbarSlot(client, Items.END_CRYSTAL);
         if (obsidianSlot < 0) {
             if (!warnedMissingObsidian) {
                 notify(client, "Auto Crystal paused: no obsidian in the hotbar.");
                 warnedMissingObsidian = true;
             }
-            target = null;
-            return;
-        }
-        if (crystalSlot < 0) {
-            if (!warnedMissingCrystal) {
-                notify(client, "Auto Crystal paused: no end crystals in the hotbar.");
-                warnedMissingCrystal = true;
-            }
-            target = null;
+            nextActionTick = now + 20;
             return;
         }
         warnedMissingObsidian = false;
-        warnedMissingCrystal = false;
 
-        basePosition = findBasePosition(client, target);
-        if (basePosition == null) {
-            if (!warnedNoSpace) {
-                notify(client, "Auto Crystal: no clear base position toward the target.");
-                warnedNoSpace = true;
-            }
+        if (!selectAndUse(client, obsidianSlot, topFace(placePosition.below()))) {
+            nextActionTick = now + 1;
             return;
         }
-        warnedNoSpace = false;
-
-        var baseState = client.level.getBlockState(basePosition);
-        if (baseState.is(Blocks.OBSIDIAN) || baseState.is(Blocks.BEDROCK)) {
-            stage = Stage.PLACE_CRYSTAL;
-            nextActionTick = now;
-            return;
-        }
-
-        int slot = findHotbarSlot(client, Items.OBSIDIAN);
-        if (slot < 0) {
-            if (!warnedMissingObsidian) {
-                notify(client, "Auto Crystal paused: no obsidian in the hotbar.");
-                warnedMissingObsidian = true;
-            }
-            target = null;
-            basePosition = null;
-            return;
-        }
-        if (!selectAndUse(client, slot, topFace(basePosition.below()))) return;
-
+        basePosition = placePosition;
         stage = Stage.WAIT_FOR_OBSIDIAN;
-        nextActionTick = now + actionDelayTicks;
+        nextActionTick = now + Math.max(1, actionDelayTicks);
         retries = 0;
     }
 
     private static void verifyObsidian(Minecraft client, long now) {
-        if (now < nextActionTick) return;
-        if (basePosition == null || !isTargetStillValid(client)) {
+        if (!isTargetInRange(client)) {
             clearCycle();
             return;
         }
-        var state = client.level.getBlockState(basePosition);
-        if (state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK)) {
+        if (now < nextActionTick) return;
+
+        if (basePosition != null && isCrystalBase(client, basePosition, target)) {
             stage = Stage.PLACE_CRYSTAL;
             nextActionTick = now;
             return;
         }
         if (retries++ >= 3) {
-            clearCycle();
+            basePosition = null;
+            stage = Stage.FIND_BASE;
+            nextActionTick = now + 1;
             return;
+        }
+
+        if (basePosition == null || !client.level.getBlockState(basePosition).canBeReplaced()) {
+            basePosition = findNearestPlacePosition(client, target);
         }
         int slot = findHotbarSlot(client, Items.OBSIDIAN);
-        if (slot < 0) {
-            if (!warnedMissingObsidian) {
-                notify(client, "Auto Crystal paused: no obsidian in the hotbar.");
-                warnedMissingObsidian = true;
-            }
-            clearCycle();
+        if (basePosition == null || slot < 0
+                || !selectAndUse(client, slot, topFace(basePosition.below()))) {
+            stage = Stage.FIND_BASE;
+            nextActionTick = now + Math.max(1, actionDelayTicks);
             return;
         }
-        selectAndUse(client, slot, topFace(basePosition.below()));
-        nextActionTick = now + actionDelayTicks;
+        nextActionTick = now + Math.max(1, actionDelayTicks);
     }
 
     private static void placeCrystal(Minecraft client, long now) {
-        if (now < nextActionTick) return;
-        if (basePosition == null || !isTargetStillValid(client)) {
+        if (!isTargetInRange(client)) {
             clearCycle();
             return;
         }
-        var state = client.level.getBlockState(basePosition);
-        if (!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.BEDROCK)) {
-            stage = Stage.SEARCH;
+        if (now < nextActionTick) return;
+        if (basePosition == null || !isCrystalBase(client, basePosition, target)) {
+            basePosition = null;
+            stage = Stage.FIND_BASE;
+            nextActionTick = now + 1;
             return;
         }
 
-        int slot = findHotbarSlot(client, Items.END_CRYSTAL);
-        if (slot < 0) {
+        int crystalSlot = findHotbarSlot(client, Items.END_CRYSTAL);
+        if (crystalSlot < 0) {
             if (!warnedMissingCrystal) {
                 notify(client, "Auto Crystal paused: no end crystals in the hotbar.");
                 warnedMissingCrystal = true;
             }
-            clearCycle();
+            nextActionTick = now + 20;
             return;
         }
-        if (!hasCrystalSpace(client, basePosition, target)) {
-            stage = Stage.SEARCH;
-            target = null;
-            basePosition = null;
-            return;
-        }
+        warnedMissingCrystal = false;
 
-        if (!selectAndUse(client, slot, topFace(basePosition))) return;
+        if (!selectAndUse(client, crystalSlot, topFace(basePosition))) {
+            nextActionTick = now + 1;
+            return;
+        }
         stage = Stage.WAIT_FOR_CRYSTAL;
-        nextActionTick = now + actionDelayTicks;
+        nextActionTick = now + Math.max(1, actionDelayTicks);
         retries = 0;
     }
 
     private static void waitForCrystal(Minecraft client, long now) {
-        if (now < nextActionTick) return;
-        if (basePosition == null) {
+        if (!isTargetInRange(client)) {
             clearCycle();
             return;
         }
-        if (findCrystal(client, basePosition) != null) {
+        if (now < nextActionTick) return;
+
+        EndCrystal crystal = basePosition == null ? null : findCrystal(client, basePosition);
+        if (crystal != null) {
             stage = Stage.DETONATE;
-            nextActionTick = now + actionDelayTicks;
+            nextActionTick = now + Math.max(1, actionDelayTicks);
             return;
         }
         if (retries++ >= 8) {
-            clearCycle();
+            basePosition = null;
+            stage = Stage.FIND_BASE;
+            nextActionTick = now + 1;
             return;
         }
         nextActionTick = now + 1;
     }
 
     private static void detonate(Minecraft client, long now) {
+        if (!isTargetInRange(client)) {
+            clearCycle();
+            return;
+        }
         if (now < nextActionTick) return;
+
         EndCrystal crystal = basePosition == null ? null : findCrystal(client, basePosition);
-        if (crystal != null && client.player.distanceToSqr(crystal) <= 36.0) {
+        if (crystal != null && client.player.distanceToSqr(crystal) <= MAX_TARGET_DISTANCE_SQUARED) {
             facePosition(client, crystal.position());
             client.gameMode.attack(client.player, crystal);
             client.player.swing(InteractionHand.MAIN_HAND);
         }
-        stage = Stage.COOLDOWN;
-        nextActionTick = now + actionDelayTicks;
+
+        stage = Stage.CYCLE_DELAY;
+        nextActionTick = now + Math.max(1, actionDelayTicks);
     }
 
-    private static boolean isTargetStillValid(Minecraft client) {
-        if (target == null || target.isRemoved() || !target.isAlive()
-                || client.player.distanceToSqr(target) > 36.0) return false;
-        return target.blockPosition().getY() == client.player.blockPosition().getY() + 1;
+    private static boolean isTargetInRange(Minecraft client) {
+        return target != null && target.isAlive() && !target.isRemoved()
+                && client.player.distanceToSqr(target) <= MAX_TARGET_DISTANCE_SQUARED;
     }
 
-    /**
-     * Searches one to three blocks ahead on the player's Y-level. The crystal's
-     * two-block spawn volume must be empty and must not overlap the player/target.
-     */
-    private static BlockPos findBasePosition(Minecraft client, LivingEntity target) {
-        Player player = client.player;
-        Direction towardTarget = horizontalDirection(
-                target.getX() - player.getX(), target.getZ() - player.getZ());
-        for (int distance = 1; distance <= 3; distance++) {
-            BlockPos candidate = player.blockPosition().relative(towardTarget, distance);
-            if (!client.level.hasChunkAt(candidate)) continue;
-            var state = client.level.getBlockState(candidate);
-            boolean validBase = state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK);
-            boolean canPlaceObsidian = state.canBeReplaced()
-                    && client.level.getBlockState(candidate.below()).isFaceSturdy(
-                            client.level, candidate.below(), Direction.UP);
-            if ((!validBase && !canPlaceObsidian)
-                    || !hasCrystalSpace(client, candidate, target)) {
-                continue;
-            }
-            return candidate;
+    private static BlockPos findNearestExistingBase(Minecraft client, LivingEntity target) {
+        return nearbyBlocks(target)
+                .filter(pos -> isCrystalBase(client, pos, target))
+                .filter(pos -> {
+                    var state = client.level.getBlockState(pos);
+                    return state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK);
+                })
+                .min(Comparator.comparingDouble(pos ->
+                        Vec3.atCenterOf(pos).distanceToSqr(target.position())))
+                .orElse(null);
+    }
+
+    private static BlockPos findNearestPlacePosition(Minecraft client, LivingEntity target) {
+        return nearbyBlocks(target)
+                .filter(pos -> client.level.getBlockState(pos).canBeReplaced())
+                .filter(pos -> client.level.getBlockState(pos.below()).isFaceSturdy(
+                        client.level, pos.below(), Direction.UP))
+                .filter(pos -> hasCrystalSpace(client, pos, target))
+                .min(Comparator.comparingDouble(pos ->
+                        Vec3.atCenterOf(pos).distanceToSqr(target.position())))
+                .orElse(null);
+    }
+
+    private static java.util.stream.Stream<BlockPos> nearbyBlocks(LivingEntity target) {
+        BlockPos center = target.blockPosition();
+        BlockPos min = new BlockPos(
+                center.getX() - BASE_SEARCH_RADIUS,
+                center.getY() - BASE_SEARCH_RADIUS,
+                center.getZ() - BASE_SEARCH_RADIUS);
+        BlockPos max = new BlockPos(
+                center.getX() + BASE_SEARCH_RADIUS,
+                center.getY() + 1,
+                center.getZ() + BASE_SEARCH_RADIUS);
+        return BlockPos.betweenClosedStream(min, max).map(BlockPos::immutable);
+    }
+
+    private static boolean isCrystalBase(Minecraft client, BlockPos base, LivingEntity target) {
+        var state = client.level.getBlockState(base);
+        if ((!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.BEDROCK))
+                || !client.level.getBlockState(base.above()).isAir()
+                || !client.level.getBlockState(base.above(2)).isAir()) {
+            return false;
         }
-        return null;
+        return hasCrystalSpace(client, base, target);
     }
 
     private static boolean hasCrystalSpace(Minecraft client, BlockPos base, LivingEntity target) {
         if (!client.level.getBlockState(base.above()).isAir()
-                || !client.level.getBlockState(base.above(2)).isAir()) return false;
+                || !client.level.getBlockState(base.above(2)).isAir()) {
+            return false;
+        }
         AABB crystalBounds = new AABB(
                 base.getX() - 0.5, base.getY() + 1.0, base.getZ() - 0.5,
                 base.getX() + 1.5, base.getY() + 3.0, base.getZ() + 1.5);
@@ -338,14 +477,31 @@ public final class AutoCrystalModules {
                 entity -> entity.distanceToSqr(Vec3.atCenterOf(base.above())))).orElse(null);
     }
 
-    private static Direction horizontalDirection(double dx, double dz) {
-        return Math.abs(dx) >= Math.abs(dz)
-                ? (dx >= 0.0 ? Direction.EAST : Direction.WEST)
-                : (dz >= 0.0 ? Direction.SOUTH : Direction.NORTH);
+    private static int findSwordSlot(Minecraft client) {
+        if (!autoSwitchItems) {
+            int selected = client.player.getInventory().getSelectedSlot();
+            return isSword(client.player.getInventory().getItem(selected).getItem())
+                    ? selected : -1;
+        }
+        Item[] swords = {
+                Items.NETHERITE_SWORD,
+                Items.DIAMOND_SWORD,
+                Items.IRON_SWORD,
+                Items.STONE_SWORD,
+                Items.GOLDEN_SWORD,
+                Items.WOODEN_SWORD
+        };
+        for (Item sword : swords) {
+            int slot = findHotbarSlot(client, sword);
+            if (slot >= 0) return slot;
+        }
+        return -1;
     }
 
-    private static void faceBlock(Minecraft client, BlockPos blockPos) {
-        facePosition(client, Vec3.atCenterOf(blockPos));
+    private static boolean isSword(Item item) {
+        return item == Items.NETHERITE_SWORD || item == Items.DIAMOND_SWORD
+                || item == Items.IRON_SWORD || item == Items.STONE_SWORD
+                || item == Items.GOLDEN_SWORD || item == Items.WOODEN_SWORD;
     }
 
     private static void facePosition(Minecraft client, Vec3 position) {
@@ -363,20 +519,24 @@ public final class AutoCrystalModules {
         if (slot < 0 || slot > 8) return false;
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
-        player.getInventory().setSelectedSlot(slot);
-        if (client.getConnection() != null) {
-            client.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+        if (previous != slot) {
+            player.getInventory().setSelectedSlot(slot);
+            sendSelectedSlot(client, slot);
         }
-        faceBlock(client, hit.getBlockPos());
-        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+        facePosition(client, Vec3.atCenterOf(hit.getBlockPos()));
+        client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
         if (previous != slot) {
             player.getInventory().setSelectedSlot(previous);
-            if (client.getConnection() != null) {
-                client.getConnection().send(new ServerboundSetCarriedItemPacket(previous));
-            }
+            sendSelectedSlot(client, previous);
         }
         return true;
+    }
+
+    private static void sendSelectedSlot(Minecraft client, int slot) {
+        if (client.getConnection() != null) {
+            client.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+        }
     }
 
     private static int findHotbarSlot(Minecraft client, Item item) {
@@ -402,6 +562,7 @@ public final class AutoCrystalModules {
         stage = Stage.SEARCH;
         target = null;
         basePosition = null;
+        targetStartY = 0.0;
         nextActionTick = 0;
         retries = 0;
     }
