@@ -81,7 +81,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     Minecraft client = Minecraft.getInstance();
                     if (client.level != null && client.player != null) {
                         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
-                        graphics.drawString(client.font, "Amethyst Finder", 8, 8, theme.accent(), true);
+                        graphics.drawString(client.font, "Shadow Client", 8, 8, theme.accent(), true);
                         AmethystFinderMinimap.render(graphics, client);
                     }
                 });
