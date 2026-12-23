@@ -32,7 +32,7 @@ public final class ServerAutomationModules {
             return;
         }
 
-        String targetName = target.getGameProfile().name();
+        String targetName = target.getName().getString();
         if (targetName.isBlank() || targetName.equals(lastTargetName)) return;
         long now = client.level.getGameTime();
         if (now < nextTpaTick) return;
