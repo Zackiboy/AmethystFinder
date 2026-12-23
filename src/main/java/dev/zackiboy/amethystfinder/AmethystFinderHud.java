@@ -340,18 +340,19 @@ public final class AmethystFinderHud {
         int height = panelHeight(id, client);
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
 
-        graphics.fill(x + 2, y + 2, x + PANEL_WIDTH + 2, y + height + 2, 0x70000000);
-        graphics.fill(x, y, x + PANEL_WIDTH, y + height, theme.panel());
-        graphics.fill(x, y, x + PANEL_WIDTH, y + 2, theme.accent());
-        graphics.fill(x, y + 2, x + 1, y + height - 1, theme.accentSecondary());
-        graphics.fill(x, y + HEADER_HEIGHT, x + PANEL_WIDTH, y + HEADER_HEIGHT + 1,
-                0x553F4B60);
+        fillRoundedRect(graphics, x + 2, y + 3, x + PANEL_WIDTH + 2,
+                y + height + 3, 0x70000000, 9);
+        fillRoundedRect(graphics, x, y, x + PANEL_WIDTH, y + height, theme.panel(), 9);
+        fillRoundedRect(graphics, x + 4, y + 1, x + PANEL_WIDTH - 4, y + 4,
+                theme.accent(), 2);
+        fillRoundedRect(graphics, x + 7, y + HEADER_HEIGHT,
+                x + PANEL_WIDTH - 7, y + HEADER_HEIGHT + 1, 0x553F4B60, 1);
 
         String title = switch (id) {
             case "base_finding" -> "BASE FINDING";
             default -> id.toUpperCase(Locale.ROOT);
         };
-        graphics.drawString(client.font, title, x + 6, y + 5, theme.text(), true);
+        graphics.drawString(client.font, title, x + 8, y + 5, theme.text(), true);
         if (editing) {
             graphics.drawString(client.font, "DRAG", x + PANEL_WIDTH - 32,
                     y + 5, theme.muted(), true);
@@ -361,30 +362,45 @@ public final class AmethystFinderHud {
         for (ModuleEntry entry : modules) {
             boolean expanded = entry.id().equals(expandedModuleId);
             int statusColour = entry.enabled() ? 0xFF66E5A0 : 0xFF8791A3;
-            graphics.fill(x + 6, rowY + 3, x + 9, rowY + 6, statusColour);
+            fillRoundedRect(graphics, x + 4, rowY - 2, x + PANEL_WIDTH - 4,
+                    rowY + ROW_HEIGHT - 1, expanded ? 0x334D8ED8 : 0x1EFFFFFF, 5);
+            fillRoundedRect(graphics, x + 7, rowY + 2, x + 10, rowY + 5,
+                    statusColour, 2);
             String status = entry.enabled() ? "ON" : "OFF";
             int statusX = x + PANEL_WIDTH - client.font.width(status) - 18;
             int nameMaxWidth = Math.max(24, statusX - (x + 14) - 4);
             graphics.drawString(client.font,
                     trimToWidth(client, entry.name(), nameMaxWidth),
                     x + 13, rowY, entry.enabled() ? theme.text() : theme.muted(), true);
+            fillRoundedRect(graphics, statusX - 4, rowY - 2,
+                    statusX + client.font.width(status) + 4, rowY + ROW_HEIGHT - 1,
+                    entry.enabled() ? 0x303EBC80 : 0x22374150, 5);
             graphics.drawString(client.font, status, statusX, rowY,
                     statusColour, true);
+            fillRoundedRect(graphics, x + PANEL_WIDTH - 17, rowY - 2,
+                    x + PANEL_WIDTH - 4, rowY + ROW_HEIGHT - 1,
+                    expanded ? 0x554B77C6 : 0x22374150, 5);
             graphics.drawString(client.font, expanded ? "^" : "v",
-                    x + PANEL_WIDTH - 11, rowY, theme.accentSecondary(), true);
+                    x + PANEL_WIDTH - 13, rowY, theme.accentSecondary(), true);
 
             if (expanded) {
                 int settingsY = rowY + ROW_HEIGHT + SETTING_GAP;
                 int settingsHeight = settingsCount(entry.id()) * SETTING_HEIGHT;
-                graphics.fill(x + 4, settingsY - 1, x + PANEL_WIDTH - 4,
-                        settingsY + settingsHeight, 0x553A4054);
+                fillRoundedRect(graphics, x + 4, settingsY - 1,
+                        x + PANEL_WIDTH - 4, settingsY + settingsHeight, 0x553A4054, 6);
                 for (int setting = 0; setting < settingsCount(entry.id()); setting++) {
                     String label = settingLabel(entry.id(), setting);
+                    boolean interactive = settingIsInteractive(entry.id(), setting);
+                    int settingY = settingsY + setting * SETTING_HEIGHT;
+                    if (interactive) {
+                        fillRoundedRect(graphics, x + 7, settingY - 1,
+                                x + PANEL_WIDTH - 7, settingY + SETTING_HEIGHT - 1,
+                                0x243E83D8, 4);
+                    }
                     graphics.drawString(client.font,
                             trimToWidth(client, label, PANEL_WIDTH - 22),
-                            x + 9, settingsY + setting * SETTING_HEIGHT,
-                            settingIsInteractive(entry.id(), setting)
-                                    ? theme.accentSecondary() : theme.muted(), true);
+                            x + 9, settingY,
+                            interactive ? theme.accentSecondary() : theme.muted(), true);
                 }
                 rowY = settingsY + settingsHeight;
             } else {
@@ -394,8 +410,8 @@ public final class AmethystFinderHud {
 
         if (!details.isEmpty()) {
             int separatorY = rowY + 3;
-            graphics.fill(x + 6, separatorY, x + PANEL_WIDTH - 6,
-                    separatorY + 1, 0x664C5870);
+            fillRoundedRect(graphics, x + 8, separatorY, x + PANEL_WIDTH - 8,
+                    separatorY + 1, 0x664C5870, 1);
             int detailY = separatorY + 4;
             for (String detail : details) {
                 graphics.drawString(client.font,
@@ -403,6 +419,23 @@ public final class AmethystFinderHud {
                         x + 6, detailY, theme.muted(), true);
                 detailY += ROW_HEIGHT;
             }
+        }
+    }
+
+    private static void fillRoundedRect(GuiGraphics graphics, int left, int top,
+                                        int right, int bottom, int color, int radius) {
+        if (right <= left || bottom <= top) return;
+        int r = Math.max(0, Math.min(radius, Math.min((right - left) / 2, (bottom - top) / 2)));
+        if (r == 0) {
+            graphics.fill(left, top, right, bottom, color);
+            return;
+        }
+        graphics.fill(left, top + r, right, bottom - r, color);
+        for (int row = 0; row < r; row++) {
+            double offset = r - row - 0.5;
+            int inset = (int) Math.ceil(r - Math.sqrt(r * r - offset * offset));
+            graphics.fill(left + inset, top + row, right - inset, top + row + 1, color);
+            graphics.fill(left + inset, bottom - row - 1, right - inset, bottom - row, color);
         }
     }
 
