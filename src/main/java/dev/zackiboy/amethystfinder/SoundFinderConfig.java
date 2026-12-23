@@ -24,6 +24,7 @@ public final class SoundFinderConfig {
     private static final Map<String, Boolean> OVERRIDES = new HashMap<>();
     private static final List<String> SOUND_IDS = loadSoundIds();
     private static Integer cachedEnabledCount;
+    private static boolean moduleEnabled = true;
     private static final int[] MARKER_COLOURS = {
             0xFF3CD7FF, 0xFFFFB454, 0xFFB46BFF, 0xFF67E6A2, 0xFFFF6688, 0xFFFFFFFF
     };
@@ -38,6 +39,16 @@ public final class SoundFinderConfig {
     }
 
     private SoundFinderConfig() {
+    }
+
+    public static synchronized boolean isModuleEnabled() {
+        return moduleEnabled;
+    }
+
+    public static synchronized void toggleModuleEnabled() {
+        moduleEnabled = !moduleEnabled;
+        save();
+        if (!moduleEnabled) SoundFinderTracker.clear();
     }
 
     public static List<String> getSoundIds() {
@@ -154,6 +165,7 @@ public final class SoundFinderConfig {
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(FILE)) {
             properties.load(input);
+            moduleEnabled = Boolean.parseBoolean(properties.getProperty("moduleEnabled", "true"));
             for (String key : properties.stringPropertyNames()) {
                 if (key.startsWith("sound.")) {
                     OVERRIDES.put(key.substring("sound.".length()),
@@ -171,6 +183,7 @@ public final class SoundFinderConfig {
 
     private static synchronized void save() {
         Properties properties = new Properties();
+        properties.setProperty("moduleEnabled", Boolean.toString(moduleEnabled));
         for (Map.Entry<String, Boolean> entry : OVERRIDES.entrySet()) {
             properties.setProperty("sound." + entry.getKey(), entry.getValue().toString());
         }

@@ -24,7 +24,8 @@ public final class SoundFinderTracker {
     /** SoundManager listener callback, invoked for sounds actually played by the client. */
     public static void onSoundPlayed(SoundInstance sound, WeighedSoundEvents soundSet, float range) {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null || sound.isRelative()) {
+        if (!SoundFinderConfig.isModuleEnabled()
+                || client.level == null || client.player == null || sound.isRelative()) {
             return;
         }
 
@@ -46,6 +47,7 @@ public final class SoundFinderTracker {
     }
 
     public static List<SoundMarker> getRecentMarkers() {
+        if (!SoundFinderConfig.isModuleEnabled()) return List.of();
         synchronized (RECENT) {
             prune(System.currentTimeMillis());
             return List.copyOf(RECENT);

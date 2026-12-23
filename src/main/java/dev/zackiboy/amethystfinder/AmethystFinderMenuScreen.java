@@ -264,6 +264,10 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + step * 2, w, ReconModules::toggleNameProtect);
         addAction("Save current coordinates", x + w + 16, y + step * 2, w,
                 () -> ReconModules.saveWaypoint(Minecraft.getInstance()));
+        addToggle("Block ESP", BlockEspConfig.isModuleEnabled(),
+                x, y + step * 3, w, BlockEspConfig::toggleModuleEnabled);
+        addToggle("Sound Finder", SoundFinderConfig.isModuleEnabled(),
+                x + w + 16, y + step * 3, w, SoundFinderConfig::toggleModuleEnabled);
     }
 
     private void initMovement(int x, int y, int w, int step) {
@@ -916,10 +920,12 @@ public final class AmethystFinderMenuScreen extends Screen {
                         + "   Minimap: " + AmethystFinderKeybinds.minimapName()
                         + "   Combat HUD: " + AmethystFinderKeybinds.combatHudName(),
                 x, y + 50, t.text());
+        g.drawString(this.font, "Module hotkeys: Options > Controls > Shadow Client.",
+                x, y + 78, t.accentSecondary());
         g.drawString(this.font, "Changes are saved to your local Minecraft config folder.",
-                x, y + 78, t.muted());
-        g.drawString(this.font, "Scanner markers use client-loaded chunks and client-received sounds only.",
                 x, y + 98, t.muted());
+        g.drawString(this.font, "Scanners use client-loaded chunks and client-received sounds only.",
+                x, y + 118, t.muted());
     }
 
     private static String onOff(boolean value) { return value ? "ON" : "OFF"; }

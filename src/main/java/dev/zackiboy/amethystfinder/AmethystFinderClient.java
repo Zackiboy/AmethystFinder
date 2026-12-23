@@ -63,6 +63,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             while (AmethystFinderKeybinds.consumeFreecam()) {
                 FreecamModules.toggle(client);
             }
+            AmethystFinderKeybinds.processModuleToggles(client);
             BlockEspScanner.tick();
             SusChunkScanner.tick(client);
             BaseFinderModules.tick(client);

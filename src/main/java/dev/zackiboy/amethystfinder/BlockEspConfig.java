@@ -22,6 +22,7 @@ public final class BlockEspConfig {
             .resolve("amethystfinder-block-esp.properties");
     private static final Map<String, Integer> COLORS = new HashMap<>();
     private static final Set<String> ENABLED = new HashSet<>();
+    private static boolean moduleEnabled = true;
     private static volatile Map<Block, Integer> ENABLED_BLOCKS = Map.of();
 
     static {
@@ -30,6 +31,21 @@ public final class BlockEspConfig {
     }
 
     private BlockEspConfig() {
+    }
+
+    public static synchronized boolean isModuleEnabled() {
+        return moduleEnabled;
+    }
+
+    public static synchronized void toggleModuleEnabled() {
+        moduleEnabled = !moduleEnabled;
+        rebuildEnabledBlocks();
+        save();
+        if (moduleEnabled) {
+            BlockEspScanner.rescanLoadedChunks();
+        } else {
+            BlockEspScanner.clearHighlights();
+        }
     }
 
     public static synchronized boolean isEnabled(String id) {
@@ -86,6 +102,10 @@ public final class BlockEspConfig {
     }
 
     private static synchronized void rebuildEnabledBlocks() {
+        if (!moduleEnabled) {
+            ENABLED_BLOCKS = Map.of();
+            return;
+        }
         Map<Block, Integer> result = new HashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
@@ -104,6 +124,7 @@ public final class BlockEspConfig {
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(FILE)) {
             properties.load(input);
+            moduleEnabled = Boolean.parseBoolean(properties.getProperty("moduleEnabled", "true"));
             for (String name : properties.stringPropertyNames()) {
                 if (name.startsWith("color.")) {
                     String id = name.substring("color.".length());
@@ -138,6 +159,7 @@ public final class BlockEspConfig {
 
     private static synchronized void save() {
         Properties properties = new Properties();
+        properties.setProperty("moduleEnabled", Boolean.toString(moduleEnabled));
         for (Map.Entry<String, Integer> entry : COLORS.entrySet()) {
             properties.setProperty("color." + entry.getKey(),
                     String.format("%08X", entry.getValue()));

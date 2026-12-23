@@ -132,6 +132,13 @@ public final class BlockEspScanner {
         return result;
     }
 
+    /** Clears cached scan results without forgetting which chunks are loaded. */
+    public static synchronized void clearHighlights() {
+        HIGHLIGHTS.clear();
+        QUEUE.clear();
+        refreshTicks = 0;
+    }
+
     /** Returns only cached highlights from chunks close enough to be rendered. */
     public static synchronized List<Highlight> getHighlightsNear(
             int centerChunkX, int centerChunkZ, int radiusChunks) {
