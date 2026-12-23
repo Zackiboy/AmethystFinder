@@ -59,7 +59,13 @@ public final class BaseFinderModules {
                     || id.equals("minecraft:grindstone")
                     || id.equals("minecraft:loom")
                     || id.equals("minecraft:cartography_table")
-                    || id.endsWith("_bed")) {
+                    || id.equals("minecraft:lectern")
+                    || id.equals("minecraft:chiseled_bookshelf")
+                    || id.equals("minecraft:composter")
+                    || id.equals("minecraft:decorated_pot")
+                    || id.endsWith("_bed")
+                    || id.endsWith("_sign")
+                    || id.endsWith("_banner")) {
                 ids.add(id);
             }
         }
@@ -103,6 +109,11 @@ public final class BaseFinderModules {
                     || id.equals("minecraft:lodestone")
                     || id.equals("minecraft:conduit")
                     || id.equals("minecraft:bell")
+                    || id.equals("minecraft:trial_spawner")
+                    || id.equals("minecraft:vault")
+                    || id.equals("minecraft:crafter")
+                    || id.equals("minecraft:sculk_sensor")
+                    || id.equals("minecraft:calibrated_sculk_sensor")
                     || id.equals("minecraft:nether_portal")
                     || id.equals("minecraft:end_portal_frame")) {
                 ids.add(id);
