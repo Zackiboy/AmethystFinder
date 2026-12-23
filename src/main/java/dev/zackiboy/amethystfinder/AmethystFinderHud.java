@@ -116,6 +116,7 @@ public final class AmethystFinderHud {
             case "auto_totem", "freecam", "free_look", "auto_crystal" -> 3;
             case "auto_anchor" -> 2;
             case "boat_fly" -> 2;
+            case "macro" -> 1;
             case "player_esp", "mob_esp" -> 3;
             case "block_esp" -> 2;
             default -> 1;
@@ -199,6 +200,7 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks";
             case "surround" -> "Placement delay: " + CombatModules.getActionDelayTicks() + " ticks";
             case "block_refill" -> "Refill threshold: " + AutoRefill.getThreshold();
+            case "macro" -> "Edit key sequence";
             case "auto_crystal" -> switch (index) {
                 case 0 -> "Targets: " + AutoCrystalModules.getTargetMode().label();
                 case 1 -> "Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks";
@@ -250,6 +252,7 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> AntiSpectatorMonitor.cycleRadius();
             case "surround" -> CombatModules.cycleActionDelayTicks();
             case "block_refill" -> AutoRefill.cycleThreshold();
+            case "macro" -> client.setScreen(new MacroScreen());
             case "auto_crystal" -> {
                 if (index == 0) AutoCrystalModules.cycleTargetMode();
                 else if (index == 1) AutoCrystalModules.cycleActionDelayTicks();
@@ -399,6 +402,7 @@ public final class AmethystFinderHud {
                     new ModuleEntry("auto_tool", "Auto Tool", UtilityAutomationModules.isAutoToolEnabled()),
                     new ModuleEntry("auto_eat", "Auto Eat", UtilityAutomationModules.isAutoEatEnabled()),
                     new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled()),
+                    new ModuleEntry("macro", "Macro", MacroModule.isEnabled()),
                     new ModuleEntry("fly", "Fly", FlyModules.isEnabled()),
                     new ModuleEntry("boat_fly", "Boat Fly", BoatFlyModules.isEnabled()),
                     new ModuleEntry("board", "Board", PlayerBoardScreen.isOpen())
@@ -459,7 +463,7 @@ public final class AmethystFinderHud {
             case "freecam" -> true;
             case "boat_fly", "free_look" -> true;
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
-                    "auto_crystal", "auto_anchor", "player_esp", "mob_esp", "block_esp" -> true;
+                    "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp" -> true;
             default -> false;
         };
     }
