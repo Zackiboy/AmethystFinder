@@ -62,6 +62,14 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        try {
+            renderContent(graphics, mouseX, mouseY, partialTick);
+        } catch (Throwable error) {
+            AmethystFinderNavigator.showError(error);
+        }
+    }
+
+    private void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
         graphics.fill(0, 0, this.width, this.height, theme.background());
         graphics.fill(24, 58, this.width - 24, this.height - 29, theme.panel());
