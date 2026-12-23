@@ -16,6 +16,7 @@ public final class AutoTotem {
     private static int thresholdIndex = 1;
     private static long nextSwapTick;
     private static boolean warnedMissingTotem;
+    private static boolean hadOffhandTotem;
 
     private AutoTotem() {
     }
@@ -49,12 +50,15 @@ public final class AutoTotem {
         }
 
         if (player.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
+            hadOffhandTotem = true;
             warnedMissingTotem = false;
             return;
         }
 
+        boolean justPopped = hadOffhandTotem;
+        hadOffhandTotem = false;
         float effectiveHealth = player.getHealth() + player.getAbsorptionAmount();
-        if (effectiveHealth > getThreshold()) {
+        if (!justPopped && effectiveHealth > getThreshold()) {
             return;
         }
 
