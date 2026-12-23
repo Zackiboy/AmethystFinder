@@ -26,7 +26,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int totalWidth = buttonWidth * 2 + gap;
         int left = this.width / 2 - totalWidth / 2;
         int right = left + buttonWidth + gap;
-        int top = Math.max(76, (this.height - 164) / 2);
+        int top = Math.max(68, (this.height - 196) / 2);
         int step = 32;
 
         addModuleButton("Amethyst Finder", left, top, buttonWidth,
@@ -45,6 +45,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> Minecraft.getInstance().setScreen(new AmethystFinderSpectatorWatchScreen()));
         addModuleButton("Help and Controls", right, top + step * 3, buttonWidth,
                 () -> Minecraft.getInstance().setScreen(new AmethystFinderHelpScreen()));
+        addModuleButton("PvP Utilities", left, top + step * 4, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderCombatModulesScreen()));
 
         addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> Minecraft.getInstance().setScreen(parent))
