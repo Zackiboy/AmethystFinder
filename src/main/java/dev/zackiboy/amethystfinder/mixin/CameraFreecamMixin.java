@@ -56,8 +56,9 @@ public abstract class CameraFreecamMixin {
         }
 
         if (!FreecamModules.isEnabled()) return;
-        var camera = (Camera) (Object) this;
-        var base = camera.position();
+        setRotation(FreecamModules.getCameraYaw(), FreecamModules.getCameraPitch());
+        detached = true;
+        var base = entity.getEyePosition(partialTick);
         var offset = FreecamModules.getOffset();
         setPosition(base.x + offset.x, base.y + offset.y, base.z + offset.z);
     }
