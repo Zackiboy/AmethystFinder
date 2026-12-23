@@ -9,6 +9,14 @@ public final class ReconModules {
     private static boolean playerEspEnabled;
     private static boolean tracersEnabled;
     private static boolean nameProtectEnabled;
+    private static final int[] ESP_COLOURS = {
+            0xFFFF4D6D, 0xFF35D7FF, 0xFF65E572, 0xFFFFC857, 0xFFB58CFF, 0xFFFFFFFF
+    };
+    private static final String[] ESP_COLOUR_NAMES = {
+            "Red", "Cyan", "Green", "Gold", "Purple", "White"
+    };
+    private static int espColourIndex;
+    private static int tracerColourIndex = 1;
     private static BlockPos waypoint;
 
     private ReconModules() {}
@@ -19,6 +27,17 @@ public final class ReconModules {
     public static void toggleTracers() { tracersEnabled = !tracersEnabled; }
     public static boolean isNameProtectEnabled() { return nameProtectEnabled; }
     public static void toggleNameProtect() { nameProtectEnabled = !nameProtectEnabled; }
+
+    public static int getEspColour() { return ESP_COLOURS[espColourIndex]; }
+    public static String getEspColourName() { return ESP_COLOUR_NAMES[espColourIndex]; }
+    public static void cycleEspColour() {
+        espColourIndex = (espColourIndex + 1) % ESP_COLOURS.length;
+    }
+    public static int getTracerColour() { return ESP_COLOURS[tracerColourIndex]; }
+    public static String getTracerColourName() { return ESP_COLOUR_NAMES[tracerColourIndex]; }
+    public static void cycleTracerColour() {
+        tracerColourIndex = (tracerColourIndex + 1) % ESP_COLOURS.length;
+    }
 
     public static void saveWaypoint(Minecraft client) {
         if (client.player != null) waypoint = client.player.blockPosition().immutable();

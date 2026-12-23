@@ -202,11 +202,17 @@ public final class AmethystFinderRenderer {
 
             if (ReconModules.isPlayerEspEnabled()) {
                 drawEntityBox(lines, pose, camera, target.getBoundingBox(),
-                        255, 75, 90, 235);
+                        (ReconModules.getEspColour() >> 16) & 0xFF,
+                        (ReconModules.getEspColour() >> 8) & 0xFF,
+                        ReconModules.getEspColour() & 0xFF,
+                        (ReconModules.getEspColour() >>> 24) & 0xFF);
             }
             if (ReconModules.isTracersEnabled()) {
                 Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
-                drawWorldLine(lines, pose, camera, camera, end, 255, 190, 70, 220);
+                int colour = ReconModules.getTracerColour();
+                drawWorldLine(lines, pose, camera, camera, end,
+                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
+                        colour & 0xFF, (colour >>> 24) & 0xFF);
             }
         }
     }

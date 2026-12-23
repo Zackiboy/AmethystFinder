@@ -97,7 +97,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int rowY = 98;
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
-            case "Render" -> 5;
+            case "Render" -> 6;
             case "Combat" -> 5;
             case "Misc" -> 4;
             default -> 3;
@@ -228,6 +228,10 @@ public final class AmethystFinderMenuScreen extends Screen {
                 AmethystFinderConfig::cycleMarkerColor);
         addAction("Block ESP colour preset", x + w + 16, y + step * 4, w,
                 this::cycleEnabledBlockColours);
+        addAction("ESP box colour: " + ReconModules.getEspColourName(),
+                x, y + step * 5, w, ReconModules::cycleEspColour);
+        addAction("Tracer colour: " + ReconModules.getTracerColourName(),
+                x + w + 16, y + step * 5, w, ReconModules::cycleTracerColour);
     }
 
     private void initClient(int x, int y, int w, int step) {
