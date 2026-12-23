@@ -4,7 +4,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CameraFreecamMixin",
-    "EntityFreeLookMixin"
+    "EntityFreeLookMixin",
+    "LocalDisplayNameMixin",
+    "LocalSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 1
