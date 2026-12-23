@@ -58,9 +58,6 @@ public final class AmethystFinderClient implements ClientModInitializer {
             while (AmethystFinderKeybinds.consumeElytraSwap()) {
                 MovementSwapModules.toggleElytraChestplate(client);
             }
-            while (AmethystFinderKeybinds.consumeMaceSwap()) {
-                MovementSwapModules.selectMace(client);
-            }
             while (AmethystFinderKeybinds.consumeFreecam()) {
                 FreecamModules.toggle(client);
             }
@@ -71,7 +68,6 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AutoTotem.tick(client);
             CombatModules.tick(client);
             CombatAssistModules.tick(client);
-            AdvancedPvPModules.tick(client);
             UtilityAutomationModules.tick(client);
             ServerAutomationModules.tick(client);
             FreecamModules.tick(client);
