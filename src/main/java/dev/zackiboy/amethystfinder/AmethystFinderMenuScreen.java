@@ -462,6 +462,20 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> FullbrightModules.toggle(Minecraft.getInstance()), x, cursor, width,
                 (sx, sy, sw) -> sy);
 
+        cursor = addModuleRow("custom_sky", "Custom Sky", WorldVisualModules.isSkyEnabled(),
+                WorldVisualModules::toggleSky, x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Sky preset: " + WorldVisualModules.getSkyPresetName(),
+                            sx, sy, sw, WorldVisualModules::cycleSkyPreset);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("custom_lighting", "Custom Lighting", WorldVisualModules.isLightingEnabled(),
+                WorldVisualModules::toggleLighting, x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Lighting preset: " + WorldVisualModules.getLightingPresetName(),
+                            sx, sy, sw, WorldVisualModules::cycleLightingPreset);
+                    return sy + 26;
+                });
+
         addModuleRow("sound_finder", "Sound Finder",
                 SoundFinderConfig.isModuleEnabled(), SoundFinderConfig::toggleModuleEnabled,
                 x, cursor, width, (sx, sy, sw) -> {
