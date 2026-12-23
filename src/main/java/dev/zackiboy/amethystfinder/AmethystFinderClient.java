@@ -78,6 +78,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             UtilityAutomationModules.tick(client);
             ServerAutomationModules.tick(client);
             FreecamModules.tick(client);
+            FlyModules.tick(client);
+            BoatFlyModules.tick(client);
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
             ClientExtrasModules.tick(client);
@@ -92,7 +94,11 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     }
                 });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(ClientExtrasModules::restoreZoom);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            ClientExtrasModules.restoreZoom();
+            FlyModules.disable(client);
+            BoatFlyModules.disable();
+        });
     }
 
     private static void handleWorldChange(Level level) {
@@ -110,6 +116,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AutoCrystalModules.clearWorldState();
             AutoShieldBreaker.clearWorldState();
             FreecamModules.disable();
+            FlyModules.disable(Minecraft.getInstance());
+            BoatFlyModules.disable();
         }
     }
 }
