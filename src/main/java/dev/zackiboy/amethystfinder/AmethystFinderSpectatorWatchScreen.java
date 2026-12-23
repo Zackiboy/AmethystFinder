@@ -40,6 +40,14 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        try {
+            renderContent(graphics, mouseX, mouseY, partialTick);
+        } catch (Throwable error) {
+            AmethystFinderNavigator.showError(error);
+        }
+    }
+
+    private void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         graphics.drawCenteredString(this.font, "Nearby spectator entities already tracked by your client",
