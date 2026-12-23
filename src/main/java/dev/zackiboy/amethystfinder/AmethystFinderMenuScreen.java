@@ -28,7 +28,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             "Combat", "Misc", "Base Finding", "Render", "Client"
     };
     private static final int BLOCK_PAGE_SIZE = 6;
-    private static final int SOUND_PAGE_SIZE = 7;
+    private static final int SOUND_PAGE_SIZE = 6;
     private static final int[] BLOCK_COLOURS = {
             0xFFFF55CC, 0xFF55DDFF, 0xFF66E08A, 0xFFFFB454, 0xFFAA88FF, 0xFFFFFFFF
     };
@@ -149,7 +149,11 @@ public final class AmethystFinderMenuScreen extends Screen {
         cursor = addModuleRow("combat_hud", "Combat HUD",
                 AmethystFinderPvpToolkitScreen.isHudEnabled(),
                 AmethystFinderPvpToolkitScreen::toggleHud, x, cursor, width,
-                (sx, sy, sw) -> addInfoRow("INFO  Health, armour and attack cooldown overlay.", sx, sy, sw));
+                (sx, sy, sw) -> {
+                    addToggle("Show crosshair target", AmethystFinderPvpToolkitScreen.isShowTargetDetails(),
+                            sx, sy, sw, AmethystFinderPvpToolkitScreen::toggleTargetDetails);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("auto_totem", "Auto Totem", AutoTotem.isEnabled(),
                 () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()), x, cursor, width,
@@ -197,25 +201,28 @@ public final class AmethystFinderMenuScreen extends Screen {
                             sx, sy, sw / 2 - 4, AutoAnchorMacro::cycleActionDelayTicks);
                     addToggle("Auto switch items", AutoAnchorMacro.isAutoSwitchItems(),
                             sx + sw / 2 + 4, sy, sw / 2 - 4, AutoAnchorMacro::toggleAutoSwitchItems);
-                    addInfoRow("INFO  Uses the target mode selected in Auto Crystal.", sx, sy + 26, sw);
-                    return sy + 52;
+                    return sy + 26;
                 });
 
         cursor = addModuleRow("shield_breaker", "Auto Shield Breaker",
                 AutoShieldBreaker.isEnabled(), AutoShieldBreaker::toggleEnabled,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Switches to an axe for a nearby blocking player, then restores your slot.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> sy);
 
         cursor = addModuleRow("surround", "Surround", CombatModules.isSurroundEnabled(),
                 () -> CombatModules.setSurroundEnabled(!CombatModules.isSurroundEnabled()),
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Places support blocks around your feet when available.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Placement delay: " + CombatModules.getActionDelayTicks() + " ticks",
+                            sx, sy, sw, CombatModules::cycleActionDelayTicks);
+                    return sy + 26;
+                });
 
         addModuleRow("block_refill", "Block Refill", AutoRefill.isEnabled(),
                 () -> AutoRefill.setEnabled(!AutoRefill.isEnabled()),
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Refills supported building blocks from your inventory.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Refill when stack is at or below: " + AutoRefill.getThreshold(),
+                            sx, sy, sw, AutoRefill::cycleThreshold);
+                    return sy + 26;
+                });
     }
 
     private void initBases(int x, int y, int w, int step) {
@@ -224,30 +231,32 @@ public final class AmethystFinderMenuScreen extends Screen {
         cursor = addModuleRow("storage_esp", "Storage ESP",
                 BaseFinderModules.isStorageEspEnabled(), BaseFinderModules::toggleStorageEsp,
                 x, cursor, width, (sx, sy, sw) -> {
-                    addAction("Rescan loaded chunks", sx, sy, sw / 2 - 4,
+                    addAction("Rescan loaded chunks", sx, sy, sw,
                             BlockEspScanner::rescanLoadedChunks);
-                    addInfoRow("INFO  Highlights chests, barrels, hoppers and shulker boxes.", sx + sw / 2 + 4,
-                            sy, sw / 2 - 4);
-                    return sy + 26;
+                    return addIdFilterControls(sx, sy + 26, sw, BaseFinderModules.getStorageIds());
                 });
 
         cursor = addModuleRow("base_clues", "Base Clues ESP",
                 BaseFinderModules.isBaseCluesEnabled(), BaseFinderModules::toggleBaseClues,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Highlights beds, workstations, furnaces and anvils in loaded chunks.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) ->
+                        addIdFilterControls(sx, sy, sw, BaseFinderModules.getBaseClueIds()));
 
         cursor = addModuleRow("advanced_base_clues", "Advanced Base Clues",
                 BaseFinderModules.isAdvancedCluesEnabled(), BaseFinderModules::toggleAdvancedClues,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Highlights anchors, beacons, lodestones, conduits and portals.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) ->
+                        addIdFilterControls(sx, sy, sw, BaseFinderModules.getAdvancedClueIds()));
 
         cursor = addModuleRow("storage_hud", "Storage HUD",
                 BaseFinderModules.isHudEnabled(), BaseFinderModules::toggleHud,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Shows the nearest scanned storage coordinates and clue counts.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Show storage and clue counts", BaseFinderModules.isHudShowCounts(),
+                            sx, sy, sw / 2 - 4, BaseFinderModules::toggleHudShowCounts);
+                    addToggle("Show nearest coordinates", BaseFinderModules.isHudShowNearest(),
+                            sx + sw / 2 + 4, sy, sw / 2 - 4, BaseFinderModules::toggleHudShowNearest);
+                    addAction("HUD refresh: " + BaseFinderModules.getHudRefreshTicks() + " ticks",
+                            sx, sy + 26, sw, BaseFinderModules::cycleHudRefreshTicks);
+                    return sy + 52;
+                });
 
         cursor = addModuleRow("sus_chunk", "Sus Chunk Finder",
                 SusChunkFinderConfig.isEnabled(),
@@ -283,7 +292,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                             () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
                     addAction("Clear sound markers", sx + sw / 2 + 4, sy, sw / 2 - 4,
                             SoundFinderTracker::clear);
-                    return sy + 26;
+                    return addSoundFilterControls(sx, sy + 26, sw);
                 });
     }
 
@@ -293,33 +302,44 @@ public final class AmethystFinderMenuScreen extends Screen {
         cursor = addModuleRow("auto_sprint", "Auto Sprint",
                 CombatAssistModules.isAutoSprintEnabled(),
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()),
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Automatically sprints while moving forward.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Only sprint while grounded", CombatAssistModules.isSprintOnlyOnGround(),
+                            sx, sy, sw, CombatAssistModules::toggleSprintOnlyOnGround);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("auto_firework", "Auto Firework",
                 UtilityAutomationModules.isAutoFireworkEnabled(),
                 UtilityAutomationModules::toggleAutoFirework, x, cursor, width,
-                (sx, sy, sw) -> addInfoRow(
-                        "INFO  Uses a hotbar firework while elytra-flying, with a cooldown.",
-                        sx, sy, sw));
+                (sx, sy, sw) -> {
+                    addAction("Firework cooldown: " + UtilityAutomationModules.getFireworkCooldownTicks() + " ticks",
+                            sx, sy, sw, UtilityAutomationModules::cycleFireworkCooldownTicks);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("zoom", "Zoom", ClientExtrasModules.isZoomEnabled(),
                 () -> ClientExtrasModules.toggleZoom(Minecraft.getInstance()),
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Temporarily narrows the field of view; toggle again to restore it.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Zoom field of view: " + ClientExtrasModules.getZoomFov(),
+                            sx, sy, sw, ClientExtrasModules::cycleZoomFov);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("auto_mine", "Auto Mine",
                 UtilityAutomationModules.isAutoMineEnabled(), UtilityAutomationModules::toggleAutoMine,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Continuously mines the block under your crosshair while enabled.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Mining update interval: " + UtilityAutomationModules.getMineIntervalTicks() + " ticks",
+                            sx, sy, sw, UtilityAutomationModules::cycleMineIntervalTicks);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("auto_tool", "Auto Tool",
                 UtilityAutomationModules.isAutoToolEnabled(), UtilityAutomationModules::toggleAutoTool,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Selects the fastest suitable tool from your hotbar.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Prefer the correct tool for drops", UtilityAutomationModules.isPreferCorrectTool(),
+                            sx, sy, sw, UtilityAutomationModules::togglePreferCorrectTool);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("auto_eat", "Auto Eat",
                 UtilityAutomationModules.isAutoEatEnabled(), UtilityAutomationModules::toggleAutoEat,
@@ -331,9 +351,11 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         addModuleRow("auto_tpa", "Auto TPA to crosshair player",
                 ServerAutomationModules.isAutoTpaEnabled(), ServerAutomationModules::toggleAutoTpa,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Sends the server's standard /tpa command when aiming at a player.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Request cooldown: " + ServerAutomationModules.getCooldownTicks() + " ticks",
+                            sx, sy, sw, ServerAutomationModules::cycleCooldownTicks);
+                    return sy + 26;
+                });
     }
 
     private void initRender(int x, int y, int w, int step) {
@@ -357,9 +379,11 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("mob_esp", "Mob ESP",
                 ReconModules.isMobEspEnabled(), ReconModules::toggleMobEsp,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Uses the current ESP box colour for visible mobs.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Show mob name labels", ReconModules.areMobLabelsEnabled(),
+                            sx, sy, sw, ReconModules::toggleMobLabels);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("amethyst_scanner", "Amethyst Scanner",
                 AmethystFinderConfig.isEnabled(),
@@ -385,9 +409,11 @@ public final class AmethystFinderMenuScreen extends Screen {
         cursor = addModuleRow("surface_markers", "Surface Markers",
                 AmethystFinderConfig.areMarkersVisible(),
                 () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()),
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Displays the surface marker for discovered amethyst clusters.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Marker size: " + AmethystFinderConfig.getMarkerRadius() + " blocks",
+                            sx, sy, sw, AmethystFinderConfig::cycleMarkerRadius);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("block_esp", "Block ESP",
                 BlockEspConfig.isModuleEnabled(), BlockEspConfig::toggleModuleEnabled,
@@ -441,11 +467,60 @@ public final class AmethystFinderMenuScreen extends Screen {
         }
 
         int navY = y + 3 * 24;
-        addAction("Block page " + (page + 1) + "/" + pages,
-                x, navY, cellWidth, () -> navigatePages(category, page, soundPage));
-        addAction("Next page",
-                x + cellWidth + 8, navY, cellWidth,
+        addAction("Previous page", x, navY, cellWidth,
+                () -> navigatePages(category, Math.max(0, page - 1), soundPage));
+        addAction("Next page", x + cellWidth + 8, navY, cellWidth,
                 () -> navigatePages(category, Math.min(pages - 1, page + 1), soundPage));
+        return navY + 26;
+    }
+
+    private int addIdFilterControls(int x, int y, int width, List<String> ids) {
+        int pages = Math.max(1, (ids.size() + BLOCK_PAGE_SIZE - 1) / BLOCK_PAGE_SIZE);
+        int page = Math.min(blockPage, pages - 1);
+        int start = page * BLOCK_PAGE_SIZE;
+        int end = Math.min(start + BLOCK_PAGE_SIZE, ids.size());
+        int cellWidth = Math.max(1, (width - 8) / 2);
+        for (int i = start; i < end; i++) {
+            String id = ids.get(i);
+            String label = id.substring(id.indexOf(':') + 1).replace('_', ' ');
+            int local = i - start;
+            addToggle(label, BlockEspConfig.isEnabled(id),
+                    x + (local % 2) * (cellWidth + 8), y + (local / 2) * 24,
+                    cellWidth, () -> {
+                        BlockEspConfig.setEnabled(id, !BlockEspConfig.isEnabled(id));
+                        BlockEspScanner.rescanLoadedChunks();
+                    });
+        }
+        int rows = (end - start + 1) / 2;
+        int navY = y + rows * 24;
+        addAction("Previous page", x, navY, cellWidth,
+                () -> navigatePages(category, Math.max(0, page - 1), soundPage));
+        addAction("Next page", x + cellWidth + 8, navY, cellWidth,
+                () -> navigatePages(category, Math.min(pages - 1, page + 1), soundPage));
+        return navY + 26;
+    }
+
+    private int addSoundFilterControls(int x, int y, int width) {
+        List<String> ids = SoundFinderConfig.getSoundIds();
+        int pages = Math.max(1, (ids.size() + SOUND_PAGE_SIZE - 1) / SOUND_PAGE_SIZE);
+        int page = Math.min(soundPage, pages - 1);
+        int start = page * SOUND_PAGE_SIZE;
+        int end = Math.min(start + SOUND_PAGE_SIZE, ids.size());
+        int cellWidth = Math.max(1, (width - 8) / 2);
+        for (int i = start; i < end; i++) {
+            String id = ids.get(i);
+            String label = id.substring(id.indexOf(':') + 1).replace('_', ' ');
+            int local = i - start;
+            addToggle(label, SoundFinderConfig.isEnabled(id),
+                    x + (local % 2) * (cellWidth + 8), y + (local / 2) * 24,
+                    cellWidth, () -> SoundFinderConfig.setEnabled(id, !SoundFinderConfig.isEnabled(id)));
+        }
+        int rows = (end - start + 1) / 2;
+        int navY = y + rows * 24;
+        addAction("Previous sounds", x, navY, cellWidth,
+                () -> navigatePages(category, blockPage, Math.max(0, page - 1)));
+        addAction("Next sounds", x + cellWidth + 8, navY, cellWidth,
+                () -> navigatePages(category, blockPage, Math.min(pages - 1, page + 1)));
         return navY + 26;
     }
 
@@ -471,9 +546,11 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("name_protect", "Name Protect (local UI)",
                 ReconModules.isNameProtectEnabled(), ReconModules::toggleNameProtect,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Changes only local mod overlays; it does not hide your server username.",
-                        sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Your local label: " + ReconModules.getSelfLabel(),
+                            sx, sy, sw, ReconModules::cycleSelfLabel);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("freecam", "Freecam", FreecamModules.isEnabled(),
                 () -> FreecamModules.toggle(Minecraft.getInstance()),
@@ -501,23 +578,35 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         cursor = addModuleRow("coordinates_hud", "Coordinates HUD",
                 ClientExtrasModules.isCoordinatesHudEnabled(), ClientExtrasModules::toggleCoordinatesHud,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Shows your current coordinates and facing direction.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Show compass direction", ClientExtrasModules.isCoordinatesShowFacing(),
+                            sx, sy, sw, ClientExtrasModules::toggleCoordinatesShowFacing);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("armour_hud", "Armour HUD",
                 ClientExtrasModules.isArmourHudEnabled(), ClientExtrasModules::toggleArmourHud,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Shows equipped armour and durability.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Show empty armour slots", ClientExtrasModules.isShowEmptyArmourSlots(),
+                            sx, sy, sw, ClientExtrasModules::toggleShowEmptyArmourSlots);
+                    return sy + 26;
+                });
 
         cursor = addModuleRow("totem_counter", "Totem Counter",
                 ClientExtrasModules.isTotemCounterEnabled(), ClientExtrasModules::toggleTotemCounter,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Displays the number of totems available in your inventory.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addToggle("Include offhand totem", ClientExtrasModules.isTotemCounterIncludeOffhand(),
+                            sx, sy, sw, ClientExtrasModules::toggleTotemCounterIncludeOffhand);
+                    return sy + 26;
+                });
 
         addModuleRow("threat_counter", "Threat Counter",
                 ClientExtrasModules.isThreatCounterEnabled(), ClientExtrasModules::toggleThreatCounter,
-                x, cursor, width, (sx, sy, sw) -> addInfoRow(
-                        "INFO  Counts nearby hostile mobs already tracked by your client.", sx, sy, sw));
+                x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Detection range: " + ClientExtrasModules.getThreatRange() + " blocks",
+                            sx, sy, sw, ClientExtrasModules::cycleThreatRange);
+                    return sy + 26;
+                });
     }
 
     private void initMovement(int x, int y, int w, int step) {
@@ -733,12 +822,6 @@ public final class AmethystFinderMenuScreen extends Screen {
             }
         }
         return nextY;
-    }
-
-    private int addInfoRow(String label, int x, int y, int width) {
-        addTextButton(Button.builder(Component.literal(label), button -> { })
-                .bounds(x, y, width, 22).build());
-        return y + 26;
     }
 
     private void addToggle(String label, boolean enabled, int x, int y, int width, Runnable action) {
