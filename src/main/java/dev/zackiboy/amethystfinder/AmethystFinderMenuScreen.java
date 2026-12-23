@@ -26,7 +26,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int totalWidth = buttonWidth * 2 + gap;
         int left = this.width / 2 - totalWidth / 2;
         int right = left + buttonWidth + gap;
-        int top = Math.max(76, (this.height - 164) / 2);
+        int top = Math.max(68, (this.height - 196) / 2);
         int step = 32;
 
         addModuleButton("Amethyst Finder", left, top, buttonWidth,
@@ -45,6 +45,8 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> Minecraft.getInstance().setScreen(new AmethystFinderSpectatorWatchScreen()));
         addModuleButton("Help and Controls", right, top + step * 3, buttonWidth,
                 () -> Minecraft.getInstance().setScreen(new AmethystFinderHelpScreen()));
+        addModuleButton("PvP Utilities", left, top + step * 4, buttonWidth,
+                () -> Minecraft.getInstance().setScreen(new AmethystFinderCombatModulesScreen()));
 
         addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> Minecraft.getInstance().setScreen(parent))
@@ -58,12 +60,12 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
         int panelLeft = this.width / 2 - 215;
         int panelRight = this.width / 2 + 215;
         int panelTop = 58;
         int panelBottom = this.height - 39;
-        graphics.fill(panelLeft, panelTop, panelRight, panelBottom, 0xD9111726);
+        graphics.fill(panelLeft, panelTop, panelRight, panelBottom, 0x55111726);
         graphics.fill(panelLeft, panelTop, panelRight, panelTop + 2, 0xFFFF55CC);
         graphics.drawCenteredString(this.font, "AMETHYST FINDER", this.width / 2, 20, 0xFFFF70D2);
         graphics.drawCenteredString(this.font,
@@ -71,9 +73,11 @@ public final class AmethystFinderMenuScreen extends Screen {
                 this.width / 2, 39, 0xFFB9C6D8);
         graphics.drawCenteredString(this.font,
                 "Amethyst: " + (AmethystFinderConfig.isEnabled() ? "ON" : "OFF")
-                        + "     Sound filters: " + SoundFinderConfig.getEnabledCount()
-                        + "     PvP HUD: " + (AmethystFinderPvpToolkitScreen.isHudEnabled() ? "ON" : "OFF"),
-                this.width / 2, this.height - 51, 0xFFD5DCE8);
-        super.render(graphics, mouseX, mouseY, partialTick);
+                        + "    Sound filters: " + SoundFinderConfig.getEnabledCount(),
+                this.width / 2, this.height - 63, 0xFFD5DCE8);
+        graphics.drawCenteredString(this.font,
+                "PvP HUD: " + (AmethystFinderPvpToolkitScreen.isHudEnabled() ? "ON" : "OFF")
+                        + "    Auto Totem: " + (AutoTotem.isEnabled() ? "ON" : "OFF"),
+                this.width / 2, this.height - 50, 0xFFD5DCE8);
     }
 }

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -22,7 +23,11 @@ public final class AmethystFinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         AmethystFinderRenderer.register();
-        Minecraft.getInstance().getSoundManager().addListener(SoundFinderTracker::onSoundPlayed);
+        // The sound manager is not ready during the Fabric client entrypoint.
+        // Register the listener only after Minecraft has completed startup.
+        ClientLifecycleEvents.CLIENT_STARTED.register(
+                client -> client.getSoundManager().addListener(SoundFinderTracker::onSoundPlayed));
+
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("amethystfinder", "general"));
         KeyMapping openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -51,6 +56,10 @@ public final class AmethystFinderClient implements ClientModInitializer {
             BlockEspScanner.tick();
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
+            AutoTotem.tick(client);
+            CombatModules.tick(client);
+            AutoRefill.tick(client);
+            AntiSpectatorMonitor.tick(client);
         });
 
         HudElementRegistry.addLast(
@@ -95,6 +104,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             BlockEspScanner.clear();
             AmethystChunkScanner.clear();
             SoundFinderTracker.clear();
+            CombatModules.clearWorldState();
+            AntiSpectatorMonitor.clearWorldState();
             AmethystFinderRenderer.resetWorldState();
         }
     }
