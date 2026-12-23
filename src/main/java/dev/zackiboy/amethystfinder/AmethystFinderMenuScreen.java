@@ -747,6 +747,13 @@ public final class AmethystFinderMenuScreen extends Screen {
         int x = 140;
         int y = 84;
         g.drawString(this.font, "Current theme: " + t.name(), x, y, t.accent());
+        g.drawString(this.font, "Minimap: " + onOff(AmethystFinderUiConfig.isMinimapEnabled()), x, y + 24, t.text());
+        g.drawString(this.font, "Player dots: " + onOff(AmethystFinderUiConfig.isMinimapShowEntities()),
+                x, y + 44, t.text());
+        g.drawString(this.font, "ClickGUI theme and map options are saved automatically.",
+                x, y + 68, t.muted());
+    }
+
     private void renderGear(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
@@ -788,6 +795,8 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Scanner markers use client-loaded chunks and client-received sounds only.",
                 x, y + 98, t.muted());
     }
+
+    private static String onOff(boolean value) { return value ? "ON" : "OFF"; }
 
     private record BlockEntry(Block block, String id) {}
 
