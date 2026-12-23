@@ -81,7 +81,7 @@ public final class TargetHunterModules {
         if (client == null || client.player == null) return "Unavailable";
         var player = client.player;
         if (player.isFallFlying() || player.isInWater() || player.isPassenger()
-                || player.isClimbing() || player.isInLava()) return "Not ready";
+               ) return "Not ready";
         if (!player.onGround() && player.getDeltaMovement().y < -0.08) return "Falling — crit window";
         if (player.onGround()) return "Jump, then time the fall";
         return "Wait for downward movement";
