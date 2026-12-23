@@ -120,7 +120,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
             case "Render" -> 7;
-            case "Combat" -> 8;
+            case "Combat" -> 6;
             case "Misc" -> 10;
             default -> 3;
         };
@@ -193,28 +193,6 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, cursor, width, (sx, sy, sw) -> {
                     addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
                             sx, sy, sw, CombatAssistModules::cycleRadarRange);
-                    return sy + 26;
-                });
-
-        cursor = addModuleRow("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled(),
-                AutoCrystalModules::toggleEnabled, x, cursor, width,
-                (sx, sy, sw) -> {
-                    addAction("Targets: " + AutoCrystalModules.getTargetMode().label(),
-                            sx, sy, sw / 2 - 4, AutoCrystalModules::cycleTargetMode);
-                    addAction("Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks",
-                            sx + sw / 2 + 4, sy, sw / 2 - 4, AutoCrystalModules::cycleActionDelayTicks);
-                    addToggle("Auto switch items", AutoCrystalModules.isAutoSwitchItems(),
-                            sx, sy + 26, sw, AutoCrystalModules::toggleAutoSwitchItems);
-                    return sy + 52;
-                });
-
-        cursor = addModuleRow("auto_anchor", "Auto Anchor", AutoAnchorMacro.isEnabled(),
-                AutoAnchorMacro::toggleEnabled, x, cursor, width,
-                (sx, sy, sw) -> {
-                    addAction("Action delay: " + AutoAnchorMacro.getActionDelayTicks() + " ticks",
-                            sx, sy, sw / 2 - 4, AutoAnchorMacro::cycleActionDelayTicks);
-                    addToggle("Auto switch items", AutoAnchorMacro.isAutoSwitchItems(),
-                            sx + sw / 2 + 4, sy, sw / 2 - 4, AutoAnchorMacro::toggleAutoSwitchItems);
                     return sy + 26;
                 });
 
