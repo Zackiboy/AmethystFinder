@@ -453,10 +453,8 @@ public final class AmethystFinderMenuScreen extends Screen {
         // A single content surface with two clean module columns, matching the compact
         // category-panel layout in the Krypton reference without copying its artwork.
         fillRoundedRect(graphics, 20, 108, right - 6, bottom - 38, 0xFF121722, 7);
-        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT) + "  /  MODULES",
+        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT) + "  /  MODULES & SETTINGS",
                 30, 115, theme.accentSecondary());
-        graphics.drawString(this.font, "CLICK TO TOGGLE  ·  SETTINGS",
-                30, 115, theme.muted());
 
         switch (category) {
             case "Blocks" -> renderBlocks(graphics, theme);
@@ -486,7 +484,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             boolean hovered = mouseX >= x && mouseX < x + width
                     && mouseY >= y && mouseY < y + height;
             boolean tab = y >= 54 && y < 104;
-            boolean footer = y >= this.height - 64;
+            boolean footer = raw.equals("Previous") || raw.equals("Next") || raw.startsWith("Close");
             boolean selectedTab = tab && raw.equals(category);
             boolean enabled = raw.endsWith(": ON") || raw.equals("ON");
             boolean disabled = raw.endsWith(": OFF") || raw.equals("OFF");
@@ -500,9 +498,16 @@ public final class AmethystFinderMenuScreen extends Screen {
                     fillRoundedRect(graphics, x + 5, y + 4, x + 8, y + height - 4,
                             theme.accent(), 2);
                 }
-                int textWidth = this.font.width(raw);
+                String tabText = raw;
+                while (!tabText.isEmpty() && this.font.width(tabText) > width - 12) {
+                    tabText = tabText.substring(0, tabText.length() - 1);
+                }
+                if (!tabText.equals(raw) && !tabText.isEmpty()) {
+                    tabText = tabText.substring(0, Math.max(0, tabText.length() - 1)) + "…";
+                }
+                int textWidth = this.font.width(tabText);
                 int textX = x + Math.max(5, (width - textWidth) / 2);
-                graphics.drawString(this.font, raw, textX, y + 6,
+                graphics.drawString(this.font, tabText, textX, y + 6,
                         selectedTab ? theme.accentSecondary() : 0xFFD4DAE5);
                 continue;
             }
@@ -515,7 +520,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 continue;
             }
 
-            if (y < 126 || y + height > this.height - 48) continue;
+            if (y < 126 || y + height > this.height - 38) continue;
             int rowFill = hovered ? 0xFF293246 : 0xFF1B222E;
             fillRoundedRect(graphics, x, y, x + width, y + height, rowFill, 5);
 
@@ -771,7 +776,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxLabelWidth = Math.max(16, labelRight - labelX);
 
         g.drawString(this.font, "PAGE " + (page + 1) + " / " + pages
-                + "   ENABLED " + BlockEspConfig.enabledBlocks().size(), x, 78, t.accentSecondary());
+                + "   ENABLED " + BlockEspConfig.enabledBlocks().size(), x, 115, t.accentSecondary());
 
         for (int i = start; i < end; i++) {
             BlockEntry entry = ALL_BLOCKS.get(i);
@@ -827,8 +832,8 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     private void renderGear(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
-        int x = 140;
-        int y = 82;
+        int x = 32;
+        int y = 142;
         Player player = client.player;
         if (player == null) {
             g.drawString(this.font, "Join a world to inspect equipped gear.", x, y, t.muted());
