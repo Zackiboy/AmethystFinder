@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.Block;
  */
 public final class AmethystFinderMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
-            "Home", "Combat", "Bases", "Movement", "Utility", "Recon", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
+            "Combat", "Misc", "Base Finding", "Render", "Client"
     };
     private static final int BLOCK_PAGE_SIZE = 7;
     private static final int SOUND_PAGE_SIZE = 7;
@@ -39,11 +39,11 @@ public final class AmethystFinderMenuScreen extends Screen {
     private final Map<Button, String> buttonLabels = new IdentityHashMap<>();
 
     public AmethystFinderMenuScreen() {
-        this(null, "Home", 0, 0);
+        this(null, "Combat", 0, 0);
     }
 
     public AmethystFinderMenuScreen(Screen parent) {
-        this(parent, "Home", 0, 0);
+        this(parent, "Combat", 0, 0);
     }
 
     private AmethystFinderMenuScreen(Screen parent, String category, int blockPage, int soundPage) {
@@ -80,49 +80,38 @@ public final class AmethystFinderMenuScreen extends Screen {
     @Override
     protected void init() {
         buttonLabels.clear();
-        int tabColumns = 6;
-        int tabGap = 6;
+
+        // Five compact category tabs in one horizontal row.
+        int tabColumns = CATEGORIES.length;
+        int tabGap = 8;
         int tabWidth = Math.max(1, (this.width - 40 - (tabColumns - 1) * tabGap) / tabColumns);
         for (int i = 0; i < CATEGORIES.length; i++) {
             String item = CATEGORIES[i];
-            int col = i % tabColumns;
-            int row = i / tabColumns;
-            int tabX = 20 + col * (tabWidth + tabGap);
-            int tabY = 56 + row * 23;
-            addTextButton(Button.builder(Component.literal(item),
-                    button -> switchTo(item))
-                    .bounds(tabX, tabY, tabWidth, 20).build());
+            int tabX = 20 + i * (tabWidth + tabGap);
+            addTextButton(Button.builder(Component.literal(item), button -> switchTo(item))
+                    .bounds(tabX, 42, tabWidth, 22).build());
         }
 
-        int contentX = 24;
-        int contentWidth = Math.max(1, this.width - 48);
-        int rowY = 128;
+        int contentX = 26;
+        int contentWidth = Math.max(1, this.width - 52);
+        int rowY = 98;
         int maxRows = switch (category) {
-            case "Bases" -> 7;
-            case "Combat" -> 6;
-            case "World", "Visuals" -> 5;
-            case "Home", "Utility" -> 3;
-            case "Settings" -> 2;
+            case "Base Finding" -> 7;
+            case "Render" -> 5;
+            case "Combat", "Misc" -> 4;
             default -> 3;
         };
-        int rowStep = Math.max(22, Math.min(32,
+        int rowStep = Math.max(23, Math.min(32,
                 (this.height - rowY - 68) / Math.max(1, maxRows - 1)));
-        int halfWidth = Math.max(1, (contentWidth - 12) / 2);
+        int halfWidth = Math.max(1, (contentWidth - 16) / 2);
 
         switch (category) {
-            case "Home" -> initHome(contentX, rowY, halfWidth, rowStep);
             case "Combat" -> initCombat(contentX, rowY, halfWidth, rowStep);
-            case "Bases" -> initBases(contentX, rowY, halfWidth, rowStep);
-            case "Movement" -> initMovement(contentX, rowY, halfWidth, rowStep);
-            case "Utility" -> initUtility(contentX, rowY, halfWidth, rowStep);
-            case "Recon" -> initRecon(contentX, rowY, halfWidth, rowStep);
-            case "World" -> initWorld(contentX, rowY, halfWidth, rowStep);
-            case "Blocks" -> initBlocks(contentX, rowY, contentWidth);
-            case "Sounds" -> initSounds(contentX, rowY, contentWidth);
-            case "Visuals" -> initVisuals(contentX, rowY, halfWidth, rowStep);
-            case "Gear" -> { }
-            case "Settings" -> initSettings(contentX, rowY, halfWidth, rowStep);
-            default -> initHome(contentX, rowY, halfWidth, rowStep);
+            case "Misc" -> initMisc(contentX, rowY, halfWidth, rowStep);
+            case "Base Finding" -> initBases(contentX, rowY, halfWidth, rowStep);
+            case "Render" -> initRender(contentX, rowY, halfWidth, rowStep);
+            case "Client" -> initClient(contentX, rowY, halfWidth, rowStep);
+            default -> initCombat(contentX, rowY, halfWidth, rowStep);
         }
 
         addTextButton(Button.builder(Component.literal("Close  [ESC]"),
@@ -148,26 +137,19 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void initCombat(int x, int y, int w, int step) {
         addToggle("Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled(), x, y, w,
                 AmethystFinderPvpToolkitScreen::toggleHud);
-        addToggle("Auto Totem", AutoTotem.isEnabled(), x + w + 12, y, w,
+        addToggle("Auto Totem", AutoTotem.isEnabled(), x + w + 16, y, w,
                 () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()));
-        addAction("Totem threshold: " + AutoTotem.getThreshold() + " HP", x, y + step, w,
-                AutoTotem::cycleThreshold);
-        addToggle("Surround", CombatModules.isSurroundEnabled(), x + w + 12, y + step, w,
-                () -> CombatModules.setSurroundEnabled(!CombatModules.isSurroundEnabled()));
-        addToggle("Block Refill", AutoRefill.isEnabled(), x, y + step * 2, w,
-                () -> AutoRefill.setEnabled(!AutoRefill.isEnabled()));
-        addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(), x + w + 12, y + step * 2, w,
-                AntiSpectatorMonitor::toggleAlerts);
+        addAction("Totem threshold: " + AutoTotem.getThreshold() + " HP",
+                x, y + step, w, AutoTotem::cycleThreshold);
+        addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(),
+                x + w + 16, y + step, w, AntiSpectatorMonitor::toggleAlerts);
         addAction("Spectator radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
-                x, y + step * 3, w, AntiSpectatorMonitor::cycleRadius);
-        addToggle("Auto Sprint", CombatAssistModules.isAutoSprintEnabled(),
-                x + w + 12, y + step * 3, w,
-                () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
+                x, y + step * 2, w, AntiSpectatorMonitor::cycleRadius);
         addToggle("Player Radar", CombatAssistModules.isPlayerRadarEnabled(),
-                x + w + 12, y + step * 4, w,
+                x + w + 16, y + step * 2, w,
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
         addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
-                x, y + step * 5, w, CombatAssistModules::cycleRadarRange);
+                x, y + step * 3, w, CombatAssistModules::cycleRadarRange);
     }
 
     private void initBases(int x, int y, int w, int step) {
@@ -200,6 +182,64 @@ public final class AmethystFinderMenuScreen extends Screen {
                 SusChunkFinderConfig::toggleEnderChests);
         addAction("Sus marker colour", x + w + 12, y + step * 6, w,
                 SusChunkFinderConfig::cycleMarkerColour);
+    }
+
+    private void initMisc(int x, int y, int w, int step) {
+        addToggle("Auto Sprint", CombatAssistModules.isAutoSprintEnabled(), x, y, w,
+                () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
+        addToggle("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled(),
+                x + w + 16, y, w, UtilityAutomationModules::toggleAutoFirework);
+        addToggle("Zoom", ClientExtrasModules.isZoomEnabled(),
+                x, y + step, w, () -> ClientExtrasModules.toggleZoom(Minecraft.getInstance()));
+        addToggle("Auto Mine", UtilityAutomationModules.isAutoMineEnabled(),
+                x + w + 16, y + step, w, UtilityAutomationModules::toggleAutoMine);
+        addToggle("Auto Tool", UtilityAutomationModules.isAutoToolEnabled(),
+                x, y + step * 2, w, UtilityAutomationModules::toggleAutoTool);
+        addToggle("Auto Eat", UtilityAutomationModules.isAutoEatEnabled(),
+                x + w + 16, y + step * 2, w, UtilityAutomationModules::toggleAutoEat);
+        addAction("Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
+                x, y + step * 3, w, UtilityAutomationModules::cycleEatAtHunger);
+        addToggle("Auto TPA to crosshair player", ServerAutomationModules.isAutoTpaEnabled(),
+                x + w + 16, y + step * 3, w, ServerAutomationModules::toggleAutoTpa);
+    }
+
+    private void initRender(int x, int y, int w, int step) {
+        addToggle("Player ESP", ReconModules.isPlayerEspEnabled(), x, y, w,
+                ReconModules::togglePlayerEsp);
+        addToggle("Player Tracers", ReconModules.isTracersEnabled(),
+                x + w + 16, y, w, ReconModules::toggleTracers);
+        addToggle("Amethyst scanning", AmethystFinderConfig.isEnabled(),
+                x, y + step, w, () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
+        addToggle("Surface markers", AmethystFinderConfig.areMarkersVisible(),
+                x + w + 16, y + step, w,
+                () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()));
+        addToggle("Fully grown clusters", AmethystFinderConfig.isFullyGrownEnabled(),
+                x, y + step * 2, w, AmethystFinderConfig::toggleFullyGrown);
+        addToggle("Large buds", AmethystFinderConfig.isLargeBudEnabled(),
+                x + w + 16, y + step * 2, w, AmethystFinderConfig::toggleLargeBud);
+        addToggle("Medium buds", AmethystFinderConfig.isMediumBudEnabled(),
+                x, y + step * 3, w, AmethystFinderConfig::toggleMediumBud);
+        addToggle("Small buds", AmethystFinderConfig.isSmallBudEnabled(),
+                x + w + 16, y + step * 3, w, AmethystFinderConfig::toggleSmallBud);
+        addAction("Amethyst marker colour", x, y + step * 4, w,
+                AmethystFinderConfig::cycleMarkerColor);
+        addAction("Block ESP colour preset", x + w + 16, y + step * 4, w,
+                this::cycleEnabledBlockColours);
+    }
+
+    private void initClient(int x, int y, int w, int step) {
+        addToggle("Shadow Client enabled", AmethystFinderConfig.isEnabled(),
+                x, y, w, () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
+        addAction("Colour theme: " + AmethystFinderUiConfig.theme().name(),
+                x + w + 16, y, w, AmethystFinderUiConfig::cycleTheme);
+        addToggle("Minimap", AmethystFinderUiConfig.isMinimapEnabled(),
+                x, y + step, w, AmethystFinderUiConfig::toggleMinimap);
+        addToggle("Minimap player dots", AmethystFinderUiConfig.isMinimapShowEntities(),
+                x + w + 16, y + step, w, AmethystFinderUiConfig::toggleMinimapShowEntities);
+        addToggle("Name Protect (local UI)", ReconModules.isNameProtectEnabled(),
+                x, y + step * 2, w, ReconModules::toggleNameProtect);
+        addAction("Save current coordinates", x + w + 16, y + step * 2, w,
+                () -> ReconModules.saveWaypoint(Minecraft.getInstance()));
     }
 
     private void initMovement(int x, int y, int w, int step) {
@@ -435,37 +475,18 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void renderClickGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
 
-        graphics.fill(0, 0, this.width, this.height, 0xB8000000);
-        int left = 14;
-        int top = 12;
-        int right = this.width - 14;
-        int bottom = this.height - 12;
-
-        fillRoundedRect(graphics, left, top, right, bottom, 0xF00D1018, 10);
-        fillRoundedRect(graphics, left + 2, top + 2, right - 2, 46, 0xFF171C27, 8);
-        fillRoundedRect(graphics, 24, 22, 30, 38, theme.accent(), 4);
-        graphics.drawString(this.font, "S", 33, 33, 0xFF0D1018);
-        graphics.drawString(this.font, "SHADOW CLIENT", 64, 21, 0xFFF4F6FC);
-        graphics.drawString(this.font, "FABRIC  /  1.21.11", 64, 34, 0xFF8994A8);
+        // Intentionally draw no screen-sized dimmer and no menu/content panels:
+        // the Minecraft world remains visible behind the floating controls.
+        graphics.drawString(this.font, "SHADOW CLIENT", 22, 12, 0xFFF4F6FC);
+        graphics.drawString(this.font, "FABRIC  /  1.21.11", 22, 25, 0xFF8994A8);
         graphics.drawString(this.font, category.toUpperCase(Locale.ROOT),
-                right - this.font.width(category.toUpperCase(Locale.ROOT)) - 20, 27, theme.accent());
-
-        // A single content surface with two clean module columns, matching the compact
-        // category-panel layout in the Krypton reference without copying its artwork.
-        fillRoundedRect(graphics, 20, 108, right - 6, bottom - 38, 0xFF121722, 7);
-        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT) + "  /  MODULES & SETTINGS",
-                30, 115, theme.accentSecondary());
-
-        switch (category) {
-            case "Blocks" -> renderBlocks(graphics, theme);
-            case "Sounds" -> renderSounds(graphics, theme);
-            case "Gear" -> renderGear(graphics, theme);
-            default -> { }
-        }
+                this.width - this.font.width(category.toUpperCase(Locale.ROOT)) - 22, 17,
+                theme.accent());
+        graphics.fill(20, 72, this.width - 20, 73, 0x557F8DA6);
+        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT) + "  /  MODULES",
+                26, 80, theme.accentSecondary());
 
         graphics.drawString(this.font, "RIGHT SHIFT  MENU", 24, this.height - 27, 0xFF929BAC);
-        graphics.drawString(this.font, "ESC  CLOSE", right - 92, this.height - 27, 0xFF929BAC);
-
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTextOnlyControls(graphics, mouseX, mouseY, theme);
     }
@@ -483,7 +504,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             String raw = buttonLabels.getOrDefault(button, "");
             boolean hovered = mouseX >= x && mouseX < x + width
                     && mouseY >= y && mouseY < y + height;
-            boolean tab = y >= 54 && y < 104;
+            boolean tab = y >= 40 && y < 70;
             boolean footer = raw.equals("Previous") || raw.equals("Next") || raw.startsWith("Close");
             boolean selectedTab = tab && raw.equals(category);
             boolean enabled = raw.endsWith(": ON") || raw.equals("ON");
@@ -492,12 +513,6 @@ public final class AmethystFinderMenuScreen extends Screen {
 
             if (x < 12 || x + width > this.width - 12) continue;
             if (tab) {
-                int fill = selectedTab ? 0xFF263D62 : hovered ? 0xFF242B38 : 0xFF1A202B;
-                fillRoundedRect(graphics, x, y, x + width, y + height, fill, 5);
-                if (selectedTab) {
-                    fillRoundedRect(graphics, x + 5, y + 4, x + 8, y + height - 4,
-                            theme.accent(), 2);
-                }
                 String tabText = raw;
                 while (!tabText.isEmpty() && this.font.width(tabText) > width - 12) {
                     tabText = tabText.substring(0, tabText.length() - 1);
@@ -508,21 +523,29 @@ public final class AmethystFinderMenuScreen extends Screen {
                 int textWidth = this.font.width(tabText);
                 int textX = x + Math.max(5, (width - textWidth) / 2);
                 graphics.drawString(this.font, tabText, textX, y + 6,
-                        selectedTab ? theme.accentSecondary() : 0xFFD4DAE5);
+                        selectedTab ? theme.accent() : hovered ? theme.text() : 0xFFD4DAE5);
+                if (selectedTab) {
+                    graphics.fill(x + 8, y + height - 2, x + width - 8, y + height,
+                            theme.accent());
+                } else if (hovered) {
+                    graphics.fill(x + 8, y + height - 1, x + width - 8, y + height,
+                            0x668F9BB0);
+                }
                 continue;
             }
 
             if (footer) {
-                if (y < this.height - 64 || y + height > this.height - 8) continue;
-                if (hovered) fillRoundedRect(graphics, x, y, x + width, y + height, 0xFF242B38, 4);
                 graphics.drawString(this.font, raw, x + 7, y + (height - 8) / 2,
                         raw.startsWith("Close") ? 0xFFFF9AA8 : theme.muted());
                 continue;
             }
 
-            if (y < 126 || y + height > this.height - 38) continue;
-            int rowFill = hovered ? 0xFF293246 : 0xFF1B222E;
-            fillRoundedRect(graphics, x, y, x + width, y + height, rowFill, 5);
+            if (y < 92 || y + height > this.height - 38) continue;
+            // Keep rows visually open; hover is indicated by a thin underline only.
+            if (hovered) {
+                graphics.fill(x + 2, y + height - 1, x + width - 2, y + height,
+                        0x887E9FC8);
+            }
 
             String label = raw;
             if (toggle && raw.contains(": ")) {
@@ -537,7 +560,9 @@ public final class AmethystFinderMenuScreen extends Screen {
             while (!shown.isEmpty() && this.font.width(shown) > available) {
                 shown = shown.substring(0, shown.length() - 1);
             }
-            if (!shown.equals(label) && !shown.isEmpty()) shown = shown.substring(0, Math.max(0, shown.length() - 1)) + "…";
+            if (!shown.equals(label) && !shown.isEmpty()) {
+                shown = shown.substring(0, Math.max(0, shown.length() - 1)) + "…";
+            }
             graphics.drawString(this.font, shown, x + 9, y + (height - 8) / 2,
                     toggle && enabled ? 0xFF9DC8FF : hovered ? theme.text() : 0xFFD5DCE8);
 
