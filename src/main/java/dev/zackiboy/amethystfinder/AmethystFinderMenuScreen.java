@@ -458,6 +458,10 @@ public final class AmethystFinderMenuScreen extends Screen {
                     return addBlockFilterControls(sx, sy + 26, sw);
                 });
 
+        cursor = addModuleRow("fullbright", "Fullbright", FullbrightModules.isEnabled(),
+                () -> FullbrightModules.toggle(Minecraft.getInstance()), x, cursor, width,
+                (sx, sy, sw) -> sy);
+
         addModuleRow("sound_finder", "Sound Finder",
                 SoundFinderConfig.isModuleEnabled(), SoundFinderConfig::toggleModuleEnabled,
                 x, cursor, width, (sx, sy, sw) -> {
