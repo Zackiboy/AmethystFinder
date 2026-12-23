@@ -15,6 +15,7 @@ public final class AmethystFinderKeybinds {
     private static KeyMapping usePearl;
     private static KeyMapping swapElytra;
     private static KeyMapping selectMace;
+    private static KeyMapping toggleFreecam;
 
     private AmethystFinderKeybinds() {}
 
@@ -33,6 +34,8 @@ public final class AmethystFinderKeybinds {
                 "key.amethystfinder.swap_elytra", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
         selectMace = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.amethystfinder.select_mace", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
+        toggleFreecam = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.toggle_freecam", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
     }
 
     public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }
@@ -41,6 +44,7 @@ public final class AmethystFinderKeybinds {
     public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
     public static boolean consumeElytraSwap() { return swapElytra != null && swapElytra.consumeClick(); }
     public static boolean consumeMaceSwap() { return selectMace != null && selectMace.consumeClick(); }
+    public static boolean consumeFreecam() { return toggleFreecam != null && toggleFreecam.consumeClick(); }
 
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
@@ -48,6 +52,7 @@ public final class AmethystFinderKeybinds {
     public static String pearlName() { return keyName(usePearl); }
     public static String elytraName() { return keyName(swapElytra); }
     public static String maceName() { return keyName(selectMace); }
+    public static String freecamName() { return keyName(toggleFreecam); }
 
     private static String keyName(KeyMapping mapping) {
         return mapping == null ? "Not registered" : mapping.getTranslatedKeyMessage().getString();
