@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -205,6 +206,9 @@ public final class SusChunkScanner {
             long key = entry.getKey();
             result.add(new ChunkMarker((int) (key >> 32), (int) key, entry.getValue()));
         }
+        result.sort(Comparator.comparingInt(ChunkMarker::count).reversed()
+                .thenComparingInt(ChunkMarker::chunkX)
+                .thenComparingInt(ChunkMarker::chunkZ));
         return List.copyOf(result);
     }
 
