@@ -55,6 +55,12 @@ public final class AmethystFinderClient implements ClientModInitializer {
             while (AmethystFinderKeybinds.consumePearl()) {
                 UtilityAutomationModules.usePearl(client);
             }
+            while (AmethystFinderKeybinds.consumeElytraSwap()) {
+                MovementSwapModules.toggleElytraChestplate(client);
+            }
+            while (AmethystFinderKeybinds.consumeMaceSwap()) {
+                MovementSwapModules.selectMace(client);
+            }
             BlockEspScanner.tick();
             BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
