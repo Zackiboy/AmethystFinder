@@ -57,6 +57,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
             AutoTotem.tick(client);
+            CombatModules.tick(client);
+            AutoRefill.tick(client);
+            AntiSpectatorMonitor.tick(client);
         });
 
         HudElementRegistry.addLast(
@@ -101,6 +104,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             BlockEspScanner.clear();
             AmethystChunkScanner.clear();
             SoundFinderTracker.clear();
+            CombatModules.clearWorldState();
+            AntiSpectatorMonitor.clearWorldState();
             AmethystFinderRenderer.resetWorldState();
         }
     }
