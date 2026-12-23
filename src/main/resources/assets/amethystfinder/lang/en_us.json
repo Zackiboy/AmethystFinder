@@ -1,4 +1,6 @@
 {
   "key.category.amethystfinder.general": "AmethystFinder",
-  "key.amethystfinder.open_menu": "Open AmethystFinder menu"
+  "key.amethystfinder.open_menu": "Open AmethystFinder menu",
+  "key.amethystfinder.toggle_minimap": "Toggle AmethystFinder minimap",
+  "key.amethystfinder.toggle_combat_hud": "Toggle AmethystFinder combat HUD"
 }
