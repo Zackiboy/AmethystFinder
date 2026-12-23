@@ -57,6 +57,29 @@ public final class BlockEspConfig {
         save();
     }
 
+    /** Batch-updates block flags and persists once, used by finder presets. */
+    public static synchronized void setEnabledForIds(Set<String> ids, boolean enabled) {
+        for (String id : ids) {
+            if (enabled) {
+                ENABLED.add(id);
+                COLORS.putIfAbsent(id, DEFAULT_COLOR);
+            } else {
+                ENABLED.remove(id);
+            }
+        }
+        rebuildEnabledBlocks();
+        save();
+    }
+
+    /** Batch-updates colours for a group of registered block IDs. */
+    public static synchronized void setColorForIds(Set<String> ids, int argb) {
+        for (String id : ids) {
+            COLORS.put(id, argb);
+        }
+        rebuildEnabledBlocks();
+        save();
+    }
+
     /** Immutable cached snapshot used by the incremental loaded-chunk scanner. */
     public static Map<Block, Integer> enabledBlocks() {
         return ENABLED_BLOCKS;
