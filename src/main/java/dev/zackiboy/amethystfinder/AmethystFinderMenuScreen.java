@@ -571,7 +571,11 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, cursor, width, (sx, sy, sw) -> {
                     addAction("Movement speed: " + FreecamModules.getSpeedLabel(),
                             sx, sy, sw, FreecamModules::cycleSpeed);
-                    return sy + 26;
+                    addToggle("No Clip", FreecamModules.isNoClip(),
+                            sx, sy + 26, sw, FreecamModules::toggleNoClip);
+                    addAction("Reset camera angle", sx, sy + 52, sw,
+                            () -> FreecamModules.resetView(Minecraft.getInstance()));
+                    return sy + 78;
                 });
 
         cursor = addModuleRow("free_look", "Free Look", FreeLookModules.isEnabled(),
