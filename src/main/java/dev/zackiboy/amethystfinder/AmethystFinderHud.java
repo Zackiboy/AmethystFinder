@@ -196,7 +196,10 @@ public final class AmethystFinderHud {
                     new ModuleEntry("auto_mine", "Auto Mine", UtilityAutomationModules.isAutoMineEnabled()),
                     new ModuleEntry("auto_tool", "Auto Tool", UtilityAutomationModules.isAutoToolEnabled()),
                     new ModuleEntry("auto_eat", "Auto Eat", UtilityAutomationModules.isAutoEatEnabled()),
-                    new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled())
+                    new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled()),
+                    new ModuleEntry("fly", "Fly", FlyModules.isEnabled()),
+                    new ModuleEntry("boat_fly", "Boat Fly", BoatFlyModules.isEnabled()),
+                    new ModuleEntry("board", "Board", PlayerBoardScreen.isOpen())
             );
             case "base_finding" -> List.of(
                     new ModuleEntry("storage_esp", "Storage ESP", BaseFinderModules.isStorageEspEnabled()),
