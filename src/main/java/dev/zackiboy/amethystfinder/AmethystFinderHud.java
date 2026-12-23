@@ -496,6 +496,7 @@ public final class AmethystFinderHud {
                     new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
                     new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
                     new ModuleEntry("block_esp", "Block ESP", BlockEspConfig.isModuleEnabled()),
+                    new ModuleEntry("fullbright", "Fullbright", FullbrightModules.isEnabled()),
                     new ModuleEntry("sound_finder", "Sound Finder", SoundFinderConfig.isModuleEnabled())
             );
             case "client" -> List.of(
