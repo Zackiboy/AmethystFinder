@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
  */
 public final class AmethystFinderMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
-            "Home", "Combat", "PvP+", "Bases", "Movement", "Utility", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
+            "Home", "Combat", "PvP+", "Bases", "Movement", "Utility", "Recon", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
     };
     private static final int BLOCK_PAGE_SIZE = 7;
     private static final int SOUND_PAGE_SIZE = 7;
@@ -94,6 +94,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             case "Bases" -> initBases(contentX, rowY, halfWidth, rowStep);
             case "Movement" -> initMovement(contentX, rowY, halfWidth, rowStep);
             case "Utility" -> initUtility(contentX, rowY, halfWidth, rowStep);
+            case "Recon" -> initRecon(contentX, rowY, halfWidth, rowStep);
             case "World" -> initWorld(contentX, rowY, halfWidth, rowStep);
             case "Blocks" -> initBlocks(contentX, rowY, contentWidth);
             case "Sounds" -> initSounds(contentX, rowY, contentWidth);
@@ -204,6 +205,18 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + step, w, UtilityAutomationModules::toggleAutoEat);
         addAction("Eat at hunger: " + UtilityAutomationModules.getEatAtHunger(),
                 x + w + 12, y + step, w, UtilityAutomationModules::cycleEatAtHunger);
+    }
+
+    private void initRecon(int x, int y, int w, int step) {
+        addToggle("Player ESP", ReconModules.isPlayerEspEnabled(), x, y, w,
+                ReconModules::togglePlayerEsp);
+        addToggle("Player Tracers", ReconModules.isTracersEnabled(),
+                x + w + 12, y, w, ReconModules::toggleTracers);
+        addToggle("Name Protect (local UI)", ReconModules.isNameProtectEnabled(),
+                x, y + step, w, ReconModules::toggleNameProtect);
+        addAction("Save current coordinates", x + w + 12, y + step, w,
+                () -> ReconModules.saveWaypoint(Minecraft.getInstance()));
+        addAction("Clear waypoint", x, y + step * 2, w, ReconModules::clearWaypoint);
     }
 
     private void initWorld(int x, int y, int w, int step) {
@@ -401,6 +414,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             case "Bases" -> renderBases(graphics, theme);
             case "Movement" -> renderMovement(graphics, theme);
             case "Utility" -> renderUtility(graphics, theme);
+            case "Recon" -> renderRecon(graphics, theme);
             case "World" -> renderWorld(graphics, theme);
             case "Blocks" -> renderBlocks(graphics, theme);
             case "Sounds" -> renderSounds(graphics, theme);
@@ -437,7 +451,8 @@ public final class AmethystFinderMenuScreen extends Screen {
             y += line;
         }
         if (client.player != null) {
-            g.drawString(this.font, "Player: " + client.player.getName().getString(), x, y + 5, t.accentSecondary());
+            g.drawString(this.font, "Player: "
+                    + ReconModules.displayName(client.player, client.player), x, y + 5, t.accentSecondary());
             g.drawString(this.font, String.format(Locale.ROOT, "XYZ: %.1f  %.1f  %.1f",
                     client.player.getX(), client.player.getY(), client.player.getZ()), x, y + 20, t.muted());
         } else {
@@ -565,6 +580,31 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 156, t.muted());
     }
 
+    private void renderRecon(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        int x = 140;
+        int y = 82;
+        g.drawString(this.font, "RECON / COORDINATE TOOLS", x, y, t.accent());
+        g.drawString(this.font, "Player ESP: " + onOff(ReconModules.isPlayerEspEnabled())
+                        + "   Tracers: " + onOff(ReconModules.isTracersEnabled()),
+                x, y + 24, t.text());
+        g.drawString(this.font, "Name Protect: " + onOff(ReconModules.isNameProtectEnabled())
+                        + " (local AmethystFinder overlays only)",
+                x, y + 44, t.text());
+        var waypoint = ReconModules.getWaypoint();
+        if (waypoint == null) {
+            g.drawString(this.font, "Waypoint: none saved. Use Save current coordinates.",
+                    x, y + 74, t.muted());
+        } else {
+            int distance = ReconModules.getWaypointDistance(Minecraft.getInstance());
+            g.drawString(this.font, "Waypoint: " + waypoint.getX() + ", "
+                            + waypoint.getY() + ", " + waypoint.getZ()
+                            + "   Distance: " + (distance < 0 ? "—" : distance + " blocks"),
+                    x, y + 74, t.accentSecondary());
+        }
+        g.drawString(this.font, "ESP and tracers show player entities currently tracked by your client.",
+                x, y + 101, t.muted());
+    }
+
     private void renderWorld(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
@@ -677,7 +717,10 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Menu key: " + AmethystFinderKeybinds.openMenuName(), x, y, t.text());
         g.drawString(this.font, "Minimap key: " + AmethystFinderKeybinds.minimapName(), x, y + 22, t.text());
         g.drawString(this.font, "Combat HUD key: " + AmethystFinderKeybinds.combatHudName(), x, y + 44, t.text());
-        g.drawString(this.font, "Change keys in Options > Controls > AmethystFinder.", x, y + 68, t.muted());
+        g.drawString(this.font, "Pearl: " + AmethystFinderKeybinds.pearlName()
+                + "   Elytra: " + AmethystFinderKeybinds.elytraName()
+                + "   Mace: " + AmethystFinderKeybinds.maceName(), x, y + 66, t.text());
+        g.drawString(this.font, "Change keys in Options > Controls > AmethystFinder.", x, y + 88, t.muted());
         g.drawString(this.font, "This is one window: categories swap panels, not screens.", x, y + 91, t.accentSecondary());
     }
 
