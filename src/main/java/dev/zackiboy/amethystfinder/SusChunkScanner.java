@@ -11,12 +11,10 @@ import java.util.Set;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Counts selected storage blocks in chunks already loaded by the client.
+ * Scores base-like infrastructure and tunnel geometry in chunks already loaded by the client.
  * Each tick scans a 16-block-high slice; it never asks the server for hidden chunks.
  */
 public final class SusChunkScanner {
@@ -68,7 +66,7 @@ public final class SusChunkScanner {
     }
 
     public static synchronized void tick(Minecraft client) {
-        if (client.level == null || client.player == null || client.level.dimension() != Level.OVERWORLD) {
+        if (client.level == null || client.player == null) {
             clear();
             return;
         }
@@ -110,24 +108,79 @@ public final class SusChunkScanner {
 
         int yEnd = Math.min(task.nextY + SLICE_HEIGHT, task.chunk.getMaxY() + 1);
         int count = task.count;
+        int tunnelPoints = task.tunnelPoints;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int y = task.nextY; y < yEnd; y++) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     cursor.set(task.chunk.getPos().x * 16 + x, y,
                             task.chunk.getPos().z * 16 + z);
-                    Block block = task.chunk.getBlockState(cursor).getBlock();
-                    if (SusChunkFinderConfig.isMonitored(block)) count++;
+                    count += SusChunkFinderConfig.getEvidenceWeight(task.chunk.getBlockState(cursor).getBlock());
+                    if (tunnelPoints < 12 && SusChunkFinderConfig.isTunnelEvidenceEnabled()
+                            && isLikelyTunnelSegment(task.chunk, cursor)) {
+                        count++;
+                        tunnelPoints++;
+                    }
                 }
             }
         }
 
         if (yEnd < task.chunk.getMaxY() + 1) {
-            QUEUE.add(new ScanTask(task.chunk, yEnd, count));
+            QUEUE.add(new ScanTask(task.chunk, yEnd, count, tunnelPoints));
         } else {
             COUNTS.put(key, count);
             QUEUED.remove(key);
         }
+    }
+
+    /**
+     * Looks for a mined 1x2 passage with a floor, roof and side walls.
+     * It checks only this already-loaded chunk and avoids chunk-edge reads.
+     */
+    private static boolean isLikelyTunnelSegment(LevelChunk chunk, BlockPos pos) {
+        int localX = pos.getX() & 15;
+        int localZ = pos.getZ() & 15;
+        if (localX < 2 || localX > 13 || localZ < 2 || localZ > 13
+                || pos.getY() > 63 || pos.getY() < chunk.getMinY() + 1) {
+            return false;
+        }
+
+        if (!isPassageCell(chunk, pos, true) && !isPassageCell(chunk, pos, false)) {
+            return false;
+        }
+        return hasPassageRun(chunk, pos, true) || hasPassageRun(chunk, pos, false);
+    }
+
+    /** axisX=true means the tunnel runs along X; false means along Z. */
+    private static boolean isPassageCell(LevelChunk chunk, BlockPos pos, boolean axisX) {
+        BlockPos sideA = pos.relative(axisX
+                ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.WEST);
+        BlockPos sideB = pos.relative(axisX
+                ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.EAST);
+        return chunk.getBlockState(pos).isAir()
+                && chunk.getBlockState(pos.above()).isAir()
+                && chunk.getBlockState(pos.below()).isSolid()
+                && chunk.getBlockState(pos.above(2)).isSolid()
+                && chunk.getBlockState(sideA).isSolid()
+                && chunk.getBlockState(sideB).isSolid();
+    }
+
+    private static boolean hasPassageRun(LevelChunk chunk, BlockPos pos, boolean axisX) {
+        net.minecraft.core.Direction forward = axisX
+                ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.SOUTH;
+        net.minecraft.core.Direction backward = forward.getOpposite();
+        int forwardRun = 0;
+        int backwardRun = 0;
+        for (int step = 1; step <= 2; step++) {
+            if (isPassageCell(chunk, pos.relative(forward, step), axisX)) forwardRun++;
+            else break;
+        }
+        for (int step = 1; step <= 2; step++) {
+            if (isPassageCell(chunk, pos.relative(backward, step), axisX)) backwardRun++;
+            else break;
+        }
+        return forwardRun >= 2 || backwardRun >= 2
+                || (forwardRun >= 1 && backwardRun >= 1);
     }
 
     private static void enqueue(long key, LevelChunk chunk) {
@@ -157,5 +210,9 @@ public final class SusChunkScanner {
 
     public record ChunkMarker(int chunkX, int chunkZ, int count) {}
 
-    private record ScanTask(LevelChunk chunk, int nextY, int count) {}
+    private record ScanTask(LevelChunk chunk, int nextY, int count, int tunnelPoints) {
+        private ScanTask(LevelChunk chunk, int nextY, int count) {
+            this(chunk, nextY, count, 0);
+        }
+    }
 }
