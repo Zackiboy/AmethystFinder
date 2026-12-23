@@ -119,6 +119,7 @@ public final class AmethystFinderHud {
             case "macro" -> 1;
             case "player_esp", "mob_esp" -> 3;
             case "block_esp" -> 2;
+            case "sus_chunk" -> 5;
             default -> 1;
         };
     }
@@ -201,6 +202,15 @@ public final class AmethystFinderHud {
             case "surround" -> "Placement delay: " + CombatModules.getActionDelayTicks() + " ticks";
             case "block_refill" -> "Refill threshold: " + AutoRefill.getThreshold();
             case "macro" -> "Edit key sequence";
+            case "local_identity" -> "Edit local name and skin";
+            case "auto_relog" -> "Configure reconnect target and delays";
+            case "sus_chunk" -> switch (index) {
+                case 0 -> "Minimum evidence score: " + SusChunkFinderConfig.getMinimumCount();
+                case 1 -> "Workstations: " + onOff(SusChunkFinderConfig.isWorkstationsEnabled());
+                case 2 -> "Redstone: " + onOff(SusChunkFinderConfig.isRedstoneEnabled());
+                case 3 -> "Artificial lights: " + onOff(SusChunkFinderConfig.isArtificialLightsEnabled());
+                default -> "Tunnel shapes: " + onOff(SusChunkFinderConfig.isTunnelEvidenceEnabled());
+            };
             case "auto_crystal" -> switch (index) {
                 case 0 -> "Targets: " + AutoCrystalModules.getTargetMode().label();
                 case 1 -> "Action delay: " + AutoCrystalModules.getActionDelayTicks() + " ticks";
@@ -253,6 +263,15 @@ public final class AmethystFinderHud {
             case "surround" -> CombatModules.cycleActionDelayTicks();
             case "block_refill" -> AutoRefill.cycleThreshold();
             case "macro" -> client.setScreen(new MacroScreen());
+            case "local_identity" -> client.setScreen(new LocalIdentityScreen(client.screen));
+            case "auto_relog" -> client.setScreen(new AutoRelogScreen(client.screen));
+            case "sus_chunk" -> {
+                if (index == 0) SusChunkFinderConfig.cycleMinimumCount();
+                else if (index == 1) SusChunkFinderConfig.toggleWorkstations();
+                else if (index == 2) SusChunkFinderConfig.toggleRedstone();
+                else if (index == 3) SusChunkFinderConfig.toggleArtificialLights();
+                else SusChunkFinderConfig.toggleTunnelEvidence();
+            }
             case "auto_crystal" -> {
                 if (index == 0) AutoCrystalModules.cycleTargetMode();
                 else if (index == 1) AutoCrystalModules.cycleActionDelayTicks();
@@ -427,6 +446,9 @@ public final class AmethystFinderHud {
                     new ModuleEntry("shadow_client", "Shadow Scanning", AmethystFinderConfig.isEnabled()),
                     new ModuleEntry("minimap", "Minimap", AmethystFinderUiConfig.isMinimapEnabled()),
                     new ModuleEntry("name_protect", "Name Protect", ReconModules.isNameProtectEnabled()),
+                    new ModuleEntry("local_identity", "Local Name & Skin",
+                            LocalIdentityModules.hasNickname() || LocalIdentityModules.hasSkinSource()),
+                    new ModuleEntry("auto_relog", "Auto Relog", AutoRelogModules.isEnabled()),
                     new ModuleEntry("freecam", "Freecam", FreecamModules.isEnabled()),
                     new ModuleEntry("free_look", "Free Look", FreeLookModules.isEnabled()),
                     new ModuleEntry("coordinates_hud", "Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled()),
@@ -463,7 +485,8 @@ public final class AmethystFinderHud {
             case "freecam" -> true;
             case "boat_fly", "free_look" -> true;
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
-                    "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp" -> true;
+                    "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp",
+                    "sus_chunk", "local_identity", "auto_relog" -> true;
             default -> false;
         };
     }
