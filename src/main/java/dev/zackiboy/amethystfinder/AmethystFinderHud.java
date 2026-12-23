@@ -18,9 +18,9 @@ public final class AmethystFinderHud {
 
     private static final List<String> CATEGORY_IDS =
             List.of("combat", "misc", "base_finding", "render", "client");
-    private static final int PANEL_WIDTH = 142;
+    private static final int PANEL_WIDTH = 138;
     private static final int HEADER_HEIGHT = 18;
-    private static final int MODULE_START = 22;
+    private static final int MODULE_START = 23;
     private static final int ROW_HEIGHT = 10;
     private static final int SETTING_HEIGHT = 10;
     private static final int SETTING_GAP = 3;
@@ -111,17 +111,22 @@ public final class AmethystFinderHud {
         return expandedModuleId;
     }
 
-    private static int settingsCount(String id) {
+    private static int customSettingsCount(String id) {
         return switch (id) {
             case "auto_totem", "freecam", "free_look", "auto_crystal" -> 3;
-            case "auto_anchor" -> 2;
-            case "boat_fly" -> 2;
-            case "macro" -> 1;
+            case "auto_anchor", "boat_fly" -> 2;
+            case "macro", "local_identity", "auto_relog", "low_health_alerts" -> 1;
             case "player_esp", "mob_esp" -> 3;
             case "block_esp" -> 2;
             case "sus_chunk" -> 5;
-            default -> 1;
+            case "player_radar", "spectator_alerts", "surround", "block_refill", "fly" -> 1;
+            default -> 0;
         };
+    }
+
+    /** Every expanded module exposes a keybind row after its feature-specific settings. */
+    private static int settingsCount(String id) {
+        return customSettingsCount(id) + 1;
     }
 
     private static int moduleRowY(String category, int index) {
@@ -176,6 +181,10 @@ public final class AmethystFinderHud {
     }
 
     public static String settingLabel(String id, int index) {
+        if (index == customSettingsCount(id)) {
+            String keyName = AmethystFinderKeybinds.moduleKeyName(id);
+            return "Keybind: " + (keyName == null ? "Not available" : keyName);
+        }
         return switch (id) {
             case "auto_totem" -> switch (index) {
                 case 0 -> "Health threshold: " + AutoTotem.getThreshold() + " HP";
@@ -232,11 +241,16 @@ public final class AmethystFinderHud {
             case "block_esp" -> index == 0
                     ? "Box style: " + BlockEspConfig.getRenderModeLabel()
                     : "Choose blocks and colours";
+            case "low_health_alerts" -> "Alert below: " + CombatAssistModules.getLowHealthThreshold() + " HP";
             default -> "No extra settings";
         };
     }
 
     public static void activateSetting(String id, int index, Minecraft client) {
+        if (index == customSettingsCount(id)) {
+            client.setScreen(new KeybindCaptureScreen(client.screen, id));
+            return;
+        }
         switch (id) {
             case "auto_totem" -> {
                 if (index == 0) AutoTotem.cycleThreshold();
@@ -295,6 +309,7 @@ public final class AmethystFinderHud {
                 if (index == 0) BlockEspConfig.cycleRenderMode();
                 else client.setScreen(new BlockEspScreen());
             }
+            case "low_health_alerts" -> CombatAssistModules.cycleLowHealthThreshold();
             default -> { }
         }
     }
@@ -411,7 +426,9 @@ public final class AmethystFinderHud {
                     new ModuleEntry("player_radar", "Player Radar", CombatAssistModules.isPlayerRadarEnabled()),
                     new ModuleEntry("shield_breaker", "Shield Breaker", AutoShieldBreaker.isEnabled()),
                     new ModuleEntry("surround", "Surround", CombatModules.isSurroundEnabled()),
-                    new ModuleEntry("block_refill", "Block Refill", AutoRefill.isEnabled())
+                    new ModuleEntry("block_refill", "Block Refill", AutoRefill.isEnabled()),
+                    new ModuleEntry("low_health_alerts", "Low Health Alerts",
+                            CombatAssistModules.isLowHealthAlertsEnabled())
             );
             case "misc" -> List.of(
                     new ModuleEntry("auto_sprint", "Auto Sprint", CombatAssistModules.isAutoSprintEnabled()),
@@ -437,6 +454,7 @@ public final class AmethystFinderHud {
             case "render" -> List.of(
                     new ModuleEntry("player_esp", "Player ESP", ReconModules.isPlayerEspEnabled()),
                     new ModuleEntry("mob_esp", "Mob ESP", ReconModules.isMobEspEnabled()),
+                    new ModuleEntry("player_tracers", "Player Tracers", ReconModules.isTracersEnabled()),
                     new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
                     new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
                     new ModuleEntry("block_esp", "Block ESP", BlockEspConfig.isModuleEnabled()),
@@ -454,7 +472,8 @@ public final class AmethystFinderHud {
                     new ModuleEntry("coordinates_hud", "Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled()),
                     new ModuleEntry("armour_hud", "Armour HUD", ClientExtrasModules.isArmourHudEnabled()),
                     new ModuleEntry("totem_counter", "Totem Counter", ClientExtrasModules.isTotemCounterEnabled()),
-                    new ModuleEntry("threat_counter", "Threat Counter", ClientExtrasModules.isThreatCounterEnabled())
+                    new ModuleEntry("threat_counter", "Threat Counter", ClientExtrasModules.isThreatCounterEnabled()),
+                    new ModuleEntry("network_hud", "Network HUD", ClientExtrasModules.isNetworkHudEnabled())
             );
             default -> List.of();
         };
@@ -480,6 +499,7 @@ public final class AmethystFinderHud {
     }
 
     private static boolean settingIsInteractive(String id, int index) {
+        if (index == customSettingsCount(id)) return true;
         return switch (id) {
             case "auto_totem" -> index < 2;
             case "freecam" -> true;
