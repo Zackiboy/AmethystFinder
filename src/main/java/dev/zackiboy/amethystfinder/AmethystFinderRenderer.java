@@ -9,6 +9,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -88,6 +90,8 @@ public final class AmethystFinderRenderer {
 
         drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
         drawSoundMarkers(client.level, lines, pose, camera);
+        drawPlayerHighlights(client, lines, pose, camera);
+        drawWaypoint(lines, pose, camera);
     }
 
     private static void drawCircle(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
@@ -148,6 +152,75 @@ public final class AmethystFinderRenderer {
             lines.addVertex(pose, bx, relativeY, bz).setColor(red, green, blue, alpha)
                     .setNormal(pose, 0.0f, 1.0f, 0.0f);
         }
+    }
+
+    private static void drawPlayerHighlights(Minecraft client, VertexConsumer lines,
+                                              PoseStack.Pose pose, Vec3 camera) {
+        if (!ReconModules.isPlayerEspEnabled() && !ReconModules.isTracersEnabled()) {
+            return;
+        }
+
+        for (Player target : client.level.players()) {
+            if (target == client.player || !target.isAlive() || target.isSpectator()) {
+                continue;
+            }
+            if (camera.distanceToSqr(target.position()) > 160.0 * 160.0) {
+                continue;
+            }
+
+            if (ReconModules.isPlayerEspEnabled()) {
+                drawEntityBox(lines, pose, camera, target.getBoundingBox(),
+                        255, 75, 90, 235);
+            }
+            if (ReconModules.isTracersEnabled()) {
+                Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+                drawWorldLine(lines, pose, camera, camera, end, 255, 190, 70, 220);
+            }
+        }
+    }
+
+    private static void drawWaypoint(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera) {
+        BlockPos waypoint = ReconModules.getWaypoint();
+        if (waypoint == null) return;
+
+        double x = waypoint.getX() + 0.5;
+        double y = waypoint.getY() + 0.12;
+        double z = waypoint.getZ() + 0.5;
+        if (camera.distanceToSqr(x, y, z) <= 256.0 * 256.0) {
+            drawRing(lines, pose, camera, x, y, z, 2.5f,
+                    85, 245, 130, 235, 40);
+        }
+    }
+
+    private static void drawEntityBox(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
+                                      AABB box, int red, int green, int blue, int alpha) {
+        double[][] vertices = {
+                {box.minX, box.minY, box.minZ}, {box.maxX, box.minY, box.minZ},
+                {box.maxX, box.minY, box.maxZ}, {box.minX, box.minY, box.maxZ},
+                {box.minX, box.maxY, box.minZ}, {box.maxX, box.maxY, box.minZ},
+                {box.maxX, box.maxY, box.maxZ}, {box.minX, box.maxY, box.maxZ}
+        };
+        int[][] edges = {
+                {0,1},{1,2},{2,3},{3,0},{4,5},{5,6},{6,7},{7,4},
+                {0,4},{1,5},{2,6},{3,7}
+        };
+        for (int[] edge : edges) {
+            double[] a = vertices[edge[0]];
+            double[] b = vertices[edge[1]];
+            drawWorldLine(lines, pose, camera,
+                    new Vec3(a[0], a[1], a[2]), new Vec3(b[0], b[1], b[2]),
+                    red, green, blue, alpha);
+        }
+    }
+
+    private static void drawWorldLine(VertexConsumer lines, PoseStack.Pose pose, Vec3 camera,
+                                      Vec3 from, Vec3 to, int red, int green, int blue, int alpha) {
+        lines.addVertex(pose,
+                (float) (from.x - camera.x), (float) (from.y - camera.y), (float) (from.z - camera.z))
+                .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+        lines.addVertex(pose,
+                (float) (to.x - camera.x), (float) (to.y - camera.y), (float) (to.z - camera.z))
+                .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
     }
 
     private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose,
