@@ -37,6 +37,7 @@ public final class AmethystFinderKeybinds {
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
     public static String combatHudName() { return keyName(toggleCombatHud); }
+    public static String pearlName() { return keyName(usePearl); }
 
     private static String keyName(KeyMapping mapping) {
         return mapping == null ? "Not registered" : mapping.getTranslatedKeyMessage().getString();
