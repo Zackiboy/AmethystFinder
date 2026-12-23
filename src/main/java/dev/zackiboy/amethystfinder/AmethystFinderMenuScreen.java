@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Block;
  * Single-window ClickGUI. Every setting is controlled from category tabs inside
  * this screen; module controls never navigate to another module screen.
  */
-public final class AmethystFinderMenuScreen extends Screen {
+public final class Shadow ClientMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
             "Home", "Combat", "Bases", "Movement", "Utility", "Recon", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
     };
@@ -35,16 +35,16 @@ public final class AmethystFinderMenuScreen extends Screen {
     private final int blockPage;
     private final int soundPage;
 
-    public AmethystFinderMenuScreen() {
+    public Shadow ClientMenuScreen() {
         this(null, "Home", 0, 0);
     }
 
-    public AmethystFinderMenuScreen(Screen parent) {
+    public Shadow ClientMenuScreen(Screen parent) {
         this(parent, "Home", 0, 0);
     }
 
-    private AmethystFinderMenuScreen(Screen parent, String category, int blockPage, int soundPage) {
-        super(Component.literal("AmethystFinder ClickGUI"));
+    private Shadow ClientMenuScreen(Screen parent, String category, int blockPage, int soundPage) {
+        super(Component.literal("Shadow Client"));
         this.parent = parent;
         this.category = category;
         this.blockPage = Math.max(0, blockPage);
@@ -61,8 +61,8 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void switchTo(String nextCategory) {
-        AmethystFinderNavigator.open(() ->
-                new AmethystFinderMenuScreen(parent, nextCategory, blockPage, soundPage));
+        Shadow ClientNavigator.open(() ->
+                new Shadow ClientMenuScreen(parent, nextCategory, blockPage, soundPage));
     }
 
     @Override
@@ -109,14 +109,14 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void initHome(int x, int y, int w, int step) {
-        addToggle("Amethyst Finder", AmethystFinderConfig.isEnabled(), x, y, w,
-                () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
-        addToggle("Surface Markers", AmethystFinderConfig.areMarkersVisible(), x + w + 12, y, w,
-                () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()));
-        addToggle("Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled(), x, y + step, w,
-                AmethystFinderPvpToolkitScreen::toggleHud);
-        addToggle("Minimap", AmethystFinderUiConfig.isMinimapEnabled(), x + w + 12, y + step, w,
-                AmethystFinderUiConfig::toggleMinimap);
+        addToggle("Shadow Client", Shadow ClientConfig.isEnabled(), x, y, w,
+                () -> Shadow ClientConfig.setEnabled(!Shadow ClientConfig.isEnabled()));
+        addToggle("Surface Markers", Shadow ClientConfig.areMarkersVisible(), x + w + 12, y, w,
+                () -> Shadow ClientConfig.setMarkersVisible(!Shadow ClientConfig.areMarkersVisible()));
+        addToggle("Combat HUD", Shadow ClientPvpToolkitScreen.isHudEnabled(), x, y + step, w,
+                Shadow ClientPvpToolkitScreen::toggleHud);
+        addToggle("Minimap", Shadow ClientUiConfig.isMinimapEnabled(), x + w + 12, y + step, w,
+                Shadow ClientUiConfig::toggleMinimap);
         addToggle("Auto Totem", AutoTotem.isEnabled(), x, y + step * 2, w,
                 () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()));
         addToggle("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled(), x + w + 12, y + step * 2, w,
@@ -124,8 +124,8 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void initCombat(int x, int y, int w, int step) {
-        addToggle("Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled(), x, y, w,
-                AmethystFinderPvpToolkitScreen::toggleHud);
+        addToggle("Combat HUD", Shadow ClientPvpToolkitScreen.isHudEnabled(), x, y, w,
+                Shadow ClientPvpToolkitScreen::toggleHud);
         addToggle("Auto Totem", AutoTotem.isEnabled(), x + w + 12, y, w,
                 () -> AutoTotem.setEnabled(!AutoTotem.isEnabled()));
         addAction("Totem threshold: " + AutoTotem.getThreshold() + " HP", x, y + step, w,
@@ -168,7 +168,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> CombatAssistModules.setAutoSprintEnabled(!CombatAssistModules.isAutoSprintEnabled()));
         addToggle("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled(),
                 x + w + 12, y, w, UtilityAutomationModules::toggleAutoFirework);
-        // Pearl hotkey is rebound in Options > Controls > AmethystFinder.
+        // Pearl hotkey is rebound in Options > Controls > Shadow Client.
     }
 
     private void initUtility(int x, int y, int w, int step) {
@@ -199,10 +199,10 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void initWorld(int x, int y, int w, int step) {
-        addToggle("Amethyst scanning", AmethystFinderConfig.isEnabled(), x, y, w,
-                () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
-        addToggle("Surface circles", AmethystFinderConfig.areMarkersVisible(), x + w + 12, y, w,
-                () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()));
+        addToggle("Amethyst scanning", Shadow ClientConfig.isEnabled(), x, y, w,
+                () -> Shadow ClientConfig.setEnabled(!Shadow ClientConfig.isEnabled()));
+        addToggle("Surface circles", Shadow ClientConfig.areMarkersVisible(), x + w + 12, y, w,
+                () -> Shadow ClientConfig.setMarkersVisible(!Shadow ClientConfig.areMarkersVisible()));
         addAction("Refresh loaded-chunk scan", x, y + step, w,
                 AmethystChunkScanner::rescanLoadedChunks);
         addAction("Clear sound markers", x + w + 12, y + step, w,
@@ -289,24 +289,24 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void initVisuals(int x, int y, int w, int step) {
-        addAction("Theme: " + AmethystFinderUiConfig.theme().name(), x, y, w,
-                () -> AmethystFinderUiConfig.cycleTheme());
-        addToggle("Minimap", AmethystFinderUiConfig.isMinimapEnabled(), x + w + 12, y, w,
-                AmethystFinderUiConfig::toggleMinimap);
-        addToggle("Player dots", AmethystFinderUiConfig.isMinimapShowEntities(), x, y + step, w,
-                AmethystFinderUiConfig::toggleMinimapShowEntities);
+        addAction("Theme: " + Shadow ClientUiConfig.theme().name(), x, y, w,
+                () -> Shadow ClientUiConfig.cycleTheme());
+        addToggle("Minimap", Shadow ClientUiConfig.isMinimapEnabled(), x + w + 12, y, w,
+                Shadow ClientUiConfig::toggleMinimap);
+        addToggle("Player dots", Shadow ClientUiConfig.isMinimapShowEntities(), x, y + step, w,
+                Shadow ClientUiConfig::toggleMinimapShowEntities);
         addAction("Block ESP colour preset", x + w + 12, y + step, w, this::cycleEnabledBlockColours);
         addAction("Refresh Block ESP scan", x, y + step * 2, w,
                 BlockEspScanner::rescanLoadedChunks);
     }
 
     private void initSettings(int x, int y, int w, int step) {
-        addAction("Colour theme: " + AmethystFinderUiConfig.theme().name(), x, y, w,
-                AmethystFinderUiConfig::cycleTheme);
-        addToggle("Minimap", AmethystFinderUiConfig.isMinimapEnabled(), x + w + 12, y, w,
-                AmethystFinderUiConfig::toggleMinimap);
-        addToggle("Minimap player dots", AmethystFinderUiConfig.isMinimapShowEntities(),
-                x, y + step, w, AmethystFinderUiConfig::toggleMinimapShowEntities);
+        addAction("Colour theme: " + Shadow ClientUiConfig.theme().name(), x, y, w,
+                Shadow ClientUiConfig::cycleTheme);
+        addToggle("Minimap", Shadow ClientUiConfig.isMinimapEnabled(), x + w + 12, y, w,
+                Shadow ClientUiConfig::toggleMinimap);
+        addToggle("Minimap player dots", Shadow ClientUiConfig.isMinimapShowEntities(),
+                x, y + step, w, Shadow ClientUiConfig::toggleMinimapShowEntities);
     }
 
     private void addToggle(String label, boolean enabled, int x, int y, int width, Runnable action) {
@@ -322,13 +322,13 @@ public final class AmethystFinderMenuScreen extends Screen {
     }
 
     private void refresh() {
-        AmethystFinderNavigator.open(() ->
-                new AmethystFinderMenuScreen(parent, category, blockPage, soundPage));
+        Shadow ClientNavigator.open(() ->
+                new Shadow ClientMenuScreen(parent, category, blockPage, soundPage));
     }
 
     private void navigatePages(String nextCategory, int nextBlockPage, int nextSoundPage) {
-        AmethystFinderNavigator.open(() ->
-                new AmethystFinderMenuScreen(parent, nextCategory, nextBlockPage, nextSoundPage));
+        Shadow ClientNavigator.open(() ->
+                new Shadow ClientMenuScreen(parent, nextCategory, nextBlockPage, nextSoundPage));
     }
 
     private int nextColour(int current) {
@@ -362,12 +362,12 @@ public final class AmethystFinderMenuScreen extends Screen {
         try {
             renderClickGui(graphics, mouseX, mouseY, partialTick);
         } catch (Throwable error) {
-            AmethystFinderNavigator.showError(error);
+            Shadow ClientNavigator.showError(error);
         }
     }
 
     private void renderClickGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
+        Shadow ClientUiConfig.Theme theme = Shadow ClientUiConfig.theme();
 
         // Krypton-inspired compact dark client window.
         graphics.fill(0, 0, this.width, this.height, 0xA9000000);
@@ -428,7 +428,7 @@ public final class AmethystFinderMenuScreen extends Screen {
      * hit-testing and click behaviour.
      */
     private void renderKryptonButtonSkins(GuiGraphics graphics, int mouseX, int mouseY,
-                                           AmethystFinderUiConfig.Theme theme) {
+                                           Shadow ClientUiConfig.Theme theme) {
         for (var child : children()) {
             if (!(child instanceof Button button)) continue;
 
@@ -472,22 +472,22 @@ public final class AmethystFinderMenuScreen extends Screen {
         }
     }
 
-    private void renderHome(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderHome(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
         int y = 79;
         int line = 23;
         String[] rows = {
-                "Amethyst Finder: " + onOff(AmethystFinderConfig.isEnabled()),
+                "Shadow Client: " + onOff(Shadow ClientConfig.isEnabled()),
                 "Block ESP: " + BlockEspConfig.enabledBlocks().size() + " block types enabled",
                 "Sound Finder: " + SoundFinderConfig.getEnabledCount() + " sound events enabled",
-                "Combat HUD: " + onOff(AmethystFinderPvpToolkitScreen.isHudEnabled()),
+                "Combat HUD: " + onOff(Shadow ClientPvpToolkitScreen.isHudEnabled()),
                 "Auto Totem: " + onOff(AutoTotem.isEnabled()),
                 "Surround: " + onOff(CombatModules.isSurroundEnabled()),
                 "Block Refill: " + onOff(AutoRefill.isEnabled()),
                 "Spectator alerts: " + onOff(AntiSpectatorMonitor.areAlertsEnabled()),
                 "Storage ESP: " + onOff(BaseFinderModules.isStorageEspEnabled()),
-                "Minimap: " + onOff(AmethystFinderUiConfig.isMinimapEnabled())
+                "Minimap: " + onOff(Shadow ClientUiConfig.isMinimapEnabled())
         };
         for (String row : rows) {
             g.drawString(this.font, row, x, y, t.text());
@@ -502,7 +502,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             g.drawString(this.font, "Join a world to show live player information.", x, y + 5, t.muted());
         }
     }
-    private void renderCombat(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderCombat(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
         int y = 80;
@@ -527,7 +527,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 120, t.text());
     }
 
-    private void renderMovement(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderMovement(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         int x = 140;
         int y = 82;
         g.drawString(this.font, "MOVEMENT AUTOMATION", x, y, t.accent());
@@ -535,14 +535,14 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 24, t.text());
         g.drawString(this.font, "Auto Firework: " + onOff(UtilityAutomationModules.isAutoFireworkEnabled()),
                 x, y + 44, t.text());
-        g.drawString(this.font, "Pearl: " + AmethystFinderKeybinds.pearlName()
-                        + "   Elytra: " + AmethystFinderKeybinds.elytraName(),
+        g.drawString(this.font, "Pearl: " + Shadow ClientKeybinds.pearlName()
+                        + "   Elytra: " + Shadow ClientKeybinds.elytraName(),
                 x, y + 64, t.text());
         g.drawString(this.font, "Pearl uses an inventory pearl; Elytra swaps the chest slot.",
                 x, y + 88, t.muted());
     }
 
-    private void renderUtility(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderUtility(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         int x = 140;
         int y = 82;
         g.drawString(this.font, "UTILITY AUTOMATION", x, y, t.accent());
@@ -562,7 +562,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 128, t.muted());
     }
 
-    private void renderBases(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderBases(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
         int y = 82;
@@ -601,7 +601,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 156, t.muted());
     }
 
-    private void renderRecon(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderRecon(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         int x = 140;
         int y = 82;
         g.drawString(this.font, "RECON / COORDINATE TOOLS", x, y, t.accent());
@@ -609,10 +609,10 @@ public final class AmethystFinderMenuScreen extends Screen {
                         + "   Tracers: " + onOff(ReconModules.isTracersEnabled()),
                 x, y + 24, t.text());
         g.drawString(this.font, "Name Protect: " + onOff(ReconModules.isNameProtectEnabled())
-                        + " (local AmethystFinder overlays only)",
+                        + " (local Shadow Client overlays only)",
                 x, y + 44, t.text());
         g.drawString(this.font, "Freecam: " + onOff(FreecamModules.isEnabled())
-                        + "   Key: " + AmethystFinderKeybinds.freecamName(),
+                        + "   Key: " + Shadow ClientKeybinds.freecamName(),
                 x, y + 64, t.text());
         var waypoint = ReconModules.getWaypoint();
         if (waypoint == null) {
@@ -629,7 +629,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 101, t.muted());
     }
 
-    private void renderWorld(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderWorld(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
         int y = 82;
@@ -649,7 +649,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Only already-loaded client chunks are scanned.", x, y + 100, t.muted());
     }
 
-    private void renderBlocks(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderBlocks(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         int pages = Math.max(1, (ALL_BLOCKS.size() + BLOCK_PAGE_SIZE - 1) / BLOCK_PAGE_SIZE);
         int page = Math.min(blockPage, pages - 1);
         int start = page * BLOCK_PAGE_SIZE;
@@ -669,7 +669,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 + "   Enabled " + BlockEspConfig.enabledBlocks().size(), x, this.height - 57, t.text());
     }
 
-    private void renderSounds(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderSounds(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         int pages = Math.max(1, (SoundFinderConfig.getSoundIds().size() + SOUND_PAGE_SIZE - 1)
                 / SOUND_PAGE_SIZE);
         int page = Math.min(soundPage, pages - 1);
@@ -693,7 +693,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Page " + (page + 1) + " / " + pages, x, this.height - 43, t.text());
     }
 
-    private void renderVisuals(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderVisuals(GuiGraphics g, Shadow ClientUiConfig.Theme t) {
         int x = 140;
         int y = 84;
         g.drawString(this.font, "Current theme: " + t.name(), x, y, t.accent());
