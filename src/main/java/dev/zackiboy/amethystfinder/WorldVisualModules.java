@@ -95,15 +95,15 @@ public final class WorldVisualModules {
     public static synchronized Object override(EnvironmentAttribute<?> attribute) {
         if (skyEnabled) {
             SkyPreset preset = SKY_PRESETS[Math.floorMod(skyPresetIndex, SKY_PRESETS.length)];
-            if (attribute == EnvironmentAttributes.SKY_COLOR_VISUAL) {
+            if (attribute == EnvironmentAttributes.SKY_COLOR) {
                 return preset.skyColor();
             }
-            if (attribute == EnvironmentAttributes.FOG_COLOR_VISUAL) {
+            if (attribute == EnvironmentAttributes.FOG_COLOR) {
                 return preset.fogColor();
             }
         }
 
-        if (lightingEnabled && attribute == EnvironmentAttributes.SKY_LIGHT_COLOR_VISUAL) {
+        if (lightingEnabled && attribute == EnvironmentAttributes.SKY_LIGHT_COLOR) {
             return LIGHTING_PRESETS[Math.floorMod(lightingPresetIndex, LIGHTING_PRESETS.length)]
                     .skyLightColor();
         }
