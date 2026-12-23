@@ -132,7 +132,8 @@ public final class SusChunkScanner {
     }
 
     private static void enqueue(long key, LevelChunk chunk) {
-        if (SusChunkFinderConfig.isEnabled() && insideArea(chunk) && QUEUED.add(key)) {
+        if (SusChunkFinderConfig.isEnabled() && insideArea(chunk)
+                && !COUNTS.containsKey(key) && QUEUED.add(key)) {
             QUEUE.add(new ScanTask(chunk, chunk.getMinY(), 0));
         }
     }
