@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
  */
 public final class AmethystFinderMenuScreen extends Screen {
     private static final String[] CATEGORIES = {
-            "Home", "Combat", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
+            "Home", "Combat", "Bases", "World", "Blocks", "Sounds", "Visuals", "Gear", "Settings"
     };
     private static final int BLOCK_PAGE_SIZE = 7;
     private static final int SOUND_PAGE_SIZE = 7;
@@ -70,7 +70,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int sidebarX = 16;
         int sidebarY = 62;
         int sidebarWidth = 102;
-        int sidebarStep = 29;
+        int sidebarStep = 27;
 
         for (int i = 0; i < CATEGORIES.length; i++) {
             String item = CATEGORIES[i];
@@ -90,6 +90,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         switch (category) {
             case "Home" -> initHome(contentX, rowY, halfWidth, rowStep);
             case "Combat" -> initCombat(contentX, rowY, halfWidth, rowStep);
+            case "Bases" -> initBases(contentX, rowY, halfWidth, rowStep);
             case "World" -> initWorld(contentX, rowY, halfWidth, rowStep);
             case "Blocks" -> initBlocks(contentX, rowY, contentWidth);
             case "Sounds" -> initSounds(contentX, rowY, contentWidth);
@@ -145,6 +146,21 @@ public final class AmethystFinderMenuScreen extends Screen {
                 () -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled()));
         addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
                 x, y + step * 5, w, CombatAssistModules::cycleRadarRange);
+    }
+
+    private void initBases(int x, int y, int w, int step) {
+        addToggle("Storage ESP", BaseFinderModules.isStorageEspEnabled(), x, y, w,
+                BaseFinderModules::toggleStorageEsp);
+        addToggle("Base clues ESP", BaseFinderModules.isBaseCluesEnabled(),
+                x + w + 12, y, w, BaseFinderModules::toggleBaseClues);
+        addToggle("Storage HUD", BaseFinderModules.isHudEnabled(),
+                x, y + step, w, BaseFinderModules::toggleHud);
+        addAction("Rescan loaded chunks", x + w + 12, y + step, w,
+                BlockEspScanner::rescanLoadedChunks);
+        addAction("Enable container sound hunt", x, y + step * 2, w,
+                () -> SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS));
+        addAction("Clear sound markers", x + w + 12, y + step * 2, w,
+                SoundFinderTracker::clear);
     }
 
     private void initWorld(int x, int y, int w, int step) {
@@ -338,6 +354,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         switch (category) {
             case "Home" -> renderHome(graphics, theme);
             case "Combat" -> renderCombat(graphics, theme);
+            case "Bases" -> renderBases(graphics, theme);
             case "World" -> renderWorld(graphics, theme);
             case "Blocks" -> renderBlocks(graphics, theme);
             case "Sounds" -> renderSounds(graphics, theme);
@@ -366,6 +383,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 "Surround: " + onOff(CombatModules.isSurroundEnabled()),
                 "Block Refill: " + onOff(AutoRefill.isEnabled()),
                 "Spectator alerts: " + onOff(AntiSpectatorMonitor.areAlertsEnabled()),
+                "Storage ESP: " + onOff(BaseFinderModules.isStorageEspEnabled()),
                 "Minimap: " + onOff(AmethystFinderUiConfig.isMinimapEnabled())
         };
         for (String row : rows) {
@@ -407,6 +425,45 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 120, t.text());
         g.drawString(this.font, "Triggerbot only attacks a player already under your crosshair.",
                 x, y + 140, t.muted());
+    }
+
+    private void renderBases(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        Minecraft client = Minecraft.getInstance();
+        int x = 140;
+        int y = 82;
+
+        g.drawString(this.font, "STORAGE HUNT", x, y, t.accent());
+        g.drawString(this.font, "Storage ESP: " + onOff(BaseFinderModules.isStorageEspEnabled())
+                        + "   Found: " + BaseFinderModules.getStorageCount(),
+                x, y + 22, t.text());
+        g.drawString(this.font, "Base clues ESP: " + onOff(BaseFinderModules.isBaseCluesEnabled())
+                        + "   Found: " + BaseFinderModules.getBaseClueCount(),
+                x, y + 42, t.text());
+        g.drawString(this.font, "Storage HUD: " + onOff(BaseFinderModules.isHudEnabled()),
+                x, y + 62, t.text());
+
+        if (client.player != null && client.level != null) {
+            var nearest = BaseFinderModules.getNearestStorage(client);
+            if (nearest != null) {
+                int distance = Math.round((float) Math.sqrt(client.player.blockPosition().distSqr(nearest)));
+                g.drawString(this.font, "Nearest storage: " + nearest.getX() + ", "
+                                + nearest.getY() + ", " + nearest.getZ()
+                                + "  (" + distance + " blocks)",
+                        x, y + 88, t.accentSecondary());
+            } else {
+                g.drawString(this.font, "Nearest storage: no matching blocks in scanned chunks yet.",
+                        x, y + 88, t.muted());
+            }
+        } else {
+            g.drawString(this.font, "Join a world to scan nearby storage.", x, y + 88, t.muted());
+        }
+
+        g.drawString(this.font, "Storage: chests, trapped/ender chests, barrels, hoppers, shulker boxes.",
+                x, y + 116, t.muted());
+        g.drawString(this.font, "Base clues: beds, crafting tables, furnaces, workstations and anvils.",
+                x, y + 136, t.muted());
+        g.drawString(this.font, "Only chunks already loaded by your client are scanned. A clue is not proof of a base.",
+                x, y + 156, t.muted());
     }
 
     private void renderWorld(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
