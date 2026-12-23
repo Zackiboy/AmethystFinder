@@ -1,6 +1,7 @@
 package dev.zackiboy.amethystfinder.mixin;
 
 import dev.zackiboy.amethystfinder.FreecamModules;
+import dev.zackiboy.amethystfinder.FreeLookModules;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
