@@ -443,7 +443,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 62, t.text());
 
         if (client.player != null && client.level != null) {
-            var nearest = BaseFinderModules.getNearestStorage(client);
+            var nearest = BaseFinderModules.getNearestStorage();
             if (nearest != null) {
                 int distance = Math.round((float) Math.sqrt(client.player.blockPosition().distSqr(nearest)));
                 g.drawString(this.font, "Nearest storage: " + nearest.getX() + ", "
