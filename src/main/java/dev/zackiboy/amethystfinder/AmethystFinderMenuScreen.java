@@ -218,7 +218,6 @@ public final class AmethystFinderMenuScreen extends Screen {
         int colourWidth = 82;
         int labelX = x + toggleWidth + 8;
         int colourX = x + contentWidth - colourWidth;
-
         for (int i = start; i < end; i++) {
             BlockEntry entry = ALL_BLOCKS.get(i);
             int row = i - start;
@@ -370,21 +369,35 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     private void renderClickGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
-        graphics.fill(0, 0, this.width, this.height, 0xB9000000);
-        int panelRight = this.width - 16;
-        int panelBottom = this.height - 16;
-        graphics.fill(12, 12, panelRight, panelBottom, theme.background());
-        graphics.fill(12, 12, panelRight, 15, theme.accent());
-        graphics.fill(12, 16, 122, panelBottom, theme.panel());
-        graphics.fill(124, 16, panelRight, panelBottom, theme.panel());
-        graphics.fill(122, 16, 124, panelBottom, theme.accentSecondary());
 
-        graphics.drawString(this.font, "AMETHYST", 24, 25, theme.accent());
-        graphics.drawString(this.font, "FINDER  /  CLICKGUI", 24, 38, theme.text());
-        graphics.drawString(this.font, "MODULES", 24, 51, theme.muted());
+        // Krypton-inspired compact dark client window.
+        graphics.fill(0, 0, this.width, this.height, 0xA9000000);
+        int left = 12;
+        int top = 12;
+        int right = this.width - 12;
+        int bottom = this.height - 12;
+        int sidebarRight = 126;
 
-        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT), 138, 28, theme.accent());
-        graphics.drawString(this.font, "All modules and settings stay in this window", 138, 43, theme.muted());
+        graphics.fill(left, top, right, bottom, 0xFF0D0F14);
+        graphics.fill(left + 1, top + 1, right - 1, bottom - 1, 0xFF151820);
+        graphics.fill(left + 1, top + 1, right - 1, 48, 0xFF191C25);
+        graphics.fill(left + 1, 49, sidebarRight, bottom - 1, 0xFF11141B);
+        graphics.fill(sidebarRight, 49, sidebarRight + 1, bottom - 1, 0xFF292D38);
+        graphics.fill(left + 1, top + 1, right - 1, top + 3, theme.accent());
+
+        // Brand block and header status.
+        graphics.fill(24, 21, 27, 42, theme.accent());
+        graphics.drawString(this.font, "AMETHYST", 34, 20, 0xFFF4F2FF);
+        graphics.drawString(this.font, "CLIENT", 34, 32, theme.accent());
+        graphics.drawString(this.font, "1.21.11  /  FABRIC", 108, 27, 0xFF777F91);
+        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT), 144, 19, 0xFFF4F2FF);
+        graphics.drawString(this.font, "Modules and settings", 144, 32, 0xFF8991A3);
+        graphics.fill(right - 116, 21, right - 18, 39, 0xFF222631);
+        graphics.drawString(this.font, "CLICKGUI  •  ON", right - 105, 27, theme.accentSecondary());
+
+        // Content surface.
+        graphics.fill(136, 57, right - 10, bottom - 42, 0xFF171A22);
+        graphics.fill(136, 57, right - 10, 58, theme.accent());
 
         switch (category) {
             case "Home" -> renderHome(graphics, theme);
@@ -402,9 +415,62 @@ public final class AmethystFinderMenuScreen extends Screen {
             default -> renderHome(graphics, theme);
         }
 
-        graphics.drawString(this.font, "O menu   •   ESC close   •   Theme " + theme.name(),
-                138, this.height - 30, theme.muted());
+        graphics.drawString(this.font, "O  MENU", 140, this.height - 29, 0xFF858C9D);
+        graphics.drawString(this.font, "ESC  CLOSE", 210, this.height - 29, 0xFF858C9D);
+        graphics.drawString(this.font, "THEME  " + theme.name().toUpperCase(Locale.ROOT),
+                right - 150, this.height - 29, theme.accentSecondary());
+
         super.render(graphics, mouseX, mouseY, partialTick);
+        renderKryptonButtonSkins(graphics, mouseX, mouseY, theme);
+    }
+
+    /**
+     * Draws a custom skin over vanilla buttons while preserving their normal
+     * hit-testing and click behaviour.
+     */
+    private void renderKryptonButtonSkins(GuiGraphics graphics, int mouseX, int mouseY,
+                                           AmethystFinderUiConfig.Theme theme) {
+        for (var child : children()) {
+            if (!(child instanceof Button button)) continue;
+
+            int x = button.getX();
+            int y = button.getY();
+            int width = button.getWidth();
+            int height = button.getHeight();
+            String label = button.getMessage().getString();
+            boolean hovered = mouseX >= x && mouseX < x + width
+                    && mouseY >= y && mouseY < y + height;
+
+            int background = hovered ? 0xFF303644 : 0xFF222630;
+            int border = hovered ? theme.accent() : 0xFF303542;
+            boolean selected = label.startsWith("»");
+            boolean enabled = label.endsWith(": ON") || label.equals("ON");
+            boolean disabled = label.endsWith(": OFF") || label.equals("OFF");
+
+            graphics.fill(x, y, x + width, y + height, border);
+            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1,
+                    selected ? 0xFF302744 : background);
+
+            if (selected) {
+                graphics.fill(x + 1, y + 1, x + 4, y + height - 1, theme.accent());
+            }
+
+            int textColour = selected ? 0xFFFFFFFF : 0xFFE1E5EF;
+            if (enabled) textColour = 0xFF69E6A6;
+            if (disabled) textColour = 0xFF9299A8;
+            if (label.startsWith("Close")) textColour = 0xFFFF8792;
+
+            String shown = label;
+            int maxTextWidth = width - 12;
+            if (font.width(shown) > maxTextWidth) {
+                while (shown.length() > 3 && font.width(shown + "...") > maxTextWidth) {
+                    shown = shown.substring(0, shown.length() - 1);
+                }
+                shown += "...";
+            }
+            graphics.drawCenteredString(this.font, shown, x + width / 2,
+                    y + (height - 8) / 2, textColour);
+        }
     }
 
     private void renderHome(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
@@ -437,7 +503,6 @@ public final class AmethystFinderMenuScreen extends Screen {
             g.drawString(this.font, "Join a world to show live player information.", x, y + 5, t.muted());
         }
     }
-
     private void renderCombat(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
