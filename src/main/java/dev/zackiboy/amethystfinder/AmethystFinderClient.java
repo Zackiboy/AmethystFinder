@@ -53,6 +53,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
                 AmethystFinderPvpToolkitScreen.toggleHud();
             }
             BlockEspScanner.tick();
+            BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
             AutoTotem.tick(client);
@@ -131,6 +132,38 @@ public final class AmethystFinderClient implements ClientModInitializer {
                                 + "  " + distance + "b  " + Math.round(other.getHealth()) + "HP";
                         graphics.drawString(client.font, line, left + 6, top + 21 + i * 13,
                                 0xFFFFFFFF, true);
+                    }
+                });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("amethystfinder", "base_finder_hud"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (!BaseFinderModules.isHudEnabled()
+                            || client.level == null || client.player == null) {
+                        return;
+                    }
+
+                    int left = 7;
+                    int top = 160;
+                    graphics.fill(left, top, 230, top + 42, 0xB9101726);
+                    graphics.fill(left, top, 230, top + 2, 0xFF55DDFF);
+                    graphics.drawString(client.font,
+                            "STORAGE HUNT  " + BaseFinderModules.getStorageCount()
+                                    + " containers  /  " + BaseFinderModules.getBaseClueCount() + " clues",
+                            left + 6, top + 7, 0xFF55DDFF, true);
+
+                    var nearest = BaseFinderModules.getNearestStorage();
+                    if (nearest == null) {
+                        graphics.drawString(client.font, "No scanned storage in loaded chunks.",
+                                left + 6, top + 23, 0xFFFFFFFF, true);
+                    } else {
+                        int distance = Math.round((float) Math.sqrt(
+                                client.player.blockPosition().distSqr(nearest)));
+                        graphics.drawString(client.font,
+                                "Nearest: " + nearest.getX() + " " + nearest.getY() + " "
+                                        + nearest.getZ() + "  (" + distance + "m)",
+                                left + 6, top + 23, 0xFFFFFFFF, true);
                     }
                 });
     }
