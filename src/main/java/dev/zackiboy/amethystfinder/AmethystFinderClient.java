@@ -52,6 +52,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
             while (AmethystFinderKeybinds.consumeCombatHud()) {
                 AmethystFinderPvpToolkitScreen.toggleHud();
             }
+            while (AmethystFinderKeybinds.consumePearl()) {
+                UtilityAutomationModules.usePearl(client);
+            }
             BlockEspScanner.tick();
             BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
@@ -59,6 +62,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AutoTotem.tick(client);
             CombatModules.tick(client);
             CombatAssistModules.tick(client);
+            AdvancedPvPModules.tick(client);
+            UtilityAutomationModules.tick(client);
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
         });
