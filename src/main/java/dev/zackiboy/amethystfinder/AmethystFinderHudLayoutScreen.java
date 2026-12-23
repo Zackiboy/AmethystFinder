@@ -23,7 +23,7 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
         graphics.fill(0, 0, this.width, this.height, 0xA9000000);
         graphics.drawString(this.font, "SHADOW CLIENT  /  MOVABLE MENU", 12, 10, 0xFFFFFFFF, true);
         graphics.drawString(this.font,
-                "Drag titles to move  |  Left-click modules to toggle  |  Right-click modules for settings  |  Right Shift to close",
+                "Drag titles to move  |  Click modules to toggle  |  Use the v arrow to expand settings  |  Right Shift to close",
                 12, 23, 0xFFC4CCDA, true);
 
         Minecraft client = Minecraft.getInstance();
@@ -49,20 +49,28 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
                     return true;
                 }
             }
+            AmethystFinderHud.ModuleHit arrow = AmethystFinderHud.expandArrowAt(
+                    mouseX, mouseY, this.width, this.height, client);
+            if (arrow != null) {
+                if (!doubled) AmethystFinderHud.toggleExpanded(arrow.module().id());
+                return true;
+            }
+            AmethystFinderHud.SettingHit setting = AmethystFinderHud.settingAt(
+                    mouseX, mouseY, this.width, this.height, client);
+            if (setting != null) {
+                if (!doubled) {
+                    AmethystFinderHud.activateSetting(setting.moduleId(),
+                            setting.settingIndex(), client);
+                }
+                return true;
+            }
             AmethystFinderHud.ModuleHit hit = AmethystFinderHud.moduleAt(
                     mouseX, mouseY, this.width, this.height, client);
             if (hit != null) {
-                AmethystFinderKeybinds.toggleModuleById(hit.module().id(), client);
+                if (!doubled) AmethystFinderKeybinds.toggleModuleById(hit.module().id(), client);
                 return true;
             }
         } else if (event.button() == 1) {
-            AmethystFinderHud.ModuleHit hit = AmethystFinderHud.moduleAt(
-                    mouseX, mouseY, this.width, this.height, client);
-            if (hit != null) {
-                AmethystFinderMenuScreen.openModuleSettings(this,
-                        hit.category(), hit.module().id());
-                return true;
-            }
             for (String id : AmethystFinderHud.categoryIds()) {
                 if (AmethystFinderHud.isHeaderAt(id, mouseX, mouseY,
                         this.width, this.height, client)) {
