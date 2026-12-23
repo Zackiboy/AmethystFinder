@@ -473,7 +473,8 @@ public final class AmethystFinderHud {
                     new ModuleEntry("surround", "Surround", CombatModules.isSurroundEnabled()),
                     new ModuleEntry("block_refill", "Block Refill", AutoRefill.isEnabled()),
                     new ModuleEntry("low_health_alerts", "Low Health Alerts",
-                            CombatAssistModules.isLowHealthAlertsEnabled())
+                            CombatAssistModules.isLowHealthAlertsEnabled()),
+                    new ModuleEntry("target_hunter", "Target Hunter", TargetHunterModules.isEnabled())
             );
             case "misc" -> List.of(
                     new ModuleEntry("auto_sprint", "Auto Sprint", CombatAssistModules.isAutoSprintEnabled()),
@@ -573,6 +574,10 @@ public final class AmethystFinderHud {
 
         switch (id) {
             case "combat" -> {
+                if (TargetHunterModules.isEnabled()) {
+                    lines.add("Hunter: " + TargetHunterModules.getTargetStatus(client));
+                    lines.add("Crit: " + TargetHunterModules.getCritCoachStatus(client));
+                }
                 if (AmethystFinderPvpToolkitScreen.isHudEnabled()) {
                     int cooldown = Math.round(player.getAttackStrengthScale(0.0F) * 100.0F);
                     lines.add("HP " + Math.round(player.getHealth() * 10.0F) / 10.0F
