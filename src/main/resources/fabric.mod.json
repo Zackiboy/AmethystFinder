@@ -10,6 +10,9 @@
   },
   "license": "MIT",
   "environment": "client",
+  "mixins": [
+    "amethystfinder.mixins.json"
+  ],
   "entrypoints": {
     "client": ["dev.zackiboy.amethystfinder.AmethystFinderClient"],
     "modmenu": ["dev.zackiboy.amethystfinder.AmethystFinderModMenu"]
