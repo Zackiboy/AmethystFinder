@@ -80,23 +80,23 @@ public final class AmethystFinderMenuScreen extends Screen {
     @Override
     protected void init() {
         buttonLabels.clear();
-        int sidebarX = 18;
-        int sidebarY = 62;
-        int sidebarWidth = 98;
-        int sidebarStep = Math.max(17, Math.min(24, (this.height - 100) / CATEGORIES.length));
-
+        int tabColumns = 6;
+        int tabGap = 6;
+        int tabWidth = Math.max(1, (this.width - 40 - (tabColumns - 1) * tabGap) / tabColumns);
         for (int i = 0; i < CATEGORIES.length; i++) {
             String item = CATEGORIES[i];
-            int y = sidebarY + i * sidebarStep;
-            addTextButton(Button.builder(Component.literal(
-                            (item.equals(category) ? "» " : "") + item),
+            int col = i % tabColumns;
+            int row = i / tabColumns;
+            int tabX = 20 + col * (tabWidth + tabGap);
+            int tabY = 56 + row * 23;
+            addTextButton(Button.builder(Component.literal(item),
                     button -> switchTo(item))
-                    .bounds(sidebarX, y, sidebarWidth, 22).build());
+                    .bounds(tabX, tabY, tabWidth, 20).build());
         }
 
-        int contentX = 150;
-        int contentWidth = Math.max(1, this.width - contentX - 24);
-        int rowY = 94;
+        int contentX = 24;
+        int contentWidth = Math.max(1, this.width - 48);
+        int rowY = 128;
         int maxRows = switch (category) {
             case "Bases" -> 7;
             case "Combat" -> 6;
@@ -302,23 +302,23 @@ public final class AmethystFinderMenuScreen extends Screen {
         int presetWidth = Math.max(1, (contentWidth - 16) / 5);
         addTextButton(Button.builder(Component.literal("Notes"),
                 button -> { SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.NOTE_BLOCKS); refresh(); })
-                .bounds(x, 62, presetWidth, 20).build());
+                .bounds(x, 128, presetWidth, 20).build());
         addTextButton(Button.builder(Component.literal("Containers"),
                 button -> { SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.CONTAINERS); refresh(); })
-                .bounds(x + presetWidth + 4, 62, presetWidth, 20).build());
+                .bounds(x + presetWidth + 4, 128, presetWidth, 20).build());
         addTextButton(Button.builder(Component.literal("Interactables"),
                 button -> { SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.INTERACTABLES); refresh(); })
-                .bounds(x + (presetWidth + 4) * 2, 62, presetWidth, 20).build());
+                .bounds(x + (presetWidth + 4) * 2, 128, presetWidth, 20).build());
         addTextButton(Button.builder(Component.literal("All"),
                 button -> { SoundFinderConfig.setAll(true); refresh(); })
-                .bounds(x + (presetWidth + 4) * 3, 62, presetWidth, 20).build());
+                .bounds(x + (presetWidth + 4) * 3, 128, presetWidth, 20).build());
         addTextButton(Button.builder(Component.literal("None"),
                 button -> { SoundFinderConfig.setAll(false); refresh(); })
-                .bounds(x + (presetWidth + 4) * 4, 62, presetWidth, 20).build());
+                .bounds(x + (presetWidth + 4) * 4, 128, presetWidth, 20).build());
 
         for (int i = start; i < end; i++) {
             String id = SoundFinderConfig.getSoundIds().get(i);
-            int rowY = y + (i - start) * 26;
+            int rowY = y + 32 + (i - start) * 26;
             addTextButton(Button.builder(Component.literal(
                             SoundFinderConfig.isEnabled(id) ? "ON" : "OFF"),
                     button -> {
@@ -435,48 +435,44 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void renderClickGui(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
 
-        graphics.fill(0, 0, this.width, this.height, 0xA9000000);
-        int left = 12;
+        graphics.fill(0, 0, this.width, this.height, 0xB8000000);
+        int left = 14;
         int top = 12;
-        int right = this.width - 12;
+        int right = this.width - 14;
         int bottom = this.height - 12;
 
-        // The window has a quiet base surface, but no outlined module/settings cards.
-        fillRoundedRect(graphics, left, top, right, bottom, 0xE910131A, 12);
-        fillRoundedRect(graphics, left + 2, top + 2, right - 2, 50,
-                0xFF1B202B, 10);
+        fillRoundedRect(graphics, left, top, right, bottom, 0xF00D1018, 10);
+        fillRoundedRect(graphics, left + 2, top + 2, right - 2, 46, 0xFF171C27, 8);
+        fillRoundedRect(graphics, 24, 22, 30, 38, theme.accent(), 4);
+        graphics.drawString(this.font, "S", 33, 33, 0xFF0D1018);
+        graphics.drawString(this.font, "SHADOW CLIENT", 64, 21, 0xFFF4F6FC);
+        graphics.drawString(this.font, "FABRIC  /  1.21.11", 64, 34, 0xFF8994A8);
+        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT),
+                right - this.font.width(category.toUpperCase(Locale.ROOT)) - 20, 27, theme.accent());
 
-        fillRoundedRect(graphics, 23, 20, 28, 43, theme.accent(), 3);
-        graphics.drawString(this.font, "SHADOW", 36, 20, 0xFFF4F2FF);
-        graphics.drawString(this.font, "CLIENT", 36, 32, theme.accent());
-        graphics.drawString(this.font, "1.21.11  /  FABRIC", 111, 27, 0xFF8992A5);
-        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT), 150, 18, 0xFFF4F2FF);
-        graphics.drawString(this.font, "MODULES  /  SETTINGS", 150, 32, 0xFF8992A5);
-        fillRoundedRect(graphics, right - 116, 27, right - 109, 34,
-                theme.accent(), 3);
-        graphics.drawString(this.font, "CLICKGUI  ACTIVE", right - 102, 27,
-                theme.accentSecondary());
-
+        // A single content surface with two clean module columns, matching the compact
+        // category-panel layout in the Krypton reference without copying its artwork.
+        fillRoundedRect(graphics, 20, 108, right - 6, bottom - 38, 0xFF121722, 7);
+        graphics.drawString(this.font, category.toUpperCase(Locale.ROOT) + "  /  MODULES",
+                30, 115, theme.accentSecondary());
+        graphics.drawString(this.font, "CLICK TO TOGGLE  ·  SETTINGS",
+                30, 115, theme.muted());
 
         switch (category) {
-            // In module categories the clickable labels are the content; no
-            // second status-text layer is drawn underneath them.
             case "Blocks" -> renderBlocks(graphics, theme);
             case "Sounds" -> renderSounds(graphics, theme);
             case "Gear" -> renderGear(graphics, theme);
             default -> { }
         }
 
-        graphics.drawString(this.font, "O  MENU", 142, this.height - 28, 0xFF929BAC);
-        graphics.drawString(this.font, "ESC  CLOSE", 211, this.height - 28, 0xFF929BAC);
-        graphics.drawString(this.font, "THEME  " + theme.name().toUpperCase(Locale.ROOT),
-                right - 154, this.height - 28, theme.accentSecondary());
+        graphics.drawString(this.font, "RIGHT SHIFT  MENU", 24, this.height - 27, 0xFF929BAC);
+        graphics.drawString(this.font, "ESC  CLOSE", right - 92, this.height - 27, 0xFF929BAC);
 
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTextOnlyControls(graphics, mouseX, mouseY, theme);
     }
 
-    /** Draw controls as labels only: no fills, cards, borders, or duplicate vanilla text. */
+    /** Draw each module once, using compact Krypton-inspired rows and switch indicators. */
     private void renderTextOnlyControls(GuiGraphics graphics, int mouseX, int mouseY,
                                          AmethystFinderUiConfig.Theme theme) {
         for (var child : children()) {
@@ -486,43 +482,72 @@ public final class AmethystFinderMenuScreen extends Screen {
             int y = button.getY();
             int width = button.getWidth();
             int height = button.getHeight();
-            String rawLabel = buttonLabels.getOrDefault(button, "");
+            String raw = buttonLabels.getOrDefault(button, "");
             boolean hovered = mouseX >= x && mouseX < x + width
                     && mouseY >= y && mouseY < y + height;
+            boolean tab = y >= 54 && y < 104;
+            boolean footer = y >= this.height - 64;
+            boolean selectedTab = tab && raw.equals(category);
+            boolean enabled = raw.endsWith(": ON") || raw.equals("ON");
+            boolean disabled = raw.endsWith(": OFF") || raw.equals("OFF");
+            boolean toggle = enabled || disabled;
 
-            boolean selected = rawLabel.startsWith("»");
-            boolean enabled = rawLabel.endsWith(": ON") || rawLabel.equals("ON");
-            boolean disabled = rawLabel.endsWith(": OFF") || rawLabel.equals("OFF");
-            boolean close = rawLabel.startsWith("Close");
-
-            String label = selected ? rawLabel.substring(1).trim() : rawLabel;
-            String shown = label;
-            int maxTextWidth = Math.max(8, width - 14);
-            while (!shown.isEmpty()
-                    && this.font.width(shown + (shown.equals(label) ? "" : "…")) > maxTextWidth) {
-                shown = shown.substring(0, shown.length() - 1);
-            }
-            if (!shown.equals(label)) shown += "…";
-
-            int colour = selected ? theme.accent()
-                    : hovered ? theme.accentSecondary()
-                    : enabled ? 0xFF91E8B9
-                    : disabled ? 0xFF9AA4B5
-                    : close ? 0xFFFF9AA8
-                    : theme.text();
-
-            int leftInset = x < 130 ? 7 : 5;
-            boolean pageControl = rawLabel.equals("Previous") || rawLabel.equals("Next");
-            int minY = close || pageControl ? this.height - 62 : 54;
-            int maxY = close ? this.height - 9
-                    : pageControl ? this.height - 42 : this.height - 42;
-            // Keep main content inside its viewport; footer actions use their own strip.
-            if (x < 12 || x + width > this.width - 12
-                    || y < minY || y + height > maxY) {
+            if (x < 12 || x + width > this.width - 12) continue;
+            if (tab) {
+                int fill = selectedTab ? 0xFF263D62 : hovered ? 0xFF242B38 : 0xFF1A202B;
+                fillRoundedRect(graphics, x, y, x + width, y + height, fill, 5);
+                if (selectedTab) {
+                    fillRoundedRect(graphics, x + 5, y + 4, x + 8, y + height - 4,
+                            theme.accent(), 2);
+                }
+                int textWidth = this.font.width(raw);
+                int textX = x + Math.max(5, (width - textWidth) / 2);
+                graphics.drawString(this.font, raw, textX, y + 6,
+                        selectedTab ? theme.accentSecondary() : 0xFFD4DAE5);
                 continue;
             }
-            graphics.drawString(this.font, shown, x + leftInset,
-                    y + (height - 8) / 2, colour);
+
+            if (footer) {
+                if (y < this.height - 64 || y + height > this.height - 8) continue;
+                if (hovered) fillRoundedRect(graphics, x, y, x + width, y + height, 0xFF242B38, 4);
+                graphics.drawString(this.font, raw, x + 7, y + (height - 8) / 2,
+                        raw.startsWith("Close") ? 0xFFFF9AA8 : theme.muted());
+                continue;
+            }
+
+            if (y < 126 || y + height > this.height - 48) continue;
+            int rowFill = hovered ? 0xFF293246 : 0xFF1B222E;
+            fillRoundedRect(graphics, x, y, x + width, y + height, rowFill, 5);
+
+            String label = raw;
+            if (toggle && raw.contains(": ")) {
+                label = raw.substring(0, raw.lastIndexOf(": "));
+            } else if (raw.equals("ON") || raw.equals("OFF")) {
+                label = "";
+            }
+
+            int indicatorWidth = toggle ? 30 : 10;
+            int available = Math.max(8, width - indicatorWidth - 22);
+            String shown = label;
+            while (!shown.isEmpty() && this.font.width(shown) > available) {
+                shown = shown.substring(0, shown.length() - 1);
+            }
+            if (!shown.equals(label) && !shown.isEmpty()) shown = shown.substring(0, Math.max(0, shown.length() - 1)) + "…";
+            graphics.drawString(this.font, shown, x + 9, y + (height - 8) / 2,
+                    toggle && enabled ? 0xFF9DC8FF : hovered ? theme.text() : 0xFFD5DCE8);
+
+            if (toggle) {
+                int sx = x + width - 39;
+                int sy = y + (height - 12) / 2;
+                fillRoundedRect(graphics, sx, sy, sx + 30, sy + 12,
+                        enabled ? 0xFF3F83D8 : 0xFF3A414E, 6);
+                int dotX = enabled ? sx + 21 : sx + 3;
+                fillRoundedRect(graphics, dotX, sy + 2, dotX + 8, sy + 10,
+                        0xFFF5F7FC, 4);
+            } else {
+                graphics.drawString(this.font, "›", x + width - 14,
+                        y + (height - 8) / 2, theme.muted());
+            }
         }
     }
 
@@ -737,8 +762,8 @@ public final class AmethystFinderMenuScreen extends Screen {
         int page = Math.min(blockPage, pages - 1);
         int start = page * BLOCK_PAGE_SIZE;
         int end = Math.min(start + BLOCK_PAGE_SIZE, ALL_BLOCKS.size());
-        int x = 140;
-        int contentWidth = Math.max(1, this.width - 174);
+        int x = 24;
+        int contentWidth = Math.max(1, this.width - 48);
         int toggleWidth = Math.min(58, Math.max(42, contentWidth / 5));
         int colourWidth = Math.min(82, Math.max(58, contentWidth / 4));
         int labelX = x + toggleWidth + 8;
@@ -758,7 +783,7 @@ public final class AmethystFinderMenuScreen extends Screen {
             }
             if (!shown.equals(id)) shown += "…";
             boolean enabled = BlockEspConfig.isEnabled(entry.id());
-            int rowTop = 94 + (i - start) * 26;
+            int rowTop = 160 + (i - start) * 26;
             g.drawString(this.font, shown, labelX, rowTop + 6,
                     enabled ? BlockEspConfig.getColor(entry.id()) : t.muted());
         }
@@ -770,9 +795,9 @@ public final class AmethystFinderMenuScreen extends Screen {
         int page = Math.min(soundPage, pages - 1);
         int start = page * SOUND_PAGE_SIZE;
         int end = Math.min(start + SOUND_PAGE_SIZE, SoundFinderConfig.getSoundIds().size());
-        int x = 140;
+        int x = 24;
         g.drawString(this.font, "ENABLED EVENTS " + SoundFinderConfig.getEnabledCount()
-                + "   PAGE " + (page + 1) + " / " + pages, x, 78, t.accentSecondary());
+                + "   PAGE " + (page + 1) + " / " + pages, x, 148, t.accentSecondary());
 
         for (int i = start; i < end; i++) {
             String id = SoundFinderConfig.getSoundIds().get(i);
@@ -783,7 +808,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 shown = shown.substring(0, shown.length() - 1);
             }
             if (!shown.equals(id)) shown += "…";
-            int rowTop = 94 + (i - start) * 26;
+            int rowTop = 128 + (i - start) * 26;
             g.drawString(this.font, shown, x + 62, rowTop + 6,
                     SoundFinderConfig.isEnabled(id) ? t.text() : t.muted());
         }
