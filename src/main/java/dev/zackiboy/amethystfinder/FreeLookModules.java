@@ -51,6 +51,7 @@ public final class FreeLookModules {
             return;
         }
         if (client == null || client.player == null || client.level == null) return;
+        FreecamModules.disable();
         Player player = client.player;
         cameraYaw = player.getYRot();
         cameraPitch = player.getXRot();
@@ -91,6 +92,8 @@ public final class FreeLookModules {
         invertVertical = !invertVertical;
         save();
     }
+
+    public static void disable() { enabled = false; }
 
     public static void clearWorldState() {
         enabled = false;
