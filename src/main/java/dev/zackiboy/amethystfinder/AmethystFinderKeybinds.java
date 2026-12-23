@@ -61,6 +61,11 @@ public final class AmethystFinderKeybinds {
         registerModule("armour_hud", "key.amethystfinder.toggle_armour_hud", GLFW.GLFW_KEY_COMMA);
         registerModule("totem_counter", "key.amethystfinder.toggle_totem_counter", GLFW.GLFW_KEY_PERIOD);
         registerModule("threat_counter", "key.amethystfinder.toggle_threat_counter", GLFW.GLFW_KEY_MINUS);
+        registerModule("player_tracers", "key.amethystfinder.toggle_player_tracers", GLFW.GLFW_KEY_F7);
+        registerModule("low_health_alerts", "key.amethystfinder.toggle_low_health_alerts", GLFW.GLFW_KEY_F8);
+        registerModule("network_hud", "key.amethystfinder.toggle_network_hud", GLFW.GLFW_KEY_F9);
+        registerModule("auto_relog", "key.amethystfinder.toggle_auto_relog", GLFW.GLFW_KEY_F10);
+        registerModule("local_identity", "key.amethystfinder.open_local_identity", GLFW.GLFW_KEY_F11);
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
