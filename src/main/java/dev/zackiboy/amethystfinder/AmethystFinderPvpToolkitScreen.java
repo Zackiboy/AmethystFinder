@@ -20,6 +20,10 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
         return hudEnabled;
     }
 
+    public static void toggleHud() {
+        hudEnabled = !hudEnabled;
+    }
+
     @Override
     protected void init() {
         addRenderableWidget(Button.builder(
@@ -28,7 +32,21 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
                     hudEnabled = !hudEnabled;
                     Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
                 })
-                .bounds(this.width / 2 - 115, this.height - 67, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 121, 230, 22).build());
+        addRenderableWidget(Button.builder(
+                Component.literal("Auto Totem: " + (AutoTotem.isEnabled() ? "ON" : "OFF")),
+                button -> {
+                    AutoTotem.setEnabled(!AutoTotem.isEnabled());
+                    Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
+                })
+                .bounds(this.width / 2 - 115, this.height - 93, 230, 22).build());
+        addRenderableWidget(Button.builder(
+                Component.literal("Totem threshold: " + AutoTotem.getThreshold() + " HP"),
+                button -> {
+                    AutoTotem.cycleThreshold();
+                    Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
+                })
+                .bounds(this.width / 2 - 115, this.height - 65, 230, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Back to main menu"),
                 button -> Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen()))
                 .bounds(this.width / 2 - 115, this.height - 37, 230, 22).build());
@@ -36,7 +54,15 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        try {
+            renderContent(graphics, mouseX, mouseY, partialTick);
+        } catch (Throwable error) {
+            AmethystFinderNavigator.showError(error);
+        }
+    }
+
+    private void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) {
@@ -67,6 +93,10 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
                     left, y += line, 0xFFFFFFFF);
             graphics.drawString(this.font, "Off hand: " + itemName(player.getOffhandItem()),
                     left, y += line, 0xFFFFFFFF);
+            graphics.drawString(this.font,
+                    "Auto Totem: " + (AutoTotem.isEnabled() ? "ON" : "OFF")
+                            + "   Trigger at " + AutoTotem.getThreshold() + " HP",
+                    left, y += line, AutoTotem.isEnabled() ? 0xFF55DD88 : 0xFFB8B8B8);
             graphics.fill(left, y + 25, this.width / 2 + 190, y + 26, 0xFF39465B);
             graphics.drawString(this.font, "CROSSHAIR TARGET", left, y += 39, 0xFFFF70D2);
             if (client.crosshairPickEntity instanceof Player target && target != player) {
@@ -82,10 +112,9 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
                         left, y += line, 0xFFB8B8B8);
             }
             graphics.drawCenteredString(this.font,
-                    "Information only: no auto-clicking, aiming, or combat automation.",
-                    this.width / 2, this.height - 93, 0xFF9DAABD);
+                    "Defensive helper only: Auto Totem moves an inventory totem to your offhand.",
+                    this.width / 2, this.height - 148, 0xFF9DAABD);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private static String itemName(ItemStack stack) {

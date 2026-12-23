@@ -22,29 +22,33 @@ public final class AmethystFinderMenuScreen extends Screen {
     @Override
     protected void init() {
         int gap = 10;
-        int buttonWidth = Math.min(190, (this.width - 54 - gap) / 2);
+        int buttonWidth = Math.min(190, (this.width - 64 - gap) / 2);
         int totalWidth = buttonWidth * 2 + gap;
         int left = this.width / 2 - totalWidth / 2;
         int right = left + buttonWidth + gap;
-        int top = Math.max(76, (this.height - 164) / 2);
-        int step = 32;
+        int top = Math.max(48, Math.min(86, (this.height - 170) / 2));
+        int step = 28;
 
         addModuleButton("Amethyst Finder", left, top, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new AmethystFinderSettingsScreen()));
+                () -> AmethystFinderNavigator.open(AmethystFinderSettingsScreen::new));
         addModuleButton("Block ESP", right, top, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new BlockEspScreen()));
+                () -> AmethystFinderNavigator.open(BlockEspScreen::new));
         addModuleButton("Sound Finder", left, top + step, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new SoundFinderScreen()));
+                () -> AmethystFinderNavigator.open(SoundFinderScreen::new));
         addModuleButton("World Inspector", right, top + step, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new AmethystFinderWorldInspectorScreen()));
+                () -> AmethystFinderNavigator.open(AmethystFinderWorldInspectorScreen::new));
         addModuleButton("Gear Monitor", left, top + step * 2, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new AmethystFinderGearScreen()));
+                () -> AmethystFinderNavigator.open(AmethystFinderGearScreen::new));
         addModuleButton("PvP Toolkit", right, top + step * 2, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen()));
+                () -> AmethystFinderNavigator.open(AmethystFinderPvpToolkitScreen::new));
         addModuleButton("Spectator Watch", left, top + step * 3, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new AmethystFinderSpectatorWatchScreen()));
+                () -> AmethystFinderNavigator.open(AmethystFinderSpectatorWatchScreen::new));
         addModuleButton("Help and Controls", right, top + step * 3, buttonWidth,
-                () -> Minecraft.getInstance().setScreen(new AmethystFinderHelpScreen()));
+                () -> AmethystFinderNavigator.open(AmethystFinderHelpScreen::new));
+        addModuleButton("PvP Utilities", left, top + step * 4, buttonWidth,
+                () -> AmethystFinderNavigator.open(AmethystFinderCombatModulesScreen::new));
+        addModuleButton("Appearance & Controls", right, top + step * 4, buttonWidth,
+                () -> AmethystFinderNavigator.open(AmethystFinderAppearanceScreen::new));
 
         addRenderableWidget(Button.builder(Component.literal("Close"),
                 button -> Minecraft.getInstance().setScreen(parent))
@@ -53,27 +57,39 @@ public final class AmethystFinderMenuScreen extends Screen {
 
     private void addModuleButton(String label, int x, int y, int width, Runnable action) {
         addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
-                .bounds(x, y, width, 26).build());
+                .bounds(x, y, width, 23).build());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-        int panelLeft = this.width / 2 - 215;
-        int panelRight = this.width / 2 + 215;
-        int panelTop = 58;
-        int panelBottom = this.height - 39;
-        graphics.fill(panelLeft, panelTop, panelRight, panelBottom, 0xD9111726);
-        graphics.fill(panelLeft, panelTop, panelRight, panelTop + 2, 0xFFFF55CC);
-        graphics.drawCenteredString(this.font, "AMETHYST FINDER", this.width / 2, 20, 0xFFFF70D2);
+        try {
+            renderContent(graphics, mouseX, mouseY, partialTick);
+        } catch (Throwable error) {
+            AmethystFinderNavigator.showError(error);
+        }
+    }
+
+    private void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
+        graphics.fill(0, 0, this.width, this.height, theme.background());
+        graphics.fill(24, 58, this.width - 24, this.height - 29, theme.panel());
+        graphics.fill(24, 58, this.width - 24, 61, theme.accent());
+        graphics.fill(24, 62, 28, this.height - 39, theme.accentSecondary());
+        graphics.drawCenteredString(this.font, "AMETHYST FINDER", this.width / 2, 18, theme.accent());
         graphics.drawCenteredString(this.font,
                 "CLIENT TOOLKIT  /  SCANNERS  /  COMBAT  /  WORLD INFO",
-                this.width / 2, 39, 0xFFB9C6D8);
+                this.width / 2, 38, theme.muted());
+        graphics.drawString(this.font, "MODULES", 42, 70, theme.accentSecondary());
         graphics.drawCenteredString(this.font,
                 "Amethyst: " + (AmethystFinderConfig.isEnabled() ? "ON" : "OFF")
-                        + "     Sound filters: " + SoundFinderConfig.getEnabledCount()
-                        + "     PvP HUD: " + (AmethystFinderPvpToolkitScreen.isHudEnabled() ? "ON" : "OFF"),
-                this.width / 2, this.height - 51, 0xFFD5DCE8);
+                        + "    Sound filters: " + SoundFinderConfig.getEnabledCount(),
+                this.width / 2, this.height - 47, theme.text());
+        graphics.drawCenteredString(this.font,
+                "Theme: " + theme.name() + "    Map: "
+                        + (AmethystFinderUiConfig.isMinimapEnabled() ? "ON" : "OFF")
+                        + "    O: " + AmethystFinderKeybinds.openMenuName()
+                        + "    M: " + AmethystFinderKeybinds.minimapName(),
+                this.width / 2, this.height - 35, theme.muted());
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
