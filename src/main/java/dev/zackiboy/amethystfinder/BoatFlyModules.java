@@ -2,7 +2,7 @@ package dev.zackiboy.amethystfinder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.phys.Vec3;
 
 /** Flight movement for the boat the local player is currently riding. */
