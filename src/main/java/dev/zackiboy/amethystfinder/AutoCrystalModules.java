@@ -524,7 +524,7 @@ public final class AutoCrystalModules {
             sendSelectedSlot(client, slot);
         }
         facePosition(client, Vec3.atCenterOf(hit.getBlockPos()));
-        client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
+        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
         if (previous != slot) {
             player.getInventory().setSelectedSlot(previous);
