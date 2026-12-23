@@ -331,7 +331,7 @@ public final class AmethystFinderHud {
         }
 
         if (!details.isEmpty()) {
-            int separatorY = y + MODULE_START + modules.size() * ROW_HEIGHT + 3;
+            int separatorY = rowY + 3;
             graphics.fill(x + 6, separatorY, x + PANEL_WIDTH - 6,
                     separatorY + 1, 0x664C5870);
             int detailY = separatorY + 4;
