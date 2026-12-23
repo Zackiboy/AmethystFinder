@@ -15,17 +15,27 @@ import net.minecraft.world.entity.player.Player;
  * It does not query server-only data, request chunks, or reveal untracked players.
  */
 public final class AmethystFinderSpectatorWatchScreen extends Screen {
-    private static final double WATCH_RADIUS = 64.0;
-
     public AmethystFinderSpectatorWatchScreen() {
         super(Component.literal("Spectator Watch"));
     }
 
     @Override
     protected void init() {
+        addRenderableWidget(Button.builder(
+                Component.literal("Spectator alerts: " + (AntiSpectatorMonitor.areAlertsEnabled() ? "ON" : "OFF")),
+                button -> {
+                    AntiSpectatorMonitor.toggleAlerts();
+                    Minecraft.getInstance().setScreen(new AmethystFinderSpectatorWatchScreen());
+                }).bounds(this.width / 2 - 115, this.height - 91, 230, 22).build());
+        addRenderableWidget(Button.builder(
+                Component.literal("Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks"),
+                button -> {
+                    AntiSpectatorMonitor.cycleRadius();
+                    Minecraft.getInstance().setScreen(new AmethystFinderSpectatorWatchScreen());
+                }).bounds(this.width / 2 - 115, this.height - 63, 230, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Back to main menu"),
                 button -> Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen()))
-                .bounds(this.width / 2 - 115, this.height - 37, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 35, 230, 22).build());
     }
 
     @Override
@@ -42,7 +52,7 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
             List<? extends Player> nearby = client.level.players().stream()
                     .filter(other -> other != client.player)
                     .filter(Player::isSpectator)
-                    .filter(other -> other.distanceToSqr(client.player) <= WATCH_RADIUS * WATCH_RADIUS)
+                    .filter(other -> other.distanceToSqr(client.player) <= (double) AntiSpectatorMonitor.getRadius() * AntiSpectatorMonitor.getRadius())
                     .sorted(Comparator.comparingDouble(other ->
                             other.distanceToSqr(client.player)))
                     .toList();
@@ -50,7 +60,7 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
             int y = 76;
             if (nearby.isEmpty()) {
                 graphics.drawString(this.font,
-                        "No client-tracked spectator players detected within 64 blocks.",
+                        "No client-tracked spectator players detected within " + AntiSpectatorMonitor.getRadius() + " blocks.",
                         left, y, 0xFF8BE0A4);
             } else {
                 graphics.drawString(this.font,
@@ -69,12 +79,12 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
                 }
             }
         }
-        graphics.fill(26, this.height - 82, this.width - 26, this.height - 81, 0xFF39465B);
+        graphics.fill(26, this.height - 116, this.width - 26, this.height - 115, 0xFF39465B);
         graphics.drawCenteredString(this.font,
-                "Limit: only players/entities Minecraft has already sent to and tracks on this client.",
-                this.width / 2, this.height - 70, 0xFFFFD36B);
+                "Alerts: " + (AntiSpectatorMonitor.areAlertsEnabled() ? "ON" : "OFF") + "   /   Radius: " + AntiSpectatorMonitor.getRadius() + " blocks",
+                this.width / 2, this.height - 110, 0xFFFFD36B);
         graphics.drawCenteredString(this.font,
-                "Untracked, server-hidden, or out-of-range spectators cannot be identified by a client mod.",
-                this.width / 2, this.height - 56, 0xFF9DAABD);
+                "Only already tracked entities can be reported; hidden server-side spectators cannot be exposed.",
+                this.width / 2, this.height - 98, 0xFF9DAABD);
     }
 }
