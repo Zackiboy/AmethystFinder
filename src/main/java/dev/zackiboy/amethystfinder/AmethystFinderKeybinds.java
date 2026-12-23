@@ -12,19 +12,18 @@ import org.lwjgl.glfw.GLFW;
 /** All Shadow Client hotkeys, registered in Minecraft's Controls screen. */
 public final class AmethystFinderKeybinds {
     private static KeyMapping.Category category;
-    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam, editHudLayout;
+    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam;
     private static final Map<String, KeyMapping> MODULE_TOGGLES = new LinkedHashMap<>();
     private AmethystFinderKeybinds() {}
 
     public static void register() {
         category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("amethystfinder", "general"));
-        openMenu = register("key.amethystfinder.open_menu", GLFW.GLFW_KEY_O);
+        openMenu = register("key.amethystfinder.open_menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         toggleMinimap = register("key.amethystfinder.toggle_minimap", GLFW.GLFW_KEY_M);
         toggleCombatHud = register("key.amethystfinder.toggle_combat_hud", GLFW.GLFW_KEY_H);
         usePearl = register("key.amethystfinder.use_pearl", GLFW.GLFW_KEY_P);
         swapElytra = register("key.amethystfinder.swap_elytra", GLFW.GLFW_KEY_X);
         toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_V);
-        editHudLayout = register("key.amethystfinder.edit_hud_layout", GLFW.GLFW_KEY_Y);
         registerModule("shadow_client", "key.amethystfinder.toggle_shadow_client", GLFW.GLFW_KEY_B);
         registerModule("free_look", "key.amethystfinder.toggle_free_look", GLFW.GLFW_KEY_N);
         registerModule("surface_markers", "key.amethystfinder.toggle_surface_markers", GLFW.GLFW_KEY_KP_0);
@@ -71,13 +70,19 @@ public final class AmethystFinderKeybinds {
         for (Map.Entry<String, KeyMapping> entry : MODULE_TOGGLES.entrySet()) {
             while (entry.getValue().consumeClick()) {
                 if (client == null || client.player == null || client.screen != null) continue;
-                toggleModule(entry.getKey(), client);
+                toggleModuleById(entry.getKey(), client);
             }
         }
     }
 
-    private static void toggleModule(String id, Minecraft client) {
+    public static void toggleModuleById(String id, Minecraft client) {
         switch (id) {
+            case "combat_hud" -> AmethystFinderPvpToolkitScreen.toggleHud();
+            case "minimap" -> AmethystFinderUiConfig.toggleMinimap();
+            case "freecam" -> FreecamModules.toggle(client);
+            case "block_refill" -> AutoRefill.setEnabled(!AutoRefill.isEnabled());
+            case "container_sound_hunt" -> SoundFinderConfig.toggleModuleEnabled();
+            case "amethyst_scanner" -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled());
             case "shadow_client" -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled());
             case "free_look" -> FreeLookModules.toggle(client);
             case "surface_markers" -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible());
@@ -150,7 +155,6 @@ public final class AmethystFinderKeybinds {
     public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
     public static boolean consumeElytraSwap() { return swapElytra != null && swapElytra.consumeClick(); }
     public static boolean consumeFreecam() { return toggleFreecam != null && toggleFreecam.consumeClick(); }
-    public static boolean consumeEditHudLayout() { return editHudLayout != null && editHudLayout.consumeClick(); }
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
     public static String combatHudName() { return keyName(toggleCombatHud); }
