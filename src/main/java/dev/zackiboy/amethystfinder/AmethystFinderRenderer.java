@@ -46,8 +46,7 @@ public final class AmethystFinderRenderer {
 
     private static void render(WorldRenderContext context) {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null
-                || client.level.dimension() != Level.OVERWORLD) {
+        if (client.level == null || client.player == null) {
             return;
         }
 
