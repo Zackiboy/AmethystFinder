@@ -338,8 +338,6 @@ public final class AmethystFinderHud {
                     new ModuleEntry("auto_totem", "Auto Totem", AutoTotem.isEnabled()),
                     new ModuleEntry("spectator_alerts", "Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled()),
                     new ModuleEntry("player_radar", "Player Radar", CombatAssistModules.isPlayerRadarEnabled()),
-                    new ModuleEntry("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled()),
-                    new ModuleEntry("auto_anchor", "Auto Anchor", AutoAnchorMacro.isEnabled()),
                     new ModuleEntry("shield_breaker", "Shield Breaker", AutoShieldBreaker.isEnabled()),
                     new ModuleEntry("surround", "Surround", CombatModules.isSurroundEnabled()),
                     new ModuleEntry("block_refill", "Block Refill", AutoRefill.isEnabled())
