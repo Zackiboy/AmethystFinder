@@ -570,6 +570,16 @@ public final class AmethystFinderMenuScreen extends Screen {
                     return sy + 26;
                 });
 
+        addTextButton(Button.builder(Component.literal("Edit Local Name & Skin"),
+                        button -> Minecraft.getInstance().setScreen(new LocalIdentityScreen(this)))
+                .bounds(x, cursor, width, 22).build());
+        cursor += 30;
+
+        addTextButton(Button.builder(Component.literal("Configure Auto Relog"),
+                        button -> Minecraft.getInstance().setScreen(new AutoRelogScreen(this)))
+                .bounds(x, cursor, width, 22).build());
+        cursor += 30;
+
         cursor = addModuleRow("freecam", "Freecam", FreecamModules.isEnabled(),
                 () -> FreecamModules.toggle(Minecraft.getInstance()),
                 x, cursor, width, (sx, sy, sw) -> {
