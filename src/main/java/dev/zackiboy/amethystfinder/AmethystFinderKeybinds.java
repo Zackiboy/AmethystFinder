@@ -13,6 +13,8 @@ public final class AmethystFinderKeybinds {
     private static KeyMapping toggleMinimap;
     private static KeyMapping toggleCombatHud;
     private static KeyMapping usePearl;
+    private static KeyMapping swapElytra;
+    private static KeyMapping selectMace;
 
     private AmethystFinderKeybinds() {}
 
@@ -27,17 +29,25 @@ public final class AmethystFinderKeybinds {
                 "key.amethystfinder.toggle_combat_hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
         usePearl = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.amethystfinder.use_pearl", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, category));
+        swapElytra = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.swap_elytra", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
+        selectMace = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.select_mace", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
     }
 
     public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }
     public static boolean consumeMinimap() { return toggleMinimap != null && toggleMinimap.consumeClick(); }
     public static boolean consumeCombatHud() { return toggleCombatHud != null && toggleCombatHud.consumeClick(); }
     public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
+    public static boolean consumeElytraSwap() { return swapElytra != null && swapElytra.consumeClick(); }
+    public static boolean consumeMaceSwap() { return selectMace != null && selectMace.consumeClick(); }
 
     public static String openMenuName() { return keyName(openMenu); }
     public static String minimapName() { return keyName(toggleMinimap); }
     public static String combatHudName() { return keyName(toggleCombatHud); }
     public static String pearlName() { return keyName(usePearl); }
+    public static String elytraName() { return keyName(swapElytra); }
+    public static String maceName() { return keyName(selectMace); }
 
     private static String keyName(KeyMapping mapping) {
         return mapping == null ? "Not registered" : mapping.getTranslatedKeyMessage().getString();
