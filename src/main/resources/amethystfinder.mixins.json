@@ -6,7 +6,8 @@
     "CameraFreecamMixin",
     "EntityFreeLookMixin",
     "LocalDisplayNameMixin",
-    "LocalSkinMixin"
+    "LocalSkinMixin",
+    "EnvironmentAttributeProbeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
