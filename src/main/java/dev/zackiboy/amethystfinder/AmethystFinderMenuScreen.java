@@ -177,6 +177,14 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x + w + 12, y + step, w, AdvancedPvPModules::toggleReach);
         addAction("Attack range: " + AdvancedPvPModules.getAttackRange() + " blocks",
                 x, y + step * 2, w, AdvancedPvPModules::cycleAttackRange);
+        addToggle("Auto Crystal", AdvancedPvPModules.isAutoCrystalEnabled(),
+                x + w + 12, y + step * 2, w, AdvancedPvPModules::toggleAutoCrystal);
+        addToggle("Auto Hit Crystal (place obsidian)",
+                AdvancedPvPModules.isAutoHitCrystalEnabled(),
+                x, y + step * 3, w, AdvancedPvPModules::toggleAutoHitCrystal);
+        addToggle("Anchor Macro / Double Anchor",
+                AdvancedPvPModules.isAnchorMacroEnabled(),
+                x + w + 12, y + step * 3, w, AdvancedPvPModules::toggleAnchorMacro);
     }
 
     private void initMovement(int x, int y, int w, int step) {
@@ -477,10 +485,15 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 43, t.text());
         g.drawString(this.font, "Configured attack range: " + AdvancedPvPModules.getAttackRange() + " blocks",
                 x, y + 63, t.text());
+        g.drawString(this.font, "Auto Crystal: " + onOff(AdvancedPvPModules.isAutoCrystalEnabled())
+                        + "   Auto Hit Crystal: " + onOff(AdvancedPvPModules.isAutoHitCrystalEnabled()),
+                x, y + 86, t.text());
+        g.drawString(this.font, "Anchor Macro: " + onOff(AdvancedPvPModules.isAnchorMacroEnabled()),
+                x, y + 106, t.text());
         g.drawString(this.font, "Targets are client-tracked players with line of sight.",
-                x, y + 89, t.muted());
+                x, y + 130, t.muted());
         g.drawString(this.font, "Use only on servers where these modules are explicitly permitted.",
-                x, y + 109, t.muted());
+                x, y + 150, t.muted());
     }
 
     private void renderMovement(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
