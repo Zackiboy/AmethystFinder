@@ -93,7 +93,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int contentWidth = Math.max(1, this.width - contentX - 24);
         int rowY = 94;
         int rowStep = 32;
-        int halfWidth = Math.max(64, (contentWidth - 12) / 2);
+        int halfWidth = Math.max(1, (contentWidth - 12) / 2);
 
         switch (category) {
             case "Home" -> initHome(contentX, rowY, halfWidth, rowStep);
@@ -283,7 +283,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int start = page * SOUND_PAGE_SIZE;
         int end = Math.min(start + SOUND_PAGE_SIZE, SoundFinderConfig.getSoundIds().size());
 
-        int presetWidth = Math.max(54, (contentWidth - 16) / 5);
+        int presetWidth = Math.max(1, (contentWidth - 16) / 5);
         addTextButton(Button.builder(Component.literal("Notes"),
                 button -> { SoundFinderConfig.applyPreset(SoundFinderConfig.Preset.NOTE_BLOCKS); refresh(); })
                 .bounds(x, 62, presetWidth, 20).build());
@@ -311,15 +311,16 @@ public final class AmethystFinderMenuScreen extends Screen {
                     }).bounds(x, rowY, 54, 20).build());
         }
 
-        int settingsY = y + SOUND_PAGE_SIZE * 26 + 4;
-        addAction("Marker colour", x, settingsY, Math.max(90, (contentWidth - 16) / 3),
+        int settingsY = Math.min(y + SOUND_PAGE_SIZE * 26 + 4, this.height - 90);
+        int settingWidth = Math.max(1, (contentWidth - 16) / 3);
+        addAction("Marker colour", x, settingsY, settingWidth,
                 SoundFinderConfig::cycleMarkerColour);
         addAction("Lifetime: " + SoundFinderConfig.getMarkerLifetimeSeconds() + "s",
-                x + Math.max(90, (contentWidth - 16) / 3) + 8, settingsY,
-                Math.max(90, (contentWidth - 16) / 3), SoundFinderConfig::cycleMarkerLifetime);
+                x + settingWidth + 8, settingsY, settingWidth,
+                SoundFinderConfig::cycleMarkerLifetime);
         addAction("Range: " + SoundFinderConfig.getMaxRenderDistance() + " blocks",
-                x + (Math.max(90, (contentWidth - 16) / 3) + 8) * 2, settingsY,
-                Math.max(90, (contentWidth - 16) / 3), SoundFinderConfig::cycleMaxRenderDistance);
+                x + (settingWidth + 8) * 2, settingsY, settingWidth,
+                SoundFinderConfig::cycleMaxRenderDistance);
 
         addTextButton(Button.builder(Component.literal("Previous"),
                 button -> navigatePages(category, blockPage, Math.max(0, page - 1)))
@@ -704,7 +705,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int start = page * BLOCK_PAGE_SIZE;
         int end = Math.min(start + BLOCK_PAGE_SIZE, ALL_BLOCKS.size());
         int x = 140;
-        int contentWidth = Math.max(1, this.width - 164);
+        int contentWidth = Math.max(1, this.width - 174);
         int toggleWidth = Math.min(58, Math.max(42, contentWidth / 5));
         int colourWidth = Math.min(82, Math.max(58, contentWidth / 4));
         int labelX = x + toggleWidth + 8;
@@ -730,7 +731,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         }
     }
 
-        private void renderSounds(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderSounds(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         int pages = Math.max(1, (SoundFinderConfig.getSoundIds().size() + SOUND_PAGE_SIZE - 1)
                 / SOUND_PAGE_SIZE);
         int page = Math.min(soundPage, pages - 1);
@@ -755,7 +756,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         }
     }
 
-        private void renderVisuals(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+    private void renderVisuals(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         int x = 140;
         int y = 84;
         g.drawString(this.font, "Current theme: " + t.name(), x, y, t.accent());
