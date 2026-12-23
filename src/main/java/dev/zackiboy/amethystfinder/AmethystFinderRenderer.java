@@ -59,6 +59,7 @@ public final class AmethystFinderRenderer {
         }
 
         VertexConsumer lines = consumers.getBuffer(RenderTypes.lines());
+        VertexConsumer quads = consumers.getBuffer(RenderTypes.debugQuads());
         Set<Long> renderedChunks = new HashSet<>();
 
         if (AmethystFinderConfig.areMarkersVisible()) {
@@ -96,10 +97,10 @@ public final class AmethystFinderRenderer {
         }
 
         drawSusChunkMarkers(client.level, lines, pose, camera);
-        drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
+        drawBlockHighlights(client.level, lines, quads, pose, camera, client.player.blockPosition());
         drawSoundMarkers(client.level, lines, pose, camera);
-        drawPlayerHighlights(client, lines, pose, camera);
-        drawMobHighlights(client, lines, context.matrices(), camera, context.commandQueue());
+        drawPlayerHighlights(client, lines, quads, pose, camera);
+        drawMobHighlights(client, lines, quads, context.matrices(), camera, context.commandQueue());
         drawWaypoint(lines, pose, camera);
     }
 
@@ -194,8 +195,8 @@ public final class AmethystFinderRenderer {
     }
 
     private static void drawPlayerHighlights(Minecraft client, VertexConsumer lines,
-                                              PoseStack.Pose pose, Vec3 camera) {
-        if (!ReconModules.isPlayerEspEnabled() && !ReconModules.isTracersEnabled()) {
+                                              VertexConsumer quads, PoseStack.Pose pose, Vec3 camera) {
+        if (!ReconModules.isPlayerEspEnabled()) {
             return;
         }
 
@@ -207,12 +208,16 @@ public final class AmethystFinderRenderer {
                 continue;
             }
 
-            if (ReconModules.isPlayerEspEnabled()) {
+            int colour = ReconModules.getPlayerEspColour();
+            if (ReconModules.isPlayerEspFull()) {
+                drawFilledBox(quads, pose, camera, target.getBoundingBox(), colour);
                 drawEntityBox(lines, pose, camera, target.getBoundingBox(),
-                        (ReconModules.getEspColour() >> 16) & 0xFF,
-                        (ReconModules.getEspColour() >> 8) & 0xFF,
-                        ReconModules.getEspColour() & 0xFF,
-                        (ReconModules.getEspColour() >>> 24) & 0xFF);
+                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
+                        colour & 0xFF, (colour >>> 24) & 0xFF);
+            } else {
+                drawEntityBox(lines, pose, camera, target.getBoundingBox(),
+                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
+                        colour & 0xFF, (colour >>> 24) & 0xFF);
             }
             if (ReconModules.isTracersEnabled()) {
                 Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
@@ -225,13 +230,13 @@ public final class AmethystFinderRenderer {
     }
 
     private static void drawMobHighlights(Minecraft client, VertexConsumer lines,
-                                            PoseStack matrices, Vec3 camera,
+                                            VertexConsumer quads, PoseStack matrices, Vec3 camera,
                                             SubmitNodeCollector commandQueue) {
         if (!ReconModules.isMobEspEnabled()) {
             return;
         }
 
-        int colour = ReconModules.getEspColour();
+        int colour = ReconModules.getMobEspColour();
         int red = (colour >> 16) & 0xFF;
         int green = (colour >> 8) & 0xFF;
         int blue = colour & 0xFF;
@@ -241,12 +246,19 @@ public final class AmethystFinderRenderer {
             if (!(entity instanceof Mob mob) || !mob.isAlive() || mob.isRemoved()) {
                 continue;
             }
-            if (camera.distanceToSqr(mob.position()) > 160.0 * 160.0) {
+            if (camera.distanceToSqr(mob.position()) > 160.0 * 160.0
+                    || !MobEspConfig.isEnabled(mob.getType())) {
                 continue;
             }
 
-            drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
-                    red, green, blue, alpha);
+            if (ReconModules.isMobEspFull()) {
+                drawFilledBox(quads, matrices.last(), camera, mob.getBoundingBox(), colour);
+                drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
+                        red, green, blue, alpha);
+            } else {
+                drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
+                        red, green, blue, alpha);
+            }
             if (ReconModules.areMobLabelsEnabled()) {
                 drawMobLabel(client, mob, matrices, camera, commandQueue, colour);
             }
@@ -320,8 +332,8 @@ public final class AmethystFinderRenderer {
                 .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
     }
 
-    private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose,
-                                             Vec3 camera, BlockPos playerPos) {
+    private static void drawBlockHighlights(Level level, VertexConsumer lines, VertexConsumer quads,
+                                             PoseStack.Pose pose, Vec3 camera, BlockPos playerPos) {
         final double maxDistanceSquared = 112.0 * 112.0;
         final int maxRenderedBlocks = 1200;
         int rendered = 0;
@@ -343,9 +355,42 @@ public final class AmethystFinderRenderer {
                 continue;
             }
 
-            drawBlockBox(lines, pose, camera, pos, highlight.argb());
+            if (BlockEspConfig.isFullMode()) {
+                AABB box = new AABB(pos.getX(), pos.getY(), pos.getZ(),
+                        pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0);
+                drawFilledBox(quads, pose, camera, box, highlight.argb());
+                drawBlockBox(lines, pose, camera, pos, highlight.argb());
+            } else {
+                drawBlockBox(lines, pose, camera, pos, highlight.argb());
+            }
             if (++rendered >= maxRenderedBlocks) {
                 break;
+            }
+        }
+    }
+
+    private static void drawFilledBox(VertexConsumer quads, PoseStack.Pose pose, Vec3 camera,
+                                       AABB box, int argb) {
+        double[][] vertices = {
+                {box.minX, box.minY, box.minZ}, {box.maxX, box.minY, box.minZ},
+                {box.maxX, box.minY, box.maxZ}, {box.minX, box.minY, box.maxZ},
+                {box.minX, box.maxY, box.minZ}, {box.maxX, box.maxY, box.minZ},
+                {box.maxX, box.maxY, box.maxZ}, {box.minX, box.maxY, box.maxZ}
+        };
+        int[][] faces = {
+                {0, 1, 2, 3}, {4, 7, 6, 5}, {0, 4, 5, 1},
+                {1, 5, 6, 2}, {2, 6, 7, 3}, {3, 7, 4, 0}
+        };
+        int red = (argb >> 16) & 0xFF;
+        int green = (argb >> 8) & 0xFF;
+        int blue = argb & 0xFF;
+        int alpha = Math.max(30, Math.min(96, ((argb >>> 24) & 0xFF) / 3));
+        for (int[] face : faces) {
+            for (int vertex : face) {
+                double[] point = vertices[vertex];
+                quads.addVertex(pose, (float) (point[0] - camera.x),
+                        (float) (point[1] - camera.y), (float) (point[2] - camera.z))
+                        .setColor(red, green, blue, alpha);
             }
         }
     }
