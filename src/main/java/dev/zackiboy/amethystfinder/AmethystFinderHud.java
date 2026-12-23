@@ -115,8 +115,8 @@ public final class AmethystFinderHud {
         return switch (id) {
             case "auto_totem", "freecam", "free_look" -> 3;
             case "boat_fly" -> 2;
-            case "player_esp", "mob_esp" -> 2;
-            case "block_esp" -> 1;
+            case "player_esp", "mob_esp" -> 3;
+            case "block_esp" -> 2;
             default -> 1;
         };
     }
@@ -198,13 +198,19 @@ public final class AmethystFinderHud {
             case "spectator_alerts" -> "Detection radius: " + AntiSpectatorMonitor.getRadius() + " blocks";
             case "surround" -> "Placement delay: " + CombatModules.getActionDelayTicks() + " ticks";
             case "block_refill" -> "Refill threshold: " + AutoRefill.getThreshold();
-            case "player_esp" -> index == 0
-                    ? "ESP colour: " + ReconModules.getEspColourName()
-                    : "Tracers: " + onOff(ReconModules.isTracersEnabled());
-            case "mob_esp" -> index == 0
-                    ? "ESP colour: " + ReconModules.getEspColourName()
-                    : "Mob labels: " + onOff(ReconModules.areMobLabelsEnabled());
-            case "block_esp" -> "Open block list and colours";
+            case "player_esp" -> switch (index) {
+                case 0 -> "Colour: " + ReconModules.getPlayerEspColourName();
+                case 1 -> "Box style: " + ReconModules.getPlayerEspStyleName();
+                default -> "Tracers: " + onOff(ReconModules.isTracersEnabled());
+            };
+            case "mob_esp" -> switch (index) {
+                case 0 -> "Colour: " + ReconModules.getMobEspColourName();
+                case 1 -> "Box style: " + ReconModules.getMobEspStyleName();
+                default -> "Choose mob types";
+            };
+            case "block_esp" -> index == 0
+                    ? "Box style: " + BlockEspConfig.getRenderModeLabel()
+                    : "Choose blocks and colours";
             default -> "No extra settings";
         };
     }
@@ -236,14 +242,19 @@ public final class AmethystFinderHud {
             case "surround" -> CombatModules.cycleActionDelayTicks();
             case "block_refill" -> AutoRefill.cycleThreshold();
             case "player_esp" -> {
-                if (index == 0) ReconModules.cycleEspColour();
+                if (index == 0) ReconModules.cyclePlayerEspColour();
+                else if (index == 1) ReconModules.cyclePlayerEspStyle();
                 else ReconModules.toggleTracers();
             }
             case "mob_esp" -> {
-                if (index == 0) ReconModules.cycleEspColour();
-                else ReconModules.toggleMobLabels();
+                if (index == 0) ReconModules.cycleMobEspColour();
+                else if (index == 1) ReconModules.cycleMobEspStyle();
+                else client.setScreen(new MobEspScreen());
             }
-            case "block_esp" -> client.setScreen(new BlockEspScreen());
+            case "block_esp" -> {
+                if (index == 0) BlockEspConfig.cycleRenderMode();
+                else client.setScreen(new BlockEspScreen());
+            }
             default -> { }
         }
     }
