@@ -1,0 +1,40 @@
+package dev.zackiboy.amethystfinder;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
+
+/** Key mappings are registered with Minecraft so players can rebind them in Controls. */
+public final class AmethystFinderKeybinds {
+    private static KeyMapping.Category category;
+    private static KeyMapping openMenu;
+    private static KeyMapping toggleMinimap;
+    private static KeyMapping toggleCombatHud;
+
+    private AmethystFinderKeybinds() {}
+
+    public static void register() {
+        category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath("amethystfinder", "general"));
+        openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
+        toggleMinimap = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.toggle_minimap", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
+        toggleCombatHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.amethystfinder.toggle_combat_hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
+    }
+
+    public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }
+    public static boolean consumeMinimap() { return toggleMinimap != null && toggleMinimap.consumeClick(); }
+    public static boolean consumeCombatHud() { return toggleCombatHud != null && toggleCombatHud.consumeClick(); }
+
+    public static String openMenuName() { return keyName(openMenu); }
+    public static String minimapName() { return keyName(toggleMinimap); }
+    public static String combatHudName() { return keyName(toggleCombatHud); }
+
+    private static String keyName(KeyMapping mapping) {
+        return mapping == null ? "Not registered" : mapping.getTranslatedKeyMessage().getString();
+    }
+}
