@@ -102,6 +102,10 @@ public final class AmethystFinderKeybinds {
             }
             case "auto_crystal" -> AutoCrystalModules.toggleEnabled();
             case "auto_anchor" -> AutoAnchorMacro.toggleEnabled();
+            case "auto_relog" -> AutoRelogModules.setEnabled(!AutoRelogModules.isEnabled());
+            case "local_identity" -> {
+                if (client != null) client.setScreen(new LocalIdentityScreen(client.screen));
+            }
             case "spectator_alerts" -> AntiSpectatorMonitor.toggleAlerts();
             case "player_radar" -> CombatAssistModules.setPlayerRadarEnabled(!CombatAssistModules.isPlayerRadarEnabled());
             case "shield_breaker" -> AutoShieldBreaker.toggleEnabled();
