@@ -14,7 +14,7 @@ import net.minecraft.world.item.Items;
 
 /** Small category panels for the in-game HUD. Panels can be positioned independently. */
 public final class AmethystFinderHud {
-    public record ModuleEntry(String name, boolean enabled) {}
+    public record ModuleEntry(String id, String name, boolean enabled) {}
 
     private static final List<String> CATEGORY_IDS =
             List.of("combat", "misc", "base_finding", "render", "client");
@@ -176,58 +176,77 @@ public final class AmethystFinderHud {
         return shortened.isEmpty() ? "" : shortened + "...";
     }
 
-    private static List<ModuleEntry> modules(String id) {
+    static List<ModuleEntry> modules(String id) {
         return switch (id) {
             case "combat" -> List.of(
-                    new ModuleEntry("Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled()),
-                    new ModuleEntry("Auto Totem", AutoTotem.isEnabled()),
-                    new ModuleEntry("Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled()),
-                    new ModuleEntry("Player Radar", CombatAssistModules.isPlayerRadarEnabled()),
-                    new ModuleEntry("Auto Crystal", AutoCrystalModules.isEnabled()),
-                    new ModuleEntry("Auto Anchor", AutoAnchorMacro.isEnabled()),
-                    new ModuleEntry("Shield Breaker", AutoShieldBreaker.isEnabled()),
-                    new ModuleEntry("Surround", CombatModules.isSurroundEnabled()),
-                    new ModuleEntry("Block Refill", AutoRefill.isEnabled())
+                    new ModuleEntry("combat_hud", "Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled()),
+                    new ModuleEntry("auto_totem", "Auto Totem", AutoTotem.isEnabled()),
+                    new ModuleEntry("spectator_alerts", "Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled()),
+                    new ModuleEntry("player_radar", "Player Radar", CombatAssistModules.isPlayerRadarEnabled()),
+                    new ModuleEntry("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled()),
+                    new ModuleEntry("auto_anchor", "Auto Anchor", AutoAnchorMacro.isEnabled()),
+                    new ModuleEntry("shield_breaker", "Shield Breaker", AutoShieldBreaker.isEnabled()),
+                    new ModuleEntry("surround", "Surround", CombatModules.isSurroundEnabled()),
+                    new ModuleEntry("block_refill", "Block Refill", AutoRefill.isEnabled())
             );
             case "misc" -> List.of(
-                    new ModuleEntry("Auto Sprint", CombatAssistModules.isAutoSprintEnabled()),
-                    new ModuleEntry("Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled()),
-                    new ModuleEntry("Zoom", ClientExtrasModules.isZoomEnabled()),
-                    new ModuleEntry("Auto Mine", UtilityAutomationModules.isAutoMineEnabled()),
-                    new ModuleEntry("Auto Tool", UtilityAutomationModules.isAutoToolEnabled()),
-                    new ModuleEntry("Auto Eat", UtilityAutomationModules.isAutoEatEnabled()),
-                    new ModuleEntry("Auto TPA", ServerAutomationModules.isAutoTpaEnabled())
+                    new ModuleEntry("auto_sprint", "Auto Sprint", CombatAssistModules.isAutoSprintEnabled()),
+                    new ModuleEntry("auto_firework", "Auto Firework", UtilityAutomationModules.isAutoFireworkEnabled()),
+                    new ModuleEntry("zoom", "Zoom", ClientExtrasModules.isZoomEnabled()),
+                    new ModuleEntry("auto_mine", "Auto Mine", UtilityAutomationModules.isAutoMineEnabled()),
+                    new ModuleEntry("auto_tool", "Auto Tool", UtilityAutomationModules.isAutoToolEnabled()),
+                    new ModuleEntry("auto_eat", "Auto Eat", UtilityAutomationModules.isAutoEatEnabled()),
+                    new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled())
             );
             case "base_finding" -> List.of(
-                    new ModuleEntry("Storage ESP", BaseFinderModules.isStorageEspEnabled()),
-                    new ModuleEntry("Base Clues ESP", BaseFinderModules.isBaseCluesEnabled()),
-                    new ModuleEntry("Advanced Clues", BaseFinderModules.isAdvancedCluesEnabled()),
-                    new ModuleEntry("Storage HUD", BaseFinderModules.isHudEnabled()),
-                    new ModuleEntry("Sus Chunk Finder", SusChunkFinderConfig.isEnabled()),
-                    new ModuleEntry("Container Sounds", SoundFinderConfig.isModuleEnabled())
+                    new ModuleEntry("storage_esp", "Storage ESP", BaseFinderModules.isStorageEspEnabled()),
+                    new ModuleEntry("base_clues", "Base Clues ESP", BaseFinderModules.isBaseCluesEnabled()),
+                    new ModuleEntry("advanced_base_clues", "Advanced Clues", BaseFinderModules.isAdvancedCluesEnabled()),
+                    new ModuleEntry("storage_hud", "Storage HUD", BaseFinderModules.isHudEnabled()),
+                    new ModuleEntry("sus_chunk", "Sus Chunk Finder", SusChunkFinderConfig.isEnabled()),
+                    new ModuleEntry("container_sound_hunt", "Container Sounds", SoundFinderConfig.isModuleEnabled())
             );
             case "render" -> List.of(
-                    new ModuleEntry("Player ESP", ReconModules.isPlayerEspEnabled()),
-                    new ModuleEntry("Player Tracers", ReconModules.isTracersEnabled()),
-                    new ModuleEntry("Mob ESP", ReconModules.isMobEspEnabled()),
-                    new ModuleEntry("Amethyst Scanner", AmethystFinderConfig.isEnabled()),
-                    new ModuleEntry("Surface Markers", AmethystFinderConfig.areMarkersVisible()),
-                    new ModuleEntry("Block ESP", BlockEspConfig.isModuleEnabled()),
-                    new ModuleEntry("Sound Finder", SoundFinderConfig.isModuleEnabled())
+                    new ModuleEntry("player_esp", "Player ESP", ReconModules.isPlayerEspEnabled()),
+                    new ModuleEntry("player_tracers", "Player Tracers", ReconModules.isTracersEnabled()),
+                    new ModuleEntry("mob_esp", "Mob ESP", ReconModules.isMobEspEnabled()),
+                    new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
+                    new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
+                    new ModuleEntry("block_esp", "Block ESP", BlockEspConfig.isModuleEnabled()),
+                    new ModuleEntry("sound_finder", "Sound Finder", SoundFinderConfig.isModuleEnabled())
             );
             case "client" -> List.of(
-                    new ModuleEntry("Shadow Scanning", AmethystFinderConfig.isEnabled()),
-                    new ModuleEntry("Minimap", AmethystFinderUiConfig.isMinimapEnabled()),
-                    new ModuleEntry("Name Protect", ReconModules.isNameProtectEnabled()),
-                    new ModuleEntry("Freecam", FreecamModules.isEnabled()),
-                    new ModuleEntry("Free Look", FreeLookModules.isEnabled()),
-                    new ModuleEntry("Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled()),
-                    new ModuleEntry("Armour HUD", ClientExtrasModules.isArmourHudEnabled()),
-                    new ModuleEntry("Totem Counter", ClientExtrasModules.isTotemCounterEnabled()),
-                    new ModuleEntry("Threat Counter", ClientExtrasModules.isThreatCounterEnabled())
+                    new ModuleEntry("shadow_client", "Shadow Scanning", AmethystFinderConfig.isEnabled()),
+                    new ModuleEntry("minimap", "Minimap", AmethystFinderUiConfig.isMinimapEnabled()),
+                    new ModuleEntry("name_protect", "Name Protect", ReconModules.isNameProtectEnabled()),
+                    new ModuleEntry("freecam", "Freecam", FreecamModules.isEnabled()),
+                    new ModuleEntry("free_look", "Free Look", FreeLookModules.isEnabled()),
+                    new ModuleEntry("coordinates_hud", "Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled()),
+                    new ModuleEntry("armour_hud", "Armour HUD", ClientExtrasModules.isArmourHudEnabled()),
+                    new ModuleEntry("totem_counter", "Totem Counter", ClientExtrasModules.isTotemCounterEnabled()),
+                    new ModuleEntry("threat_counter", "Threat Counter", ClientExtrasModules.isThreatCounterEnabled())
             );
             default -> List.of();
         };
+    }
+
+    public record ModuleHit(String category, ModuleEntry module) {}
+
+    public static ModuleHit moduleAt(double mouseX, double mouseY,
+                                     int screenWidth, int screenHeight, Minecraft client) {
+        for (String category : CATEGORY_IDS) {
+            int x = panelX(category, screenWidth, screenHeight, client);
+            int y = panelY(category, screenWidth, screenHeight, client);
+            List<ModuleEntry> entries = modules(category);
+            for (int i = 0; i < entries.size(); i++) {
+                int rowY = y + MODULE_START + i * ROW_HEIGHT;
+                if (mouseX >= x + 2 && mouseX <= x + PANEL_WIDTH - 2
+                        && mouseY >= rowY - 1 && mouseY <= rowY + ROW_HEIGHT) {
+                    return new ModuleHit(category, entries.get(i));
+                }
+            }
+        }
+        return null;
     }
 
     private static List<String> detailLines(String id, Minecraft client) {
