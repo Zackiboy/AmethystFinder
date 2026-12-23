@@ -74,7 +74,8 @@ public final class AdvancedPvPModules {
             local.setDeltaMovement(0.0, velocity.y, 0.0);
         }
 
-        if ((!killAuraEnabled && !aimAssistEnabled && !reachEnabled)
+        if ((!killAuraEnabled && !aimAssistEnabled && !reachEnabled
+                && !autoCrystalEnabled && !autoHitCrystalEnabled && !anchorMacroEnabled)
                 || client.screen != null || local.isSpectator()
                 || local.getAbilities().invulnerable || !local.isAlive()) {
             return;
