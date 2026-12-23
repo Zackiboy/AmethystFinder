@@ -15,7 +15,7 @@ public final class AmethystFinderUiConfig {
                         int accentSecondary, int text, int muted) {}
 
     private static final Theme[] THEMES = {
-            new Theme("Amethyst", 0xFF100D1C, 0xE51C1730, 0xFFFF70D2, 0xFF8A63FF, 0xFFF7F0FF, 0xFFB8AFCB),
+            new Theme("Amethyst", 0xFF101117, 0xE5191B25, 0xFF9D6BFF, 0xFF55C7FF, 0xFFF7F0FF, 0xFFB8AFCB),
             new Theme("Ocean",    0xFF081725, 0xE5122B42, 0xFF45D6F5, 0xFF397BFF, 0xFFEAF8FF, 0xFF9CB9CC),
             new Theme("Emerald",  0xFF0B1B17, 0xE5163028, 0xFF5AF0A6, 0xFF22A77A, 0xFFEFFFF6, 0xFFA1C5B2),
             new Theme("Sunset",   0xFF21110F, 0xE536201C, 0xFFFFB05C, 0xFFFF5B75, 0xFFFFF2E8, 0xFFD2B5A6),
