@@ -17,6 +17,7 @@ public final class BaseFinderModules {
     private static final int CLUE_COLOUR = 0xFFFFB454;
     private static final Set<String> STORAGE_IDS = collectIds(true);
     private static final Set<String> BASE_CLUE_IDS = collectIds(false);
+    private static boolean hudEnabled;
 
     private BaseFinderModules() {}
 
@@ -80,6 +81,14 @@ public final class BaseFinderModules {
         BlockEspConfig.setColorForIds(BASE_CLUE_IDS, CLUE_COLOUR);
         BlockEspConfig.setEnabledForIds(BASE_CLUE_IDS, enabled);
         BlockEspScanner.rescanLoadedChunks();
+    }
+
+    public static boolean isHudEnabled() {
+        return hudEnabled;
+    }
+
+    public static void toggleHud() {
+        hudEnabled = !hudEnabled;
     }
 
     public static int getStorageCount() {
