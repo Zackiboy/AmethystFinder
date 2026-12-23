@@ -1,4 +1,4 @@
-# AmethystFinder
+# Shadow client
 
 Client-side Fabric mod for Minecraft Java 1.21.11.
 
