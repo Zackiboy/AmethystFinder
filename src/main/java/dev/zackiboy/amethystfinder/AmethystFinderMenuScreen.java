@@ -183,7 +183,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         addToggle("Auto Hit Crystal (place obsidian)",
                 AdvancedPvPModules.isAutoHitCrystalEnabled(),
                 x, y + step * 3, w, AdvancedPvPModules::toggleAutoHitCrystal);
-        addToggle("Anchor Macro / Double Anchor",
+        addToggle("Anchor Macro",
                 AdvancedPvPModules.isAnchorMacroEnabled(),
                 x + w + 12, y + step * 3, w, AdvancedPvPModules::toggleAnchorMacro);
     }
@@ -521,9 +521,11 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, y + 24, t.text());
         g.drawString(this.font, "Auto Firework: " + onOff(UtilityAutomationModules.isAutoFireworkEnabled()),
                 x, y + 44, t.text());
-        g.drawString(this.font, "Pearl hotkey: " + AmethystFinderKeybinds.pearlName(),
+        g.drawString(this.font, "Pearl: " + AmethystFinderKeybinds.pearlName()
+                        + "   Elytra: " + AmethystFinderKeybinds.elytraName()
+                        + "   Mace: " + AmethystFinderKeybinds.maceName(),
                 x, y + 64, t.text());
-        g.drawString(this.font, "Press the key to use a pearl from your hotbar or main inventory.",
+        g.drawString(this.font, "Pearl uses an inventory pearl; Elytra swaps chest slot; Mace selects a hotbar Mace.",
                 x, y + 88, t.muted());
     }
 
