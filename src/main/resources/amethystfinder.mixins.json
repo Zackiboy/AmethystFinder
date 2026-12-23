@@ -3,8 +3,7 @@
   "package": "dev.zackiboy.amethystfinder.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "CameraFreecamMixin",
-    "PlayerHitboxMixin"
+    "CameraFreecamMixin"
   ],
   "injectors": {
     "defaultRequire": 1
