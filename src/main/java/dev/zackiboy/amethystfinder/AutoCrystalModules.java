@@ -60,6 +60,9 @@ public final class AutoCrystalModules {
 
     public static String getStatusLabel() {
         if (!enabled) return "Disabled";
+        if (warnedMissingObsidian) return "Missing obsidian in hotbar";
+        if (warnedMissingCrystal) return "Missing end crystals in hotbar";
+        if (warnedNoSpace) return "No clear crystal placement space";
         return switch (stage) {
             case SEARCH -> "Searching for a target";
             case WAIT_FOR_OBSIDIAN -> "Waiting for obsidian";
@@ -307,7 +310,7 @@ public final class AutoCrystalModules {
 
     /**
      * Searches one to three blocks ahead on the player's Y-level. The crystal's
-     * two-block spawn volume must be empty and must not overlap the player/target.
+     * 1x2x1 spawn column must be empty and must not overlap the player/target.
      */
     private static BlockPos findBasePosition(Minecraft client, LivingEntity target) {
         Player player = client.player;
@@ -333,9 +336,10 @@ public final class AutoCrystalModules {
     private static boolean hasCrystalSpace(Minecraft client, BlockPos base, LivingEntity target) {
         if (!client.level.getBlockState(base.above()).isAir()
                 || !client.level.getBlockState(base.above(2)).isAir()) return false;
+        // End crystal placement checks the 1x2x1 column directly above the base.
         AABB crystalBounds = new AABB(
-                base.getX() - 0.5, base.getY() + 1.0, base.getZ() - 0.5,
-                base.getX() + 1.5, base.getY() + 3.0, base.getZ() + 1.5);
+                base.getX(), base.getY() + 1.0, base.getZ(),
+                base.getX() + 1.0, base.getY() + 3.0, base.getZ() + 1.0);
         return !crystalBounds.intersects(client.player.getBoundingBox())
                 && (target == null || !crystalBounds.intersects(target.getBoundingBox()))
                 && client.level.noCollision(null, crystalBounds);
