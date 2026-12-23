@@ -61,6 +61,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
             while (AmethystFinderKeybinds.consumeMaceSwap()) {
                 MovementSwapModules.selectMace(client);
             }
+            while (AmethystFinderKeybinds.consumeFreecam()) {
+                FreecamModules.toggle(client);
+            }
             BlockEspScanner.tick();
             BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
@@ -71,6 +74,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             AdvancedPvPModules.tick(client);
             UtilityAutomationModules.tick(client);
             ServerAutomationModules.tick(client);
+            FreecamModules.tick(client);
             AutoRefill.tick(client);
             AntiSpectatorMonitor.tick(client);
         });
@@ -189,6 +193,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
             CombatModules.clearWorldState();
             AntiSpectatorMonitor.clearWorldState();
             AmethystFinderRenderer.resetWorldState();
+            FreecamModules.disable();
         }
     }
 }
