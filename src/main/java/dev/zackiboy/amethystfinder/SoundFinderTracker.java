@@ -59,7 +59,7 @@ public final class SoundFinderTracker {
     }
 
     private static void prune(long now) {
-        RECENT.removeIf(marker -> now - marker.heardAtMillis() > EVENT_LIFETIME_MILLIS);
+        RECENT.removeIf(marker -> now - marker.heardAtMillis() > SoundFinderConfig.getMarkerLifetimeMillis());
     }
 
     public record SoundMarker(String soundId, BlockPos position, long heardAtMillis, float audibleRange) {

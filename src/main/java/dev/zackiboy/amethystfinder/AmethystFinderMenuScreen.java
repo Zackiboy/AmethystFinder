@@ -747,3 +747,48 @@ public final class AmethystFinderMenuScreen extends Screen {
         int x = 140;
         int y = 84;
         g.drawString(this.font, "Current theme: " + t.name(), x, y, t.accent());
+    private void renderGear(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        Minecraft client = Minecraft.getInstance();
+        int x = 140;
+        int y = 82;
+        Player player = client.player;
+        if (player == null) {
+            g.drawString(this.font, "Join a world to inspect equipped gear.", x, y, t.muted());
+            return;
+        }
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        String[] names = {"Helmet", "Chestplate", "Leggings", "Boots"};
+        for (int i = 0; i < slots.length; i++) {
+            var stack = player.getItemBySlot(slots[i]);
+            String value = stack.isEmpty() ? "Empty" : stack.getHoverName().getString();
+            if (!stack.isEmpty() && stack.getMaxDamage() > 0) {
+                value += "  durability " + (stack.getMaxDamage() - stack.getDamageValue())
+                        + "/" + stack.getMaxDamage();
+            }
+            g.drawString(this.font, names[i] + ": " + value, x, y + i * 24, t.text());
+        }
+        g.drawString(this.font, "Main hand: " + player.getMainHandItem().getHoverName().getString(),
+                x, y + 112, t.accentSecondary());
+        g.drawString(this.font, "Off hand: " + player.getOffhandItem().getHoverName().getString(),
+                x, y + 136, t.accentSecondary());
+    }
+
+    private void renderSettings(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
+        int x = 140;
+        int y = 82;
+        g.drawString(this.font, "THEME & CLIENT SETTINGS", x, y, t.accent());
+        g.drawString(this.font, "Theme: " + t.name(), x, y + 26, t.text());
+        g.drawString(this.font, "Open menu: " + AmethystFinderKeybinds.openMenuName()
+                        + "   Minimap: " + AmethystFinderKeybinds.minimapName()
+                        + "   Combat HUD: " + AmethystFinderKeybinds.combatHudName(),
+                x, y + 50, t.text());
+        g.drawString(this.font, "Changes are saved to your local Minecraft config folder.",
+                x, y + 78, t.muted());
+        g.drawString(this.font, "Scanner markers use client-loaded chunks and client-received sounds only.",
+                x, y + 98, t.muted());
+    }
+
+    private record BlockEntry(Block block, String id) {}
+
+}
