@@ -100,22 +100,21 @@ public final class AmethystFinderMenuScreen extends Screen {
         buttonLabels.clear();
 
         // Five compact category tabs in one horizontal row.
+        int contentWidth = Math.max(1, Math.min(960, this.width - 40));
+        int contentX = (this.width - contentWidth) / 2;
         int tabColumns = CATEGORIES.length;
         int tabGap = 8;
-        int tabWidth = Math.max(1, (this.width - 40 - (tabColumns - 1) * tabGap) / tabColumns);
+        int tabWidth = Math.max(1, (contentWidth - (tabColumns - 1) * tabGap) / tabColumns);
         for (int i = 0; i < CATEGORIES.length; i++) {
             String item = CATEGORIES[i];
-            int tabX = 20 + i * (tabWidth + tabGap);
+            int tabX = contentX + i * (tabWidth + tabGap);
             addTextButton(Button.builder(Component.literal(item), button -> switchTo(item))
-                    .bounds(tabX, 42, tabWidth, 22).build());
+                    .bounds(tabX, 42, tabWidth, 18).build());
         }
 
         addTextButton(Button.builder(Component.literal("Edit HUD Layout  [Y]"),
                 button -> Minecraft.getInstance().setScreen(new AmethystFinderHudLayoutScreen()))
-                .bounds(16, 70, 150, 20).build());
-
-        int contentX = 26;
-        int contentWidth = Math.max(1, this.width - 52);
+                .bounds(contentX, 68, 150, 18).build());
         int rowY = 98;
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
@@ -139,7 +138,7 @@ public final class AmethystFinderMenuScreen extends Screen {
 
         addTextButton(Button.builder(Component.literal("Close  [ESC]"),
                 button -> Minecraft.getInstance().setScreen(parent))
-                .bounds(this.width - 118, this.height - 31, 102, 22).build());
+                .bounds(contentX + contentWidth - 102, this.height - 31, 102, 18).build());
     }
 
     private void initHome(int x, int y, int w, int step) {
@@ -193,6 +192,14 @@ public final class AmethystFinderMenuScreen extends Screen {
                 x, cursor, width, (sx, sy, sw) -> {
                     addAction("Radar range: " + CombatAssistModules.getRadarRange() + " blocks",
                             sx, sy, sw, CombatAssistModules::cycleRadarRange);
+                    return sy + 26;
+                });
+
+        cursor = addModuleRow("low_health_alerts", "Low Health Alerts",
+                CombatAssistModules.isLowHealthAlertsEnabled(),
+                CombatAssistModules::toggleLowHealthAlerts, x, cursor, width, (sx, sy, sw) -> {
+                    addAction("Alert threshold: " + CombatAssistModules.getLowHealthThreshold() + " HP",
+                            sx, sy, sw, CombatAssistModules::cycleLowHealthThreshold);
                     return sy + 26;
                 });
 
@@ -640,6 +647,10 @@ public final class AmethystFinderMenuScreen extends Screen {
                     return sy + 26;
                 });
 
+        cursor = addModuleRow("network_hud", "Network HUD",
+                ClientExtrasModules.isNetworkHudEnabled(), ClientExtrasModules::toggleNetworkHud,
+                x, cursor, width, (sx, sy, sw) -> sy);
+
         addModuleRow("threat_counter", "Threat Counter",
                 ClientExtrasModules.isThreatCounterEnabled(), ClientExtrasModules::toggleThreatCounter,
                 x, cursor, width, (sx, sy, sw) -> {
@@ -843,9 +854,9 @@ public final class AmethystFinderMenuScreen extends Screen {
         addTextButton(Button.builder(Component.literal(arrowLabel), button -> {
                     expandedModuleId = expanded ? "" : id;
                     refresh();
-                }).bounds(x + rowWidth + 6, y, arrowWidth, 22).build());
+                }).bounds(x + rowWidth + 6, y, arrowWidth, 18).build());
 
-        int nextY = y + 26;
+        int nextY = y + 22;
         if (expanded) {
             nextY = settings.render(x + 12, nextY, Math.max(1, width - 24));
             nextY += 4;
@@ -858,7 +869,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                     pendingKeybindId = id;
                     refresh();
                 });
-                nextY += 26;
+                nextY += 22;
             }
         }
         return nextY;
@@ -867,7 +878,7 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void addToggle(String label, boolean enabled, int x, int y, int width, Runnable action) {
         addTextButton(Button.builder(Component.literal(label + ": " + (enabled ? "ON" : "OFF")),
                 button -> { action.run(); refresh(); })
-                .bounds(x, y, width, 22).build());
+                .bounds(x, y, width, 18).build());
     }
 
     private void addAction(String label, int x, int y, int width, Runnable action) {
