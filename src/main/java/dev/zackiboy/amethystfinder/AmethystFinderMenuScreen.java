@@ -100,8 +100,9 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxRows = switch (category) {
             case "Bases" -> 7;
             case "Combat" -> 6;
-            case "World" -> 5;
-            case "Home", "Utility", "Visuals", "Settings" -> 4;
+            case "World", "Visuals" -> 5;
+            case "Home", "Utility" -> 3;
+            case "Settings" -> 2;
             default -> 3;
         };
         int rowStep = Math.max(22, Math.min(32,
