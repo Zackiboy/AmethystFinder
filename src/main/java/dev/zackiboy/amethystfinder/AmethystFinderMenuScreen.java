@@ -254,7 +254,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                 SusChunkFinderConfig.isEnabled(),
                 () -> SusChunkFinderConfig.setEnabled(!SusChunkFinderConfig.isEnabled()),
                 x, cursor, width, (sx, sy, sw) -> {
-                    addAction("Minimum containers: " + SusChunkFinderConfig.getMinimumCount(),
+                    addAction("Minimum base evidence: " + SusChunkFinderConfig.getMinimumCount(),
                             sx, sy, sw, SusChunkFinderConfig::cycleMinimumCount);
                     addToggle("Chests", SusChunkFinderConfig.isChestsEnabled(),
                             sx, sy + 26, sw / 2 - 4, SusChunkFinderConfig::toggleChests);
@@ -274,7 +274,15 @@ public final class AmethystFinderMenuScreen extends Screen {
                             sx + sw / 2 + 4, sy + 104, sw / 2 - 4, SusChunkFinderConfig::toggleDroppers);
                     addAction("Rescan interval: " + SusChunkFinderConfig.getRescanIntervalTicks() + " ticks",
                             sx, sy + 130, sw, SusChunkFinderConfig::cycleRescanIntervalTicks);
-                    return sy + 156;
+                    addToggle("Workstations", SusChunkFinderConfig.isWorkstationsEnabled(),
+                            sx, sy + 156, sw / 2 - 4, SusChunkFinderConfig::toggleWorkstations);
+                    addToggle("Redstone", SusChunkFinderConfig.isRedstoneEnabled(),
+                            sx + sw / 2 + 4, sy + 156, sw / 2 - 4, SusChunkFinderConfig::toggleRedstone);
+                    addToggle("Artificial lights", SusChunkFinderConfig.isArtificialLightsEnabled(),
+                            sx, sy + 182, sw / 2 - 4, SusChunkFinderConfig::toggleArtificialLights);
+                    addToggle("Tunnel shapes", SusChunkFinderConfig.isTunnelEvidenceEnabled(),
+                            sx + sw / 2 + 4, sy + 182, sw / 2 - 4, SusChunkFinderConfig::toggleTunnelEvidence);
+                    return sy + 208;
                 });
 
         addModuleRow("container_sound_hunt", "Container Sound Hunt",
@@ -1217,10 +1225,10 @@ public final class AmethystFinderMenuScreen extends Screen {
         g.drawString(this.font, "Only chunks already loaded by your client are scanned. A clue is not proof of a base.",
                 x, y + 156, t.muted());
         g.drawString(this.font, "Sus Chunk: " + onOff(SusChunkFinderConfig.isEnabled())
-                        + "   Matching containers: " + SusChunkScanner.getSuspiciousChunks().size()
+                        + "   Candidate chunks: " + SusChunkScanner.getSuspiciousChunks().size()
                         + "   Threshold: " + SusChunkFinderConfig.getMinimumCount(),
                 x, y + 179, t.accentSecondary());
-        g.drawString(this.font, "Sus Chunk counts selected storage blocks in loaded chunks only.",
+        g.drawString(this.font, "Scores storage, workstations, redstone, lighting and tunnel shapes in loaded chunks only.",
                 x, y + 198, t.muted());
     }
 
