@@ -3,6 +3,8 @@ package dev.zackiboy.amethystfinder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -19,9 +21,9 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, this.width, this.height, 0xA9000000);
-        graphics.drawString(this.font, "HUD LAYOUT EDITOR", 12, 10, 0xFFFFFFFF, true);
+        graphics.drawString(this.font, "SHADOW CLIENT  /  MOVABLE MENU", 12, 10, 0xFFFFFFFF, true);
         graphics.drawString(this.font,
-                "Drag a category title bar to move it. Press ESC when finished.",
+                "Drag titles to move  |  Left-click modules to toggle  |  Right-click modules for settings  |  Right Shift to close",
                 12, 23, 0xFFC4CCDA, true);
 
         Minecraft client = Minecraft.getInstance();
@@ -33,8 +35,9 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         double mouseX = event.x();
         double mouseY = event.y();
+        Minecraft client = Minecraft.getInstance();
+
         if (event.button() == 0) {
-            Minecraft client = Minecraft.getInstance();
             for (String id : AmethystFinderHud.categoryIds()) {
                 if (AmethystFinderHud.isHeaderAt(id, mouseX, mouseY,
                         this.width, this.height, client)) {
@@ -43,6 +46,34 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
                             id, this.width, this.height, client);
                     dragOffsetY = mouseY - AmethystFinderHud.panelY(
                             id, this.width, this.height, client);
+                    return true;
+                }
+            }
+            AmethystFinderHud.ModuleHit hit = AmethystFinderHud.moduleAt(
+                    mouseX, mouseY, this.width, this.height, client);
+            if (hit != null) {
+                AmethystFinderKeybinds.toggleModuleById(hit.module().id(), client);
+                return true;
+            }
+        } else if (event.button() == 1) {
+            AmethystFinderHud.ModuleHit hit = AmethystFinderHud.moduleAt(
+                    mouseX, mouseY, this.width, this.height, client);
+            if (hit != null) {
+                AmethystFinderMenuScreen.openModuleSettings(this,
+                        hit.category(), hit.module().id());
+                return true;
+            }
+            for (String id : AmethystFinderHud.categoryIds()) {
+                if (AmethystFinderHud.isHeaderAt(id, mouseX, mouseY,
+                        this.width, this.height, client)) {
+                    String category = switch (id) {
+                        case "base_finding" -> "Base Finding";
+                        case "client" -> "Client";
+                        case "render" -> "Render";
+                        case "misc" -> "Misc";
+                        default -> "Combat";
+                    };
+                    AmethystFinderMenuScreen.openCategory(this, category);
                     return true;
                 }
             }
@@ -76,9 +107,18 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_RIGHT_SHIFT || event.key() == GLFW.GLFW_KEY_ESCAPE) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
     public void onClose() {
         AmethystFinderUiConfig.saveHudPositions();
-        super.onClose();
+        Minecraft.getInstance().setScreen(null);
     }
 
     @Override
