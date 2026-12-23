@@ -93,6 +93,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     Minecraft client = Minecraft.getInstance();
                     if (client.level != null && client.player != null && !client.options.hideGui) {
                         AmethystFinderMinimap.render(graphics, client);
+                        ClientExtrasModules.renderHud(graphics, client);
                     }
                 });
 
