@@ -436,7 +436,8 @@ public final class AmethystFinderMenuScreen extends Screen {
             int y = button.getY();
             int width = button.getWidth();
             int height = button.getHeight();
-            String label = button.getMessage().getString();            boolean hovered = mouseX >= x && mouseX < x + width
+            String label = button.getMessage().getString();
+            boolean hovered = mouseX >= x && mouseX < x + width
                     && mouseY >= y && mouseY < y + height;
 
             int background = hovered ? 0xFF303644 : 0xFF222630;
