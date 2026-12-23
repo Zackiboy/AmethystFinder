@@ -53,6 +53,23 @@ public final class CombatAssistModules {
         radarRangeIndex = (radarRangeIndex + 1) % RADAR_RANGES.length;
     }
 
+    public static boolean isLowHealthAlertsEnabled() { return lowHealthAlertsEnabled; }
+
+    public static void toggleLowHealthAlerts() {
+        lowHealthAlertsEnabled = !lowHealthAlertsEnabled;
+        LOW_HEALTH_ALERTED.clear();
+        lowHealthRefreshTicks = 0;
+    }
+
+    public static float getLowHealthThreshold() {
+        return LOW_HEALTH_THRESHOLDS[Math.floorMod(lowHealthThresholdIndex, LOW_HEALTH_THRESHOLDS.length)];
+    }
+
+    public static void cycleLowHealthThreshold() {
+        lowHealthThresholdIndex = (lowHealthThresholdIndex + 1) % LOW_HEALTH_THRESHOLDS.length;
+        LOW_HEALTH_ALERTED.clear();
+    }
+
     public static void tick(Minecraft client) {
         if (client.player == null || client.level == null || client.gameMode == null) {
             return;
