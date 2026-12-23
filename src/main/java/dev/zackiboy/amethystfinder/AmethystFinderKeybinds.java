@@ -24,6 +24,9 @@ public final class AmethystFinderKeybinds {
         usePearl = register("key.amethystfinder.use_pearl", GLFW.GLFW_KEY_P);
         swapElytra = register("key.amethystfinder.swap_elytra", GLFW.GLFW_KEY_X);
         toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_V);
+        registerModule("fly", "key.amethystfinder.toggle_fly", GLFW.GLFW_KEY_R);
+        registerModule("boat_fly", "key.amethystfinder.toggle_boat_fly", GLFW.GLFW_KEY_C);
+        registerModule("board", "key.amethystfinder.open_board", GLFW.GLFW_KEY_O);
         registerModule("shadow_client", "key.amethystfinder.toggle_shadow_client", GLFW.GLFW_KEY_B);
         registerModule("free_look", "key.amethystfinder.toggle_free_look", GLFW.GLFW_KEY_N);
         registerModule("surface_markers", "key.amethystfinder.toggle_surface_markers", GLFW.GLFW_KEY_KP_0);
@@ -80,6 +83,9 @@ public final class AmethystFinderKeybinds {
             case "combat_hud" -> AmethystFinderPvpToolkitScreen.toggleHud();
             case "minimap" -> AmethystFinderUiConfig.toggleMinimap();
             case "freecam" -> FreecamModules.toggle(client);
+            case "fly" -> FlyModules.toggle(client);
+            case "boat_fly" -> BoatFlyModules.toggle(client);
+            case "board" -> PlayerBoardScreen.open(client == null ? null : client.screen);
             case "block_refill" -> AutoRefill.setEnabled(!AutoRefill.isEnabled());
             case "container_sound_hunt" -> SoundFinderConfig.toggleModuleEnabled();
             case "amethyst_scanner" -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled());
