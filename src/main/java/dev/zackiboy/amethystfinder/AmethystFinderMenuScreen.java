@@ -580,55 +580,6 @@ public final class AmethystFinderMenuScreen extends Screen {
         }
     }
 
-    /**
-     * Draws a custom skin over vanilla buttons while preserving their normal
-     * hit-testing and click behaviour.
-     */
-    private void renderKryptonButtonSkins(GuiGraphics graphics, int mouseX, int mouseY,
-                                           AmethystFinderUiConfig.Theme theme) {
-        for (var child : children()) {
-            if (!(child instanceof Button button)) continue;
-
-            int x = button.getX();
-            int y = button.getY();
-            int width = button.getWidth();
-            int height = button.getHeight();
-            String label = button.getMessage().getString();
-            boolean hovered = mouseX >= x && mouseX < x + width
-                    && mouseY >= y && mouseY < y + height;
-
-            int background = hovered ? 0xFF303644 : 0xFF222630;
-            int border = hovered ? theme.accent() : 0xFF303542;
-            boolean selected = label.startsWith("»");
-            boolean enabled = label.endsWith(": ON") || label.equals("ON");
-            boolean disabled = label.endsWith(": OFF") || label.equals("OFF");
-
-            graphics.fill(x, y, x + width, y + height, border);
-            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1,
-                    selected ? 0xFF302744 : background);
-
-            if (selected) {
-                graphics.fill(x + 1, y + 1, x + 4, y + height - 1, theme.accent());
-            }
-
-            int textColour = selected ? 0xFFFFFFFF : 0xFFE1E5EF;
-            if (enabled) textColour = 0xFF69E6A6;
-            if (disabled) textColour = 0xFF9299A8;
-            if (label.startsWith("Close")) textColour = 0xFFFF8792;
-
-            String shown = label;
-            int maxTextWidth = width - 12;
-            if (font.width(shown) > maxTextWidth) {
-                while (shown.length() > 3 && font.width(shown + "...") > maxTextWidth) {
-                    shown = shown.substring(0, shown.length() - 1);
-                }
-                shown += "...";
-            }
-            graphics.drawCenteredString(this.font, shown, x + width / 2,
-                    y + (height - 8) / 2, textColour);
-        }
-    }
-
     private void renderHome(GuiGraphics g, AmethystFinderUiConfig.Theme t) {
         Minecraft client = Minecraft.getInstance();
         int x = 140;
