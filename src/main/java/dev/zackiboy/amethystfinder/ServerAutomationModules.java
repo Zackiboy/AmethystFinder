@@ -37,7 +37,8 @@ public final class ServerAutomationModules {
         long now = client.level.getGameTime();
         if (now < nextTpaTick) return;
 
-        client.player.connection.sendCommand("tpa " + targetName);
+        if (client.getConnection() == null) return;
+        client.getConnection().sendCommand("tpa " + targetName);
         lastTargetName = targetName;
         nextTpaTick = now + 200;
         client.player.displayClientMessage(
