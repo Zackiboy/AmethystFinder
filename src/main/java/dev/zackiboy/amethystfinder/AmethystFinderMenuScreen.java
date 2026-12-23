@@ -42,6 +42,20 @@ public final class AmethystFinderMenuScreen extends Screen {
     private static String expandedModuleId = "";
     private static String pendingKeybindId;
 
+    public static void openModuleSettings(Screen parent, String categoryId, String moduleId) {
+        String category = switch (categoryId) {
+            case "base_finding" -> "Base Finding";
+            default -> categoryId.substring(0, 1).toUpperCase(Locale.ROOT) + categoryId.substring(1);
+        };
+        expandedModuleId = moduleId;
+        Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen(parent, category, 0, 0));
+    }
+
+    public static void openCategory(Screen parent, String category) {
+        expandedModuleId = "";
+        Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen(parent, category, 0, 0));
+    }
+
     public AmethystFinderMenuScreen() {
         this(null, "Combat", 0, 0);
     }
