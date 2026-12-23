@@ -1,13 +1,18 @@
 package dev.zackiboy.amethystfinder;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -93,6 +98,7 @@ public final class AmethystFinderRenderer {
         drawBlockHighlights(client.level, lines, pose, camera, client.player.blockPosition());
         drawSoundMarkers(client.level, lines, pose, camera);
         drawPlayerHighlights(client, lines, pose, camera);
+        drawMobHighlights(client, lines, context.matrices(), camera, consumers);
         drawWaypoint(lines, pose, camera);
     }
 
@@ -214,6 +220,56 @@ public final class AmethystFinderRenderer {
                         (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
                         colour & 0xFF, (colour >>> 24) & 0xFF);
             }
+        }
+    }
+
+    private static void drawMobHighlights(Minecraft client, VertexConsumer lines,
+                                            PoseStack matrices, Vec3 camera,
+                                            MultiBufferSource consumers) {
+        if (!ReconModules.isMobEspEnabled()) {
+            return;
+        }
+
+        int colour = ReconModules.getEspColour();
+        int red = (colour >> 16) & 0xFF;
+        int green = (colour >> 8) & 0xFF;
+        int blue = colour & 0xFF;
+        int alpha = (colour >>> 24) & 0xFF;
+
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof Mob mob) || !mob.isAlive() || mob.isRemoved()) {
+                continue;
+            }
+            if (camera.distanceToSqr(mob.position()) > 160.0 * 160.0) {
+                continue;
+            }
+
+            drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
+                    red, green, blue, alpha);
+            drawMobLabel(client, mob, matrices, camera, consumers, colour);
+        }
+    }
+
+    /** Draws registry-path labels such as "pig" instead of translation keys or namespaces. */
+    private static void drawMobLabel(Minecraft client, Mob mob, PoseStack matrices,
+                                     Vec3 camera, MultiBufferSource consumers, int colour) {
+        String name = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath()
+                .replace('_', ' ').toLowerCase(Locale.ROOT);
+
+        matrices.pushPose();
+        try {
+            matrices.translate(mob.getX() - camera.x,
+                    mob.getY() + mob.getBbHeight() + 0.25 - camera.y,
+                    mob.getZ() - camera.z);
+            matrices.mulPose(client.gameRenderer.getMainCamera().rotation());
+            matrices.scale(-0.025F, -0.025F, 0.025F);
+
+            Font font = client.font;
+            font.drawInBatch(name, -font.width(name) / 2.0F, 0.0F,
+                    colour, true, matrices.last().pose(), consumers,
+                    Font.DisplayMode.SEE_THROUGH, 0x50000000, 15728880);
+        } finally {
+            matrices.popPose();
         }
     }
 

@@ -138,8 +138,9 @@ public final class BlockEspScanner {
         List<Highlight> result = new ArrayList<>();
         for (Map.Entry<Long, List<Highlight>> entry : HIGHLIGHTS.entrySet()) {
             long key = entry.getKey();
-            int chunkX = (int) (key >> 32);
-            int chunkZ = (int) key;
+            // ChunkPos.toLong() stores X in the low 32 bits and Z in the high 32 bits.
+            int chunkX = (int) key;
+            int chunkZ = (int) (key >> 32);
             if (Math.abs(chunkX - centerChunkX) <= radiusChunks
                     && Math.abs(chunkZ - centerChunkZ) <= radiusChunks) {
                 result.addAll(entry.getValue());

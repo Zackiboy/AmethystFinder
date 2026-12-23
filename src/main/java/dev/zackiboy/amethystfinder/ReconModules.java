@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 /** Client-side reconnaissance toggles and a session waypoint snapper. */
 public final class ReconModules {
     private static boolean playerEspEnabled;
+    private static boolean mobEspEnabled;
     private static boolean tracersEnabled;
     private static boolean nameProtectEnabled;
     private static final int[] ESP_COLOURS = {
@@ -23,6 +24,8 @@ public final class ReconModules {
 
     public static boolean isPlayerEspEnabled() { return playerEspEnabled; }
     public static void togglePlayerEsp() { playerEspEnabled = !playerEspEnabled; }
+    public static boolean isMobEspEnabled() { return mobEspEnabled; }
+    public static void toggleMobEsp() { mobEspEnabled = !mobEspEnabled; }
     public static boolean isTracersEnabled() { return tracersEnabled; }
     public static void toggleTracers() { tracersEnabled = !tracersEnabled; }
     public static boolean isNameProtectEnabled() { return nameProtectEnabled; }

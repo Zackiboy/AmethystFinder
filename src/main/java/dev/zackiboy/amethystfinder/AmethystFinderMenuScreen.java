@@ -97,7 +97,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int rowY = 98;
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
-            case "Render" -> 6;
+            case "Render" -> 7;
             case "Combat" -> 5;
             case "Misc" -> 4;
             default -> 3;
@@ -211,27 +211,29 @@ public final class AmethystFinderMenuScreen extends Screen {
                 ReconModules::togglePlayerEsp);
         addToggle("Player Tracers", ReconModules.isTracersEnabled(),
                 x + w + 16, y, w, ReconModules::toggleTracers);
+        addToggle("Mob ESP (all)", ReconModules.isMobEspEnabled(),
+                x, y + step, w, ReconModules::toggleMobEsp);
         addToggle("Amethyst scanning", AmethystFinderConfig.isEnabled(),
-                x, y + step, w, () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
+                x + w + 16, y + step, w, () -> AmethystFinderConfig.setEnabled(!AmethystFinderConfig.isEnabled()));
         addToggle("Surface markers", AmethystFinderConfig.areMarkersVisible(),
-                x + w + 16, y + step, w,
+                x, y + step * 2, w,
                 () -> AmethystFinderConfig.setMarkersVisible(!AmethystFinderConfig.areMarkersVisible()));
         addToggle("Fully grown clusters", AmethystFinderConfig.isFullyGrownEnabled(),
-                x, y + step * 2, w, AmethystFinderConfig::toggleFullyGrown);
+                x + w + 16, y + step * 2, w, AmethystFinderConfig::toggleFullyGrown);
         addToggle("Large buds", AmethystFinderConfig.isLargeBudEnabled(),
-                x + w + 16, y + step * 2, w, AmethystFinderConfig::toggleLargeBud);
+                x, y + step * 3, w, AmethystFinderConfig::toggleLargeBud);
         addToggle("Medium buds", AmethystFinderConfig.isMediumBudEnabled(),
-                x, y + step * 3, w, AmethystFinderConfig::toggleMediumBud);
+                x + w + 16, y + step * 3, w, AmethystFinderConfig::toggleMediumBud);
         addToggle("Small buds", AmethystFinderConfig.isSmallBudEnabled(),
-                x + w + 16, y + step * 3, w, AmethystFinderConfig::toggleSmallBud);
-        addAction("Amethyst marker colour", x, y + step * 4, w,
+                x, y + step * 4, w, AmethystFinderConfig::toggleSmallBud);
+        addAction("Amethyst marker colour", x + w + 16, y + step * 4, w,
                 AmethystFinderConfig::cycleMarkerColor);
-        addAction("Block ESP colour preset", x + w + 16, y + step * 4, w,
+        addAction("Block ESP colour preset", x, y + step * 5, w,
                 this::cycleEnabledBlockColours);
         addAction("ESP box colour: " + ReconModules.getEspColourName(),
-                x, y + step * 5, w, ReconModules::cycleEspColour);
+                x + w + 16, y + step * 5, w, ReconModules::cycleEspColour);
         addAction("Tracer colour: " + ReconModules.getTracerColourName(),
-                x + w + 16, y + step * 5, w, ReconModules::cycleTracerColour);
+                x, y + step * 6, w, ReconModules::cycleTracerColour);
     }
 
     private void initClient(int x, int y, int w, int step) {
@@ -327,6 +329,7 @@ public final class AmethystFinderMenuScreen extends Screen {
                     button -> {
                         int next = nextColour(BlockEspConfig.getColor(entry.id()));
                         BlockEspConfig.setColor(entry.id(), next);
+                        BlockEspScanner.rescanLoadedChunks();
                         refresh();
                     }).bounds(colourX, rowY, colourWidth, 20).build());
         }
