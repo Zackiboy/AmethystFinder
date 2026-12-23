@@ -180,9 +180,9 @@ public final class AmethystFinderRenderer {
             float relativeY = (float) (y - camera.y);
 
             lines.addVertex(pose, ax, relativeY, az).setColor(red, green, blue, alpha)
-                    .setNormal(pose, 0.0f, 1.0f, 0.0f);
+                    .setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
             lines.addVertex(pose, bx, relativeY, bz).setColor(red, green, blue, alpha)
-                    .setNormal(pose, 0.0f, 1.0f, 0.0f);
+                    .setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
         }
     }
 
@@ -249,10 +249,10 @@ public final class AmethystFinderRenderer {
                                       Vec3 from, Vec3 to, int red, int green, int blue, int alpha) {
         lines.addVertex(pose,
                 (float) (from.x - camera.x), (float) (from.y - camera.y), (float) (from.z - camera.z))
-                .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+                .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
         lines.addVertex(pose,
                 (float) (to.x - camera.x), (float) (to.y - camera.y), (float) (to.z - camera.z))
-                .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+                .setColor(red, green, blue, alpha).setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
     }
 
     private static void drawBlockHighlights(Level level, VertexConsumer lines, PoseStack.Pose pose,
@@ -313,9 +313,9 @@ public final class AmethystFinderRenderer {
             float[] a = vertices[edge[0]];
             float[] b = vertices[edge[1]];
             lines.addVertex(pose, a[0], a[1], a[2]).setColor((int) red, (int) green,
-                    (int) blue, (int) alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+                    (int) blue, (int) alpha).setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
             lines.addVertex(pose, b[0], b[1], b[2]).setColor((int) red, (int) green,
-                    (int) blue, (int) alpha).setNormal(pose, 0.0f, 1.0f, 0.0f);
+                    (int) blue, (int) alpha).setNormal(pose, 0.0f, 1.0f, 0.0f).setLineWidth(1.0f);
         }
     }
 
