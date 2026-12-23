@@ -13,6 +13,7 @@ import org.lwjgl.glfw.GLFW;
 public final class AmethystFinderKeybinds {
     private static KeyMapping.Category category;
     private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam;
+    // Player tracers are configured from the Player ESP dropdown, not a separate module.
     private static final Map<String, KeyMapping> MODULE_TOGGLES = new LinkedHashMap<>();
     private AmethystFinderKeybinds() {}
 
