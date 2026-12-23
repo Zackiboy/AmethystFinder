@@ -119,7 +119,7 @@ public final class AmethystFinderMenuScreen extends Screen {
         int maxRows = switch (category) {
             case "Base Finding" -> 7;
             case "Render" -> 7;
-            case "Combat" -> 7;
+            case "Combat" -> 8;
             case "Misc" -> 10;
             default -> 3;
         };
