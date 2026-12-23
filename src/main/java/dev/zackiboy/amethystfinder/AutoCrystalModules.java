@@ -138,6 +138,27 @@ public final class AutoCrystalModules {
         target = findClosestTarget(client);
         if (target == null) return;
 
+        int obsidianSlot = findHotbarSlot(client, Items.OBSIDIAN);
+        int crystalSlot = findHotbarSlot(client, Items.END_CRYSTAL);
+        if (obsidianSlot < 0) {
+            if (!warnedMissingObsidian) {
+                notify(client, "Auto Crystal paused: no obsidian in the hotbar.");
+                warnedMissingObsidian = true;
+            }
+            target = null;
+            return;
+        }
+        if (crystalSlot < 0) {
+            if (!warnedMissingCrystal) {
+                notify(client, "Auto Crystal paused: no end crystals in the hotbar.");
+                warnedMissingCrystal = true;
+            }
+            target = null;
+            return;
+        }
+        warnedMissingObsidian = false;
+        warnedMissingCrystal = false;
+
         basePosition = findBasePosition(client, target);
         if (basePosition == null) {
             if (!warnedNoSpace) {
@@ -257,6 +278,7 @@ public final class AutoCrystalModules {
         if (now < nextActionTick) return;
         EndCrystal crystal = basePosition == null ? null : findCrystal(client, basePosition);
         if (crystal != null && client.player.distanceToSqr(crystal) <= 36.0) {
+            facePosition(client, crystal.position());
             client.gameMode.attack(client.player, crystal);
             client.player.swing(InteractionHand.MAIN_HAND);
         }
@@ -319,12 +341,27 @@ public final class AutoCrystalModules {
                 : (dz >= 0.0 ? Direction.SOUTH : Direction.NORTH);
     }
 
+    private static void faceBlock(Minecraft client, BlockPos blockPos) {
+        facePosition(client, Vec3.atCenterOf(blockPos));
+    }
+
+    private static void facePosition(Minecraft client, Vec3 position) {
+        Vec3 delta = position.subtract(client.player.getEyePosition());
+        double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        float yaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, horizontal));
+        client.player.setYRot(yaw);
+        client.player.setXRot(pitch);
+        client.player.setYHeadRot(yaw);
+    }
+
     private static boolean selectAndUse(Minecraft client, int slot, BlockHitResult hit) {
         Player player = client.player;
         if (slot < 0 || slot > 8) return false;
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
         player.getInventory().setSelectedSlot(slot);
+        faceBlock(client, hit.getBlockPos());
         client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
         player.getInventory().setSelectedSlot(previous);

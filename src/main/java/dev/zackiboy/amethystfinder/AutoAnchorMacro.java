@@ -88,8 +88,8 @@ public final class AutoAnchorMacro {
         anchorPosition = findAnchorPosition(client, target);
         if (anchorPosition == null) return;
 
-        if (countItem(client, Items.RESPAWN_ANCHOR) < 1
-                || countItem(client, Items.GLOWSTONE) < 2) {
+        if (countHotbarItem(client, Items.RESPAWN_ANCHOR) < 1
+                || countHotbarItem(client, Items.GLOWSTONE) < 2) {
             if (!warnedItems) {
                 notify(client, "Auto Anchor paused: need an anchor and two glowstone.");
                 warnedItems = true;
@@ -220,6 +220,7 @@ public final class AutoAnchorMacro {
         int previous = player.getInventory().getSelectedSlot();
         if (!autoSwitchItems && previous != slot) return false;
         player.getInventory().setSelectedSlot(slot);
+        faceBlock(client, hit.getBlockPos());
         client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
         player.swing(InteractionHand.MAIN_HAND);
         player.getInventory().setSelectedSlot(previous);
@@ -246,13 +247,23 @@ public final class AutoAnchorMacro {
         return -1;
     }
 
-    private static int countItem(Minecraft client, Item item) {
+    private static int countHotbarItem(Minecraft client, Item item) {
         int total = 0;
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < 9; i++) {
             var stack = client.player.getInventory().getItem(i);
             if (stack.is(item)) total += stack.getCount();
         }
         return total;
+    }
+
+    private static void faceBlock(Minecraft client, BlockPos blockPos) {
+        Vec3 delta = Vec3.atCenterOf(blockPos).subtract(client.player.getEyePosition());
+        double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        float yaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        float pitch = (float) -Math.toDegrees(Math.atan2(delta.y, horizontal));
+        client.player.setYRot(yaw);
+        client.player.setXRot(pitch);
+        client.player.setYHeadRot(yaw);
     }
 
     private static BlockHitResult topFace(BlockPos support) {
