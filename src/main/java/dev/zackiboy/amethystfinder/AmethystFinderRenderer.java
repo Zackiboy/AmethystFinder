@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -265,7 +266,7 @@ public final class AmethystFinderRenderer {
             matrices.scale(-0.025F, -0.025F, 0.025F);
 
             Font font = client.font;
-            font.drawInBatch(name, -font.width(name) / 2.0F, 0.0F,
+            font.drawInBatch(Component.literal(name), -font.width(name) / 2.0F, 0.0F,
                     colour, true, matrices.last().pose(), consumers,
                     Font.DisplayMode.SEE_THROUGH, 0x50000000, 15728880);
         } finally {
