@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 public final class ConfigProfilesScreen extends Screen {
     private final Screen parent;
     private EditBox profileName;
+    private String profileNameValue = "default";
     private String status = "";
     private List<String> profiles = List.of();
 
@@ -28,7 +29,8 @@ public final class ConfigProfilesScreen extends Screen {
         profileName = new EditBox(this.font, left, 66, 300, 20,
                 Component.literal("Profile name"));
         profileName.setMaxLength(32);
-        profileName.setValue("default");
+        profileName.setValue(profileNameValue);
+        profileName.setResponder(value -> profileNameValue = value);
         profileName.setHint(Component.literal("e.g. Survival, PvP, Building"));
         addRenderableWidget(profileName);
 
