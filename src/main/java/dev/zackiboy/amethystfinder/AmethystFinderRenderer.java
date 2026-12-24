@@ -195,7 +195,9 @@ public final class AmethystFinderRenderer {
 
     private static void drawPlayerHighlights(Minecraft client, VertexConsumer lines,
                                               VertexConsumer quads, PoseStack.Pose pose, Vec3 camera) {
-        if (!ReconModules.isPlayerEspEnabled()) {
+        boolean espEnabled = ReconModules.isPlayerEspEnabled();
+        boolean tracersEnabled = ReconModules.isTracersEnabled();
+        if (!espEnabled && !tracersEnabled) {
             return;
         }
 
@@ -205,10 +207,8 @@ public final class AmethystFinderRenderer {
         int colour = ReconModules.getPlayerEspColour();
         int tracerColour = ReconModules.getTracerColour();
         boolean full = ReconModules.isPlayerEspFull();
-        boolean tracers = ReconModules.isTracersEnabled();
 
         // Use the world's render snapshot rather than the mutable player list.
-        // This avoids iterating entities while the client is updating the player collection.
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof Player target)
                     || target == client.player || !target.isAlive()
@@ -226,21 +226,24 @@ public final class AmethystFinderRenderer {
             }
 
             try {
-                if (full) {
-                    drawFilledBox(quads, pose, camera, bounds, colour);
+                if (espEnabled) {
+                    if (full) {
+                        drawFilledBox(quads, pose, camera, bounds, colour);
+                    }
+                    drawEntityBox(lines, pose, camera, bounds,
+                            (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
+                            colour & 0xFF, (colour >>> 24) & 0xFF);
                 }
-                drawEntityBox(lines, pose, camera, bounds,
-                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
-                        colour & 0xFF, (colour >>> 24) & 0xFF);
 
-                if (tracers) {
+                // Player Tracers is a separate module; it must work with Player ESP OFF.
+                if (tracersEnabled) {
                     Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
                     drawWorldLine(lines, pose, camera, camera, end,
                             (tracerColour >> 16) & 0xFF, (tracerColour >> 8) & 0xFF,
                             tracerColour & 0xFF, (tracerColour >>> 24) & 0xFF);
                 }
             } catch (RuntimeException exception) {
-                // A malformed or transient entity should not take down the whole world renderer.
+                // A malformed or transient entity should not take down the renderer.
                 continue;
             }
 
@@ -271,6 +274,8 @@ public final class AmethystFinderRenderer {
             return;
         }
 
+        final int maxRenderedMobs = 128;
+        int rendered = 0;
         int colour = ReconModules.getMobEspColour();
         int red = (colour >> 16) & 0xFF;
         int green = (colour >> 8) & 0xFF;
@@ -286,16 +291,27 @@ public final class AmethystFinderRenderer {
                 continue;
             }
 
-            if (ReconModules.isMobEspFull()) {
-                drawFilledBox(quads, matrices.last(), camera, mob.getBoundingBox(), colour);
-                drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
-                        red, green, blue, alpha);
-            } else {
-                drawEntityBox(lines, matrices.last(), camera, mob.getBoundingBox(),
-                        red, green, blue, alpha);
+            AABB bounds = mob.getBoundingBox();
+            if (!isSafeEspBounds(bounds)) {
+                continue;
             }
-            if (ReconModules.areMobLabelsEnabled()) {
-                drawMobLabel(client, mob, matrices, camera, commandQueue, colour);
+
+            try {
+                if (ReconModules.isMobEspFull()) {
+                    drawFilledBox(quads, matrices.last(), camera, bounds, colour);
+                }
+                drawEntityBox(lines, matrices.last(), camera, bounds,
+                        red, green, blue, alpha);
+                if (ReconModules.areMobLabelsEnabled() && commandQueue != null) {
+                    drawMobLabel(client, mob, matrices, camera, commandQueue, colour);
+                }
+            } catch (RuntimeException exception) {
+                // Ignore a transient or malformed entity rather than crashing world rendering.
+                continue;
+            }
+
+            if (++rendered >= maxRenderedMobs) {
+                break;
             }
         }
     }
