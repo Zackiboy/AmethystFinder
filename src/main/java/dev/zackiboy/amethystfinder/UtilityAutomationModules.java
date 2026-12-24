@@ -93,7 +93,11 @@ public final class UtilityAutomationModules {
 
         int selected = client.player.getInventory().getSelectedSlot();
         int bestSlot = selected;
-        float bestSpeed = client.player.getInventory().getItem(selected).getDestroySpeed(state);
+        ItemStack selectedStack = client.player.getInventory().getItem(selected);
+        float bestSpeed = selectedStack.getDestroySpeed(state);
+        if (preferCorrectTool && selectedStack.isCorrectToolForDrops(state)) {
+            bestSpeed += 1000.0F;
+        }
 
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = client.player.getInventory().getItem(slot);
@@ -180,7 +184,7 @@ public final class UtilityAutomationModules {
         for (int slot = 0; slot < 36; slot++) {
             if (client.player.getInventory().getItem(slot).is(Items.ENDER_PEARL)) return true;
         }
-        return false;
+        return client.player.getOffhandItem().is(Items.ENDER_PEARL);
     }
 
     public static void usePearl(Minecraft client) {
@@ -189,6 +193,11 @@ public final class UtilityAutomationModules {
                 || client.player.isSpectator()) return;
 
         Player player = client.player;
+        if (player.getOffhandItem().is(Items.ENDER_PEARL)) {
+            client.gameMode.useItem(player, InteractionHand.OFF_HAND);
+            return;
+        }
+
         int pearlSlot = -1;
         for (int slot = 0; slot < 9; slot++) {
             if (player.getInventory().getItem(slot).is(Items.ENDER_PEARL)) {
