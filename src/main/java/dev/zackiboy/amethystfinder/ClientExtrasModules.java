@@ -126,7 +126,13 @@ public final class ClientExtrasModules {
 
         if (zoomEnabled && client.options != null
                 && client.options.fov().get() != getZoomFov()) {
-            client.options.fov().set(30);
+            client.options.fov().set(getZoomFov());
+        }
+
+        if (!threatCounterEnabled) {
+            nearbyThreats = 0;
+            ticksUntilThreatRefresh = 0;
+            return;
         }
 
         if (ticksUntilThreatRefresh-- <= 0) {
@@ -154,16 +160,22 @@ public final class ClientExtrasModules {
             BlockPos pos = player.blockPosition();
             String direction = player.getDirection().getName().toUpperCase(Locale.ROOT);
             String line = "XYZ  " + pos.getX() + "  " + pos.getY() + "  " + pos.getZ()
-                    + "   " + direction;
+                    + (coordinatesShowFacing ? "   " + direction : "");
             y = drawRight(graphics, client, line, right, y, 0xFF9BD5FF);
         }
 
         if (armourHudEnabled) {
-            String line = "ARMOUR  " + durability(player.getItemBySlot(EquipmentSlot.HEAD))
-                    + "  " + durability(player.getItemBySlot(EquipmentSlot.CHEST))
-                    + "  " + durability(player.getItemBySlot(EquipmentSlot.LEGS))
-                    + "  " + durability(player.getItemBySlot(EquipmentSlot.FEET));
-            y = drawRight(graphics, client, line, right, y, 0xFFE7EAF2);
+            String armour = List.of(
+                    durability(player.getItemBySlot(EquipmentSlot.HEAD)),
+                    durability(player.getItemBySlot(EquipmentSlot.CHEST)),
+                    durability(player.getItemBySlot(EquipmentSlot.LEGS)),
+                    durability(player.getItemBySlot(EquipmentSlot.FEET)))
+                    .stream().filter(value -> !value.isEmpty())
+                    .collect(java.util.stream.Collectors.joining("  "));
+            if (!armour.isEmpty()) {
+                y = drawRight(graphics, client, "ARMOUR  " + armour,
+                        right, y, 0xFFE7EAF2);
+            }
         }
 
         if (totemCounterEnabled) {
@@ -172,8 +184,10 @@ public final class ClientExtrasModules {
                 ItemStack stack = player.getInventory().getItem(slot);
                 if (stack.is(Items.TOTEM_OF_UNDYING)) count += stack.getCount();
             }
-            ItemStack offhand = player.getOffhandItem();
-            if (offhand.is(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+            if (totemCounterIncludeOffhand) {
+                ItemStack offhand = player.getOffhandItem();
+                if (offhand.is(Items.TOTEM_OF_UNDYING)) count += offhand.getCount();
+            }
             y = drawRight(graphics, client, "TOTEMS  " + count,
                     right, y, count > 0 ? 0xFF8DE0AE : 0xFFFF9B9B);
         }
@@ -202,7 +216,7 @@ public final class ClientExtrasModules {
     }
 
     private static String durability(ItemStack stack) {
-        if (stack.isEmpty()) return "—";
+        if (stack.isEmpty()) return showEmptyArmourSlots ? "—" : "";
         if (stack.getMaxDamage() <= 0) return "OK";
         int remaining = stack.getMaxDamage() - stack.getDamageValue();
         int percent = Math.max(0, Math.round(remaining * 100.0F / stack.getMaxDamage()));
