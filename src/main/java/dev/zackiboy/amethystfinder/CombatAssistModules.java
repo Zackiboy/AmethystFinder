@@ -117,7 +117,7 @@ public final class CombatAssistModules {
 
     /** Only includes players whose entities are currently tracked by the client. */
     public static List<Player> getNearbyPlayers(Minecraft client) {
-        if (client.player == null || client.level == null) {
+        if (!CombatMasterSwitch.isEnabled() || client.player == null || client.level == null) {
             return List.of();
         }
 
