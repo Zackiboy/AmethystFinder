@@ -91,11 +91,17 @@ public final class AmethystFinderUiConfig {
             themeIndex = Integer.parseInt(properties.getProperty("theme", "0"));
             minimapEnabled = Boolean.parseBoolean(properties.getProperty("minimap", "false"));
             minimapShowEntities = Boolean.parseBoolean(properties.getProperty("minimapEntities", "true"));
-            for (String id : new String[] { "combat", "misc", "donut", "base_finding", "render", "client", "world" }) {
-                String x = properties.getProperty("hud." + id + ".x");
-                String y = properties.getProperty("hud." + id + ".y");
-                if (x != null && y != null) {
-                    HUD_PANEL_POSITIONS.put(id, new int[] { Integer.parseInt(x), Integer.parseInt(y) });
+            int panelLayoutVersion = Integer.parseInt(
+                    properties.getProperty("panelLayoutVersion", "0"));
+            if (panelLayoutVersion >= 2) {
+                for (String id : new String[] { "combat", "misc", "donut", "base_finding",
+                        "render", "client", "world" }) {
+                    String x = properties.getProperty("hud." + id + ".x");
+                    String y = properties.getProperty("hud." + id + ".y");
+                    if (x != null && y != null) {
+                        HUD_PANEL_POSITIONS.put(id,
+                                new int[] { Integer.parseInt(x), Integer.parseInt(y) });
+                    }
                 }
             }
         } catch (IOException | NumberFormatException exception) {
@@ -108,6 +114,7 @@ public final class AmethystFinderUiConfig {
         properties.setProperty("theme", Integer.toString(themeIndex));
         properties.setProperty("minimap", Boolean.toString(minimapEnabled));
         properties.setProperty("minimapEntities", Boolean.toString(minimapShowEntities));
+        properties.setProperty("panelLayoutVersion", "2");
         HUD_PANEL_POSITIONS.forEach((id, position) -> {
             properties.setProperty("hud." + id + ".x", Integer.toString(position[0]));
             properties.setProperty("hud." + id + ".y", Integer.toString(position[1]));
