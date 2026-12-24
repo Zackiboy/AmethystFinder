@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -188,7 +189,12 @@ public final class AmethystChunkScanner {
     }
 
     private static void validateFoundClusters(Minecraft client) {
-        for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
+        // Use the iterator for removals: mutating the backing HashMap directly
+        // during enhanced-for iteration can crash when more entries follow.
+        Iterator<Map.Entry<Long, List<BlockPos>>> iterator =
+                FOUND_BY_CHUNK.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Long, List<BlockPos>> entry = iterator.next();
             List<BlockPos> stillPresent = new ArrayList<>();
             for (BlockPos pos : entry.getValue()) {
                 if (AmethystFinderConfig.matches(client.level.getBlockState(pos))) {
@@ -197,10 +203,9 @@ public final class AmethystChunkScanner {
             }
 
             if (stillPresent.isEmpty()) {
-                FOUND_BY_CHUNK.remove(entry.getKey(), entry.getValue());
+                iterator.remove();
             } else if (stillPresent.size() != entry.getValue().size()) {
-                FOUND_BY_CHUNK.replace(entry.getKey(), entry.getValue(),
-                        Collections.unmodifiableList(stillPresent));
+                entry.setValue(Collections.unmodifiableList(stillPresent));
             }
         }
     }
