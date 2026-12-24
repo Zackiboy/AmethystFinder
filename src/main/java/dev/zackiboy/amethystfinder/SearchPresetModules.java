@@ -2,11 +2,15 @@ package dev.zackiboy.amethystfinder;
 
 import java.util.Set;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+
 /**
  * Quick search presets backed by the existing loaded-chunk Block ESP scanner.
  * These presets only inspect chunks already loaded by the client.
  */
 public final class SearchPresetModules {
+    public static final int LIGHT_FINDER_COLOR = 0xFFFFD36B;
     private static final String ANCIENT_DEBRIS = "minecraft:ancient_debris";
     private static final Set<String> LIGHT_BLOCKS = Set.of(
             "minecraft:torch",
@@ -46,6 +50,11 @@ public final class SearchPresetModules {
     public static boolean isLightFinderEnabled() {
         return BlockEspConfig.isModuleEnabled()
                 && LIGHT_BLOCKS.stream().allMatch(BlockEspConfig::isEnabled);
+    }
+
+    /** True for one of the blocks configured by the Light Finder preset. */
+    public static boolean isLightFinderBlock(Block block) {
+        return LIGHT_BLOCKS.contains(BuiltInRegistries.BLOCK.getKey(block).toString());
     }
 
     public static void toggleLightFinder() {
