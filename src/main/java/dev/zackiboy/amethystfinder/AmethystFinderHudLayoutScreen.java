@@ -22,6 +22,10 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, this.width, this.height, 0x6304070D);
 
+        graphics.drawString(this.font,
+                "LEFT CLICK: TOGGLE   RIGHT CLICK: SETTINGS   DRAG HEADERS   RIGHT SHIFT: CLOSE",
+                8, this.height - 11, 0xFF7E8999, false);
+
         Minecraft client = Minecraft.getInstance();
         AmethystFinderHud.renderPanels(graphics, client, this.width, this.height, true);
         super.render(graphics, mouseX, mouseY, partialTick);
