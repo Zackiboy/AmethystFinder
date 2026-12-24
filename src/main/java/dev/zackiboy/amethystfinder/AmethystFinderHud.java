@@ -18,7 +18,7 @@ public final class AmethystFinderHud {
 
     private static final List<String> CATEGORY_IDS =
             List.of("combat", "misc", "donut", "base_finding", "render", "client", "world");
-    private static final int PANEL_WIDTH = 100;
+    private static final int PANEL_WIDTH = 98;
     private static final int HEADER_HEIGHT = 14;
     private static final int MODULE_START = 18;
     private static final int ROW_HEIGHT = 9;
