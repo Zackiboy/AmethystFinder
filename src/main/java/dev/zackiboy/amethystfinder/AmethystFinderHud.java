@@ -463,6 +463,7 @@ public final class AmethystFinderHud {
     static List<ModuleEntry> modules(String id) {
         return switch (id) {
             case "combat" -> List.of(
+                    new ModuleEntry("combat_master", "Combat Switch", CombatMasterSwitch.isEnabled()),
                     new ModuleEntry("combat_hud", "Combat HUD", CombatMasterSwitch.isEnabled() && AmethystFinderPvpToolkitScreen.isHudEnabled()),
                     new ModuleEntry("auto_totem", "Auto Totem", CombatMasterSwitch.isEnabled() && AutoTotem.isEnabled()),
                     new ModuleEntry("auto_crystal", "Auto Crystal", CombatMasterSwitch.isEnabled() && AutoCrystalModules.isEnabled()),
