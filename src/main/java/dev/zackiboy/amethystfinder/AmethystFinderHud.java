@@ -463,18 +463,18 @@ public final class AmethystFinderHud {
     static List<ModuleEntry> modules(String id) {
         return switch (id) {
             case "combat" -> List.of(
-                    new ModuleEntry("combat_hud", "Combat HUD", AmethystFinderPvpToolkitScreen.isHudEnabled()),
-                    new ModuleEntry("auto_totem", "Auto Totem", AutoTotem.isEnabled()),
-                    new ModuleEntry("auto_crystal", "Auto Crystal", AutoCrystalModules.isEnabled()),
-                    new ModuleEntry("auto_anchor", "Auto Anchor", AutoAnchorMacro.isEnabled()),
-                    new ModuleEntry("spectator_alerts", "Spectator Alerts", AntiSpectatorMonitor.areAlertsEnabled()),
-                    new ModuleEntry("player_radar", "Player Radar", CombatAssistModules.isPlayerRadarEnabled()),
-                    new ModuleEntry("shield_breaker", "Shield Breaker", AutoShieldBreaker.isEnabled()),
-                    new ModuleEntry("surround", "Surround", CombatModules.isSurroundEnabled()),
-                    new ModuleEntry("block_refill", "Block Refill", AutoRefill.isEnabled()),
+                    new ModuleEntry("combat_hud", "Combat HUD", CombatMasterSwitch.isEnabled() && AmethystFinderPvpToolkitScreen.isHudEnabled()),
+                    new ModuleEntry("auto_totem", "Auto Totem", CombatMasterSwitch.isEnabled() && AutoTotem.isEnabled()),
+                    new ModuleEntry("auto_crystal", "Auto Crystal", CombatMasterSwitch.isEnabled() && AutoCrystalModules.isEnabled()),
+                    new ModuleEntry("auto_anchor", "Auto Anchor", CombatMasterSwitch.isEnabled() && AutoAnchorMacro.isEnabled()),
+                    new ModuleEntry("spectator_alerts", "Spectator Alerts", CombatMasterSwitch.isEnabled() && AntiSpectatorMonitor.areAlertsEnabled()),
+                    new ModuleEntry("player_radar", "Player Radar", CombatMasterSwitch.isEnabled() && CombatAssistModules.isPlayerRadarEnabled()),
+                    new ModuleEntry("shield_breaker", "Shield Breaker", CombatMasterSwitch.isEnabled() && AutoShieldBreaker.isEnabled()),
+                    new ModuleEntry("surround", "Surround", CombatMasterSwitch.isEnabled() && CombatModules.isSurroundEnabled()),
+                    new ModuleEntry("block_refill", "Block Refill", CombatMasterSwitch.isEnabled() && AutoRefill.isEnabled()),
                     new ModuleEntry("low_health_alerts", "Low Health Alerts",
-                            CombatAssistModules.isLowHealthAlertsEnabled()),
-                    new ModuleEntry("target_hunter", "Target Hunter", TargetHunterModules.isEnabled())
+                            CombatMasterSwitch.isEnabled() && CombatAssistModules.isLowHealthAlertsEnabled()),
+                    new ModuleEntry("target_hunter", "Target Hunter", CombatMasterSwitch.isEnabled() && TargetHunterModules.isEnabled())
             );
             case "misc" -> List.of(
                     new ModuleEntry("auto_sprint", "Auto Sprint", CombatAssistModules.isAutoSprintEnabled()),
