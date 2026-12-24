@@ -350,7 +350,9 @@ public final class ConfigProfileManager {
 
     private static boolean isManagedConfigFileName(String name) {
         return name.endsWith(".properties")
-                && (name.startsWith("amethystfinder-") || name.startsWith("shadow-client-"));
+                && (name.equals("amethystfinder.properties")
+                    || name.startsWith("amethystfinder-")
+                    || name.startsWith("shadow-client-"));
     }
 
     private static void clearDirectory(Path directory) throws IOException {
