@@ -18,12 +18,9 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
     @Override
     protected void init() {
         int y = this.height - 34;
-        addRenderableWidget(Button.builder(Component.literal("SAVE CONFIG"),
+        addRenderableWidget(Button.builder(Component.literal("CONFIG PROFILES"),
                 button -> Minecraft.getInstance().setScreen(new ConfigProfilesScreen(this)))
-                .bounds(this.width - 190, y, 88, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("LOAD CONFIG"),
-                button -> Minecraft.getInstance().setScreen(new ConfigProfilesScreen(this)))
-                .bounds(this.width - 96, y, 88, 20).build());
+                .bounds(this.width - 116, y, 108, 20).build());
     }
 
     public AmethystFinderHudLayoutScreen() {
