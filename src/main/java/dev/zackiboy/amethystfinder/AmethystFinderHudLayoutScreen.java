@@ -20,11 +20,7 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, this.width, this.height, 0xA9000000);
-        graphics.drawString(this.font, "SHADOW CLIENT  /  MOVABLE MENU", 12, 10, 0xFFFFFFFF, true);
-        graphics.drawString(this.font,
-                "Drag titles to move  |  Click modules to toggle  |  Use the v arrow to expand settings  |  Right Shift to close",
-                12, 23, 0xFFC4CCDA, true);
+        graphics.fill(0, 0, this.width, this.height, 0x6304070D);
 
         Minecraft client = Minecraft.getInstance();
         AmethystFinderHud.renderPanels(graphics, client, this.width, this.height, true);
@@ -37,6 +33,14 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
         double mouseY = event.y();
         Minecraft client = Minecraft.getInstance();
 
+        if (event.button() == 1) {
+            AmethystFinderHud.ModuleHit hit = AmethystFinderHud.moduleAt(
+                    mouseX, mouseY, this.width, this.height, client);
+            if (hit != null) {
+                AmethystFinderHud.toggleExpanded(hit.module().id());
+                return true;
+            }
+        }
         if (event.button() == 0) {
             for (String id : AmethystFinderHud.categoryIds()) {
                 if (AmethystFinderHud.isHeaderAt(id, mouseX, mouseY,
@@ -48,12 +52,6 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
                             id, this.width, this.height, client);
                     return true;
                 }
-            }
-            AmethystFinderHud.ModuleHit arrow = AmethystFinderHud.expandArrowAt(
-                    mouseX, mouseY, this.width, this.height, client);
-            if (arrow != null) {
-                if (!doubled) AmethystFinderHud.toggleExpanded(arrow.module().id());
-                return true;
             }
             AmethystFinderHud.SettingHit setting = AmethystFinderHud.settingAt(
                     mouseX, mouseY, this.width, this.height, client);
