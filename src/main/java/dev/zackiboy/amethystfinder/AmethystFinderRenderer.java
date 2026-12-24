@@ -199,33 +199,69 @@ public final class AmethystFinderRenderer {
             return;
         }
 
-        for (Player target : client.level.players()) {
-            if (target == client.player || !target.isAlive() || target.isSpectator()) {
-                continue;
-            }
-            if (camera.distanceToSqr(target.position()) > 160.0 * 160.0) {
+        final double maxDistanceSquared = 160.0 * 160.0;
+        final int maxRenderedPlayers = 64;
+        int rendered = 0;
+        int colour = ReconModules.getPlayerEspColour();
+        int tracerColour = ReconModules.getTracerColour();
+        boolean full = ReconModules.isPlayerEspFull();
+        boolean tracers = ReconModules.isTracersEnabled();
+
+        // Use the world's render snapshot rather than the mutable player list.
+        // This avoids iterating entities while the client is updating the player collection.
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof Player target)
+                    || target == client.player || !target.isAlive()
+                    || target.isRemoved() || target.isSpectator()) {
                 continue;
             }
 
-            int colour = ReconModules.getPlayerEspColour();
-            if (ReconModules.isPlayerEspFull()) {
-                drawFilledBox(quads, pose, camera, target.getBoundingBox(), colour);
-                drawEntityBox(lines, pose, camera, target.getBoundingBox(),
-                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
-                        colour & 0xFF, (colour >>> 24) & 0xFF);
-            } else {
-                drawEntityBox(lines, pose, camera, target.getBoundingBox(),
-                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
-                        colour & 0xFF, (colour >>> 24) & 0xFF);
+            AABB bounds = target.getBoundingBox();
+            if (!isSafeEspBounds(bounds)) {
+                continue;
             }
-            if (ReconModules.isTracersEnabled()) {
-                Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
-                int tracerColour = ReconModules.getTracerColour();
-                drawWorldLine(lines, pose, camera, camera, end,
-                        (tracerColour >> 16) & 0xFF, (tracerColour >> 8) & 0xFF,
-                        tracerColour & 0xFF, (tracerColour >>> 24) & 0xFF);
+            Vec3 center = bounds.getCenter();
+            if (camera.distanceToSqr(center) > maxDistanceSquared) {
+                continue;
+            }
+
+            try {
+                if (full) {
+                    drawFilledBox(quads, pose, camera, bounds, colour);
+                }
+                drawEntityBox(lines, pose, camera, bounds,
+                        (colour >> 16) & 0xFF, (colour >> 8) & 0xFF,
+                        colour & 0xFF, (colour >>> 24) & 0xFF);
+
+                if (tracers) {
+                    Vec3 end = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+                    drawWorldLine(lines, pose, camera, camera, end,
+                            (tracerColour >> 16) & 0xFF, (tracerColour >> 8) & 0xFF,
+                            tracerColour & 0xFF, (tracerColour >>> 24) & 0xFF);
+                }
+            } catch (RuntimeException exception) {
+                // A malformed or transient entity should not take down the whole world renderer.
+                continue;
+            }
+
+            if (++rendered >= maxRenderedPlayers) {
+                break;
             }
         }
+    }
+
+    private static boolean isSafeEspBounds(AABB bounds) {
+        if (bounds == null) return false;
+
+        double width = bounds.maxX - bounds.minX;
+        double height = bounds.maxY - bounds.minY;
+        double depth = bounds.maxZ - bounds.minZ;
+        return Double.isFinite(bounds.minX) && Double.isFinite(bounds.minY)
+                && Double.isFinite(bounds.minZ) && Double.isFinite(bounds.maxX)
+                && Double.isFinite(bounds.maxY) && Double.isFinite(bounds.maxZ)
+                && width > 0.0 && width <= 16.0
+                && height > 0.0 && height <= 16.0
+                && depth > 0.0 && depth <= 16.0;
     }
 
     private static void drawMobHighlights(Minecraft client, VertexConsumer lines,
