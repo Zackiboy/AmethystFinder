@@ -17,14 +17,14 @@ public final class AmethystFinderHud {
     public record ModuleEntry(String id, String name, boolean enabled) {}
 
     private static final List<String> CATEGORY_IDS =
-            List.of("combat", "misc", "base_finding", "render", "client");
-    private static final int PANEL_WIDTH = 138;
-    private static final int HEADER_HEIGHT = 18;
-    private static final int MODULE_START = 23;
-    private static final int ROW_HEIGHT = 10;
-    private static final int SETTING_HEIGHT = 10;
-    private static final int SETTING_GAP = 3;
-    private static final int GAP = 8;
+            List.of("combat", "misc", "donut", "base_finding", "render", "client", "world");
+    private static final int PANEL_WIDTH = 100;
+    private static final int HEADER_HEIGHT = 14;
+    private static final int MODULE_START = 18;
+    private static final int ROW_HEIGHT = 9;
+    private static final int SETTING_HEIGHT = 9;
+    private static final int SETTING_GAP = 2;
+    private static final int GAP = 4;
     private static String expandedModuleId = "";
     private static final int DEFAULT_LEFT = 8;
 
@@ -347,71 +347,58 @@ public final class AmethystFinderHud {
 
     private static void drawPanel(GuiGraphics graphics, Minecraft client, String id,
                                   int x, int y, boolean editing) {
-        List<ModuleEntry> modules = modules(id);
+        List<ModuleEntry> entries = modules(id);
         List<String> details = detailLines(id, client);
         int height = panelHeight(id, client);
         AmethystFinderUiConfig.Theme theme = AmethystFinderUiConfig.theme();
+        int accent = categoryAccent(id);
 
-        fillRoundedRect(graphics, x + 2, y + 3, x + PANEL_WIDTH + 2,
-                y + height + 3, 0x70000000, 9);
-        fillRoundedRect(graphics, x, y, x + PANEL_WIDTH, y + height, theme.panel(), 9);
-        fillRoundedRect(graphics, x + 4, y + 1, x + PANEL_WIDTH - 4, y + 4,
-                theme.accent(), 2);
-        fillRoundedRect(graphics, x + 7, y + HEADER_HEIGHT,
-                x + PANEL_WIDTH - 7, y + HEADER_HEIGHT + 1, 0x553F4B60, 1);
-
-        String title = switch (id) {
-            case "base_finding" -> "BASE FINDING";
-            default -> id.toUpperCase(Locale.ROOT);
-        };
-        graphics.drawString(client.font, title, x + 8, y + 5, theme.text(), true);
+        fillRoundedRect(graphics, x + 2, y + 2, x + PANEL_WIDTH + 2,
+                y + height + 2, 0x65000000, 4);
+        fillRoundedRect(graphics, x, y, x + PANEL_WIDTH, y + height,
+                0xD10B0F17, 4);
+        fillRoundedRect(graphics, x + 3, y + 1, x + PANEL_WIDTH - 3, y + 3,
+                accent, 1);
+        graphics.drawString(client.font, categoryTitle(id),
+                x + 6, y + 5, theme.text(), true);
         if (editing) {
-            graphics.drawString(client.font, "DRAG", x + PANEL_WIDTH - 32,
-                    y + 5, theme.muted(), true);
+            fillRoundedRect(graphics, x + PANEL_WIDTH - 8, y + 5,
+                    x + PANEL_WIDTH - 5, y + 8, accent, 2);
         }
 
         int rowY = y + MODULE_START;
-        for (ModuleEntry entry : modules) {
+        for (ModuleEntry entry : entries) {
             boolean expanded = entry.id().equals(expandedModuleId);
-            int statusColour = entry.enabled() ? 0xFF66E5A0 : 0xFF8791A3;
-            fillRoundedRect(graphics, x + 4, rowY - 2, x + PANEL_WIDTH - 4,
-                    rowY + ROW_HEIGHT - 1, expanded ? 0x334D8ED8 : 0x1EFFFFFF, 5);
-            fillRoundedRect(graphics, x + 7, rowY + 2, x + 10, rowY + 5,
-                    statusColour, 2);
-            String status = entry.enabled() ? "ON" : "OFF";
-            int statusX = x + PANEL_WIDTH - client.font.width(status) - 18;
-            int nameMaxWidth = Math.max(24, statusX - (x + 14) - 4);
-            graphics.drawString(client.font,
-                    trimToWidth(client, entry.name(), nameMaxWidth),
-                    x + 13, rowY, entry.enabled() ? theme.text() : theme.muted(), true);
-            fillRoundedRect(graphics, statusX - 4, rowY - 2,
-                    statusX + client.font.width(status) + 4, rowY + ROW_HEIGHT - 1,
-                    entry.enabled() ? 0x303EBC80 : 0x22374150, 5);
-            graphics.drawString(client.font, status, statusX, rowY,
-                    statusColour, true);
-            fillRoundedRect(graphics, x + PANEL_WIDTH - 17, rowY - 2,
-                    x + PANEL_WIDTH - 4, rowY + ROW_HEIGHT - 1,
-                    expanded ? 0x554B77C6 : 0x22374150, 5);
-            graphics.drawString(client.font, expanded ? "^" : "v",
-                    x + PANEL_WIDTH - 13, rowY, theme.accentSecondary(), true);
+            int statusColour = entry.enabled() ? 0xFF63E6A1 : 0xFF657080;
+            if (expanded) {
+                fillRoundedRect(graphics, x + 3, rowY - 1, x + PANEL_WIDTH - 3,
+                        rowY + ROW_HEIGHT, 0x303F83D8, 2);
+            }
+
+            String label = entry.name().toUpperCase(Locale.ROOT);
+            int maxLabelWidth = PANEL_WIDTH - 24;
+            graphics.drawString(client.font, trimToWidth(client, label, maxLabelWidth),
+                    x + 6, rowY, entry.enabled() ? theme.text() : 0xFF9CA6B5, true);
+            fillRoundedRect(graphics, x + PANEL_WIDTH - 13, rowY + 1,
+                    x + PANEL_WIDTH - 8, rowY + 6, statusColour, 3);
 
             if (expanded) {
                 int settingsY = rowY + ROW_HEIGHT + SETTING_GAP;
                 int settingsHeight = settingsCount(entry.id()) * SETTING_HEIGHT;
-                fillRoundedRect(graphics, x + 4, settingsY - 1,
-                        x + PANEL_WIDTH - 4, settingsY + settingsHeight, 0x553A4054, 6);
+                fillRoundedRect(graphics, x + 3, settingsY - 1,
+                        x + PANEL_WIDTH - 3, settingsY + settingsHeight, 0xB51A2230, 3);
                 for (int setting = 0; setting < settingsCount(entry.id()); setting++) {
-                    String label = settingLabel(entry.id(), setting);
+                    String settingText = settingLabel(entry.id(), setting);
                     boolean interactive = settingIsInteractive(entry.id(), setting);
                     int settingY = settingsY + setting * SETTING_HEIGHT;
                     if (interactive) {
-                        fillRoundedRect(graphics, x + 7, settingY - 1,
-                                x + PANEL_WIDTH - 7, settingY + SETTING_HEIGHT - 1,
-                                0x243E83D8, 4);
+                        fillRoundedRect(graphics, x + 5, settingY - 1,
+                                x + PANEL_WIDTH - 5, settingY + SETTING_HEIGHT - 1,
+                                0x243E83D8, 2);
                     }
                     graphics.drawString(client.font,
-                            trimToWidth(client, label, PANEL_WIDTH - 22),
-                            x + 9, settingY,
+                            trimToWidth(client, settingText, PANEL_WIDTH - 12),
+                            x + 6, settingY,
                             interactive ? theme.accentSecondary() : theme.muted(), true);
                 }
                 rowY = settingsY + settingsHeight;
@@ -421,17 +408,43 @@ public final class AmethystFinderHud {
         }
 
         if (!details.isEmpty()) {
-            int separatorY = rowY + 3;
-            fillRoundedRect(graphics, x + 8, separatorY, x + PANEL_WIDTH - 8,
+            int separatorY = rowY + 2;
+            fillRoundedRect(graphics, x + 5, separatorY, x + PANEL_WIDTH - 5,
                     separatorY + 1, 0x664C5870, 1);
-            int detailY = separatorY + 4;
+            int detailY = separatorY + 3;
             for (String detail : details) {
                 graphics.drawString(client.font,
-                        trimToWidth(client, detail, PANEL_WIDTH - 12),
-                        x + 6, detailY, theme.muted(), true);
+                        trimToWidth(client, detail, PANEL_WIDTH - 10),
+                        x + 5, detailY, theme.muted(), true);
                 detailY += ROW_HEIGHT;
             }
         }
+    }
+
+    private static String categoryTitle(String id) {
+        return switch (id) {
+            case "combat" -> "COMBAT";
+            case "misc" -> "MISC";
+            case "donut" -> "DONUT";
+            case "base_finding" -> "SEARCH";
+            case "render" -> "RENDER";
+            case "client" -> "CLIENT";
+            case "world" -> "WORLD";
+            default -> id.toUpperCase(Locale.ROOT);
+        };
+    }
+
+    private static int categoryAccent(String id) {
+        return switch (id) {
+            case "combat" -> 0xFFFF657A;
+            case "misc" -> 0xFF62D9A1;
+            case "donut" -> 0xFFFFB45C;
+            case "base_finding" -> 0xFF63C7FF;
+            case "render" -> 0xFFB28AFF;
+            case "client" -> 0xFF75D6E8;
+            case "world" -> 0xFFE7D16C;
+            default -> AmethystFinderUiConfig.theme().accent();
+        };
     }
 
     private static void fillRoundedRect(GuiGraphics graphics, int left, int top,
@@ -484,11 +497,16 @@ public final class AmethystFinderHud {
                     new ModuleEntry("auto_mine", "Auto Mine", UtilityAutomationModules.isAutoMineEnabled()),
                     new ModuleEntry("auto_tool", "Auto Tool", UtilityAutomationModules.isAutoToolEnabled()),
                     new ModuleEntry("auto_eat", "Auto Eat", UtilityAutomationModules.isAutoEatEnabled()),
-                    new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled()),
                     new ModuleEntry("macro", "Macro", MacroModule.isEnabled()),
                     new ModuleEntry("fly", "Fly", FlyModules.isEnabled()),
                     new ModuleEntry("boat_fly", "Boat Fly", BoatFlyModules.isEnabled()),
-                    new ModuleEntry("board", "Board", PlayerBoardScreen.isOpen())
+                    new ModuleEntry("elytra_swap", "Elytra Swap", MovementSwapModules.isElytraEquipped(client)),
+                    new ModuleEntry("key_pearl", "Key Pearl", UtilityAutomationModules.hasEnderPearl(client))
+            );
+            case "donut" -> List.of(
+                    new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled()),
+                    new ModuleEntry("auto_relog", "Auto Relog", AutoRelogModules.isEnabled()),
+                    new ModuleEntry("board", "Player Board", PlayerBoardScreen.isOpen())
             );
             case "base_finding" -> List.of(
                     new ModuleEntry("storage_esp", "Storage ESP", BaseFinderModules.isStorageEspEnabled()),
@@ -502,12 +520,8 @@ public final class AmethystFinderHud {
                     new ModuleEntry("player_esp", "Player ESP", ReconModules.isPlayerEspEnabled()),
                     new ModuleEntry("mob_esp", "Mob ESP", ReconModules.isMobEspEnabled()),
                     new ModuleEntry("player_tracers", "Player Tracers", ReconModules.isTracersEnabled()),
-                    new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
-                    new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
                     new ModuleEntry("block_esp", "Block ESP", BlockEspConfig.isModuleEnabled()),
                     new ModuleEntry("fullbright", "Fullbright", FullbrightModules.isEnabled()),
-                    new ModuleEntry("custom_sky", "Custom Sky", WorldVisualModules.isSkyEnabled()),
-                    new ModuleEntry("custom_lighting", "Custom Lighting", WorldVisualModules.isLightingEnabled()),
                     new ModuleEntry("sound_finder", "Sound Finder", SoundFinderConfig.isModuleEnabled())
             );
             case "client" -> List.of(
@@ -516,7 +530,6 @@ public final class AmethystFinderHud {
                     new ModuleEntry("name_protect", "Name Protect", ReconModules.isNameProtectEnabled()),
                     new ModuleEntry("local_identity", "Local Name & Skin",
                             LocalIdentityModules.hasNickname() || LocalIdentityModules.hasSkinSource()),
-                    new ModuleEntry("auto_relog", "Auto Relog", AutoRelogModules.isEnabled()),
                     new ModuleEntry("freecam", "Freecam", FreecamModules.isEnabled()),
                     new ModuleEntry("free_look", "Free Look", FreeLookModules.isEnabled()),
                     new ModuleEntry("coordinates_hud", "Coordinates HUD", ClientExtrasModules.isCoordinatesHudEnabled()),
@@ -524,6 +537,12 @@ public final class AmethystFinderHud {
                     new ModuleEntry("totem_counter", "Totem Counter", ClientExtrasModules.isTotemCounterEnabled()),
                     new ModuleEntry("threat_counter", "Threat Counter", ClientExtrasModules.isThreatCounterEnabled()),
                     new ModuleEntry("network_hud", "Network HUD", ClientExtrasModules.isNetworkHudEnabled())
+            );
+            case "world" -> List.of(
+                    new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
+                    new ModuleEntry("surface_markers", "Surface Markers", AmethystFinderConfig.areMarkersVisible()),
+                    new ModuleEntry("custom_sky", "Custom Sky", WorldVisualModules.isSkyEnabled()),
+                    new ModuleEntry("custom_lighting", "Custom Lighting", WorldVisualModules.isLightingEnabled())
             );
             default -> List.of();
         };
@@ -539,7 +558,7 @@ public final class AmethystFinderHud {
             List<ModuleEntry> entries = modules(category);
             for (int i = 0; i < entries.size(); i++) {
                 int rowY = y + moduleRowY(category, i);
-                if (mouseX >= x + 2 && mouseX < x + PANEL_WIDTH - 15
+                if (mouseX >= x + 2 && mouseX < x + PANEL_WIDTH - 2
                         && mouseY >= rowY - 1 && mouseY <= rowY + ROW_HEIGHT) {
                     return new ModuleHit(category, entries.get(i));
                 }
