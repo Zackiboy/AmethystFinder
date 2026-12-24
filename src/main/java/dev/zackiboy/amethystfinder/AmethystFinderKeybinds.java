@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
 /** All Shadow Client hotkeys, registered in Minecraft's Controls screen. */
 public final class AmethystFinderKeybinds {
     private static KeyMapping.Category category;
-    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, usePearl, swapElytra, toggleFreecam;
+    private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, toggleCombatMaster, usePearl, swapElytra, toggleFreecam;
     // Player tracers are configured from the Player ESP dropdown, not a separate module.
     private static final Map<String, KeyMapping> MODULE_TOGGLES = new LinkedHashMap<>();
     private AmethystFinderKeybinds() {}
@@ -22,6 +22,7 @@ public final class AmethystFinderKeybinds {
         openMenu = register("key.amethystfinder.open_movable_menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
         toggleMinimap = register("key.amethystfinder.toggle_minimap", GLFW.GLFW_KEY_M);
         toggleCombatHud = register("key.amethystfinder.toggle_combat_hud", GLFW.GLFW_KEY_H);
+        toggleCombatMaster = register("key.amethystfinder.toggle_combat_master", GLFW.GLFW_KEY_K);
         usePearl = register("key.amethystfinder.use_pearl", GLFW.GLFW_KEY_P);
         swapElytra = register("key.amethystfinder.swap_elytra", GLFW.GLFW_KEY_X);
         toggleFreecam = register("key.amethystfinder.toggle_freecam", GLFW.GLFW_KEY_V);
@@ -184,6 +185,8 @@ public final class AmethystFinderKeybinds {
     public static boolean consumeOpenMenu() { return openMenu != null && openMenu.consumeClick(); }
     public static boolean consumeMinimap() { return toggleMinimap != null && toggleMinimap.consumeClick(); }
     public static boolean consumeCombatHud() { return toggleCombatHud != null && toggleCombatHud.consumeClick(); }
+    public static boolean consumeCombatMaster() { return toggleCombatMaster != null && toggleCombatMaster.consumeClick(); }
+    public static String combatMasterName() { return keyName(toggleCombatMaster); }
     public static boolean consumePearl() { return usePearl != null && usePearl.consumeClick(); }
     public static boolean consumeElytraSwap() { return swapElytra != null && swapElytra.consumeClick(); }
     public static boolean consumeFreecam() { return toggleFreecam != null && toggleFreecam.consumeClick(); }
