@@ -185,7 +185,8 @@ public final class UtilityAutomationModules {
 
     public static void usePearl(Minecraft client) {
         if (client.player == null || client.level == null || client.gameMode == null
-                || client.screen != null || client.player.isSpectator()) return;
+                || (client.screen != null && !(client.screen instanceof AmethystFinderHudLayoutScreen))
+                || client.player.isSpectator()) return;
 
         Player player = client.player;
         int pearlSlot = -1;
