@@ -60,6 +60,7 @@ public final class AutoCrystalModules {
     private static boolean warnedMissingObsidian;
     private static boolean warnedMissingCrystal;
     private static boolean warnedNoSpace;
+    private static boolean forceHitTarget;
 
     private AutoCrystalModules() {}
 
@@ -117,8 +118,20 @@ public final class AutoCrystalModules {
                 if (now >= nextActionTick) {
                     if (!isTargetInRange(client)) {
                         clearCycle();
+                    } else if (target.onGround()) {
+                        // The previous launch has ended. Re-arm the next hit from
+                        // the target's current landing height instead of reusing
+                        // the first launch's old Y coordinate.
+                        targetStartY = target.getY();
+                        basePosition = null;
+                        retries = 0;
+                        forceHitTarget = false;
+                        stage = Stage.HIT_TARGET;
+                        nextActionTick = now + Math.max(1, actionDelayTicks);
                     } else {
+                        // Keep cycling while the target is still airborne.
                         stage = Stage.FIND_BASE;
+                        nextActionTick = now;
                     }
                 }
             }
@@ -190,7 +203,7 @@ public final class AutoCrystalModules {
             clearCycle();
             return;
         }
-        if (hasReachedLaunchHeight()) {
+        if (!forceHitTarget && hasReachedLaunchHeight()) {
             stage = Stage.FIND_BASE;
             nextActionTick = now;
             return;
@@ -231,6 +244,7 @@ public final class AutoCrystalModules {
             sendSelectedSlot(client, previousSlot);
         }
 
+        forceHitTarget = false;
         stage = Stage.WAIT_FOR_LAUNCH;
         nextActionTick = now + Math.max(1, actionDelayTicks);
     }
@@ -270,9 +284,14 @@ public final class AutoCrystalModules {
         BlockPos placePosition = findNearestPlacePosition(client, target);
         if (placePosition == null) {
             if (!warnedNoSpace) {
-                notify(client, "Auto Crystal: no safe crystal position near the target.");
+                notify(client, "Auto Crystal: no valid crystal position below the target; trying another launch.");
                 warnedNoSpace = true;
             }
+            // The previous launch did not expose a valid placement spot. Reset
+            // the baseline and force another hit to lift the target further.
+            targetStartY = target.getY();
+            forceHitTarget = true;
+            stage = Stage.HIT_TARGET;
             nextActionTick = now + Math.max(1, actionDelayTicks);
             return;
         }
@@ -411,6 +430,7 @@ public final class AutoCrystalModules {
 
     private static BlockPos findNearestExistingBase(Minecraft client, LivingEntity target) {
         return nearbyBlocks(target)
+                .filter(pos -> isBaseAtOrBelowTarget(pos, target))
                 .filter(pos -> isCrystalBase(client, pos, target))
                 .filter(pos -> {
                     var state = client.level.getBlockState(pos);
@@ -423,6 +443,7 @@ public final class AutoCrystalModules {
 
     private static BlockPos findNearestPlacePosition(Minecraft client, LivingEntity target) {
         return nearbyBlocks(target)
+                .filter(pos -> isBaseAtOrBelowTarget(pos, target))
                 .filter(pos -> client.level.getBlockState(pos).canBeReplaced())
                 .filter(pos -> client.level.getBlockState(pos.below()).isFaceSturdy(
                         client.level, pos.below(), Direction.UP))
@@ -445,7 +466,17 @@ public final class AutoCrystalModules {
         return BlockPos.betweenClosedStream(min, max).map(BlockPos::immutable);
     }
 
+    /** The obsidian base stays at or below the target; the crystal spawn point
+     * (one block above the base) must be at least half a block below the target's feet.
+     */
+    private static boolean isBaseAtOrBelowTarget(BlockPos base, LivingEntity target) {
+        return target != null
+                && base.getY() <= target.blockPosition().getY()
+                && base.getY() + 1.0 <= target.getY() - 0.5;
+    }
+
     private static boolean isCrystalBase(Minecraft client, BlockPos base, LivingEntity target) {
+        if (!isBaseAtOrBelowTarget(base, target)) return false;
         var state = client.level.getBlockState(base);
         if ((!state.is(Blocks.OBSIDIAN) && !state.is(Blocks.BEDROCK))
                 || !client.level.getBlockState(base.above()).isAir()
@@ -524,13 +555,16 @@ public final class AutoCrystalModules {
             sendSelectedSlot(client, slot);
         }
         facePosition(client, Vec3.atCenterOf(hit.getBlockPos()));
-        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
-        player.swing(InteractionHand.MAIN_HAND);
+        var result = client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+        if (result.consumesAction()) {
+            player.swing(InteractionHand.MAIN_HAND);
+        }
         if (previous != slot) {
             player.getInventory().setSelectedSlot(previous);
             sendSelectedSlot(client, previous);
         }
-        return true;
+        // Do not advance the state machine when Minecraft rejects this interaction.
+        return result.consumesAction();
     }
 
     private static void sendSelectedSlot(Minecraft client, int slot) {
@@ -565,5 +599,6 @@ public final class AutoCrystalModules {
         targetStartY = 0.0;
         nextActionTick = 0;
         retries = 0;
+        forceHitTarget = false;
     }
 }
