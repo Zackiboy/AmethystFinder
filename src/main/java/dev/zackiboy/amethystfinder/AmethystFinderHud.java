@@ -121,10 +121,11 @@ public final class AmethystFinderHud {
             case "free_look" -> 4;
             case "auto_anchor", "boat_fly" -> 2;
             case "macro", "local_identity", "auto_relog", "low_health_alerts",
-                    "custom_sky", "custom_lighting", "target_hunter",
+                    "custom_sky", "custom_lighting",
                     "auto_sprint", "auto_firework", "zoom", "auto_mine", "auto_tool",
                     "auto_eat", "auto_tpa", "coordinates_hud", "armour_hud",
                     "totem_counter", "threat_counter" -> 1;
+            case "target_hunter" -> 2;
             case "player_esp" -> 3;
             case "mob_esp" -> 4;
             case "block_esp" -> 2;
@@ -289,7 +290,9 @@ public final class AmethystFinderHud {
             case "low_health_alerts" -> "Alert below: " + CombatAssistModules.getLowHealthThreshold() + " HP";
             case "custom_sky" -> "Sky preset: " + WorldVisualModules.getSkyPresetName();
             case "custom_lighting" -> "Lighting: " + WorldVisualModules.getLightingPresetName();
-            case "target_hunter" -> "Range: " + TargetHunterModules.getRange() + " blocks";
+            case "target_hunter" -> index == 0
+                    ? "Range: " + TargetHunterModules.getRange() + " blocks"
+                    : "Targets: " + TargetHunterModules.getTargetMode().label();
             default -> "No extra settings";
         };
     }
@@ -393,7 +396,10 @@ public final class AmethystFinderHud {
             case "low_health_alerts" -> CombatAssistModules.cycleLowHealthThreshold();
             case "custom_sky" -> WorldVisualModules.cycleSkyPreset();
             case "custom_lighting" -> WorldVisualModules.cycleLightingPreset();
-            case "target_hunter" -> TargetHunterModules.cycleRange();
+            case "target_hunter" -> {
+                if (index == 0) TargetHunterModules.cycleRange();
+                else TargetHunterModules.cycleTargetMode();
+            }
             default -> { }
         }
     }
@@ -558,8 +564,7 @@ public final class AmethystFinderHud {
                     new ModuleEntry("surround", "Surround", CombatMasterSwitch.isEnabled() && CombatModules.isSurroundEnabled()),
                     new ModuleEntry("block_refill", "Block Refill", CombatMasterSwitch.isEnabled() && AutoRefill.isEnabled()),
                     new ModuleEntry("low_health_alerts", "Low Health Alerts",
-                            CombatMasterSwitch.isEnabled() && CombatAssistModules.isLowHealthAlertsEnabled()),
-                    new ModuleEntry("target_hunter", "Target Hunter", CombatMasterSwitch.isEnabled() && TargetHunterModules.isEnabled())
+                            CombatMasterSwitch.isEnabled() && CombatAssistModules.isLowHealthAlertsEnabled())
             );
             case "misc" -> List.of(
                     new ModuleEntry("auto_sprint", "Auto Sprint", CombatAssistModules.isAutoSprintEnabled()),
@@ -607,7 +612,8 @@ public final class AmethystFinderHud {
                     new ModuleEntry("armour_hud", "Armour HUD", ClientExtrasModules.isArmourHudEnabled()),
                     new ModuleEntry("totem_counter", "Totem Counter", ClientExtrasModules.isTotemCounterEnabled()),
                     new ModuleEntry("threat_counter", "Threat Counter", ClientExtrasModules.isThreatCounterEnabled()),
-                    new ModuleEntry("network_hud", "Network HUD", ClientExtrasModules.isNetworkHudEnabled())
+                    new ModuleEntry("network_hud", "Network HUD", ClientExtrasModules.isNetworkHudEnabled()),
+                    new ModuleEntry("target_hunter", "Player Tracker", TargetHunterModules.isEnabled())
             );
             case "world" -> List.of(
                     new ModuleEntry("amethyst_scanner", "Amethyst Scanner", AmethystFinderConfig.isEnabled()),
@@ -668,10 +674,6 @@ public final class AmethystFinderHud {
 
         switch (id) {
             case "combat" -> {
-                if (TargetHunterModules.isEnabled()) {
-                    lines.add("Hunter: " + TargetHunterModules.getTargetStatus(client));
-                    lines.add("Crit: " + TargetHunterModules.getCritCoachStatus(client));
-                }
                 if (AmethystFinderPvpToolkitScreen.isHudEnabled()) {
                     int cooldown = Math.round(player.getAttackStrengthScale(0.0F) * 100.0F);
                     lines.add("HP " + Math.round(player.getHealth() * 10.0F) / 10.0F
@@ -711,6 +713,11 @@ public final class AmethystFinderHud {
                 }
             }
             case "client" -> {
+                if (TargetHunterModules.isEnabled()) {
+                    lines.add("Tracker: " + TargetHunterModules.getTargetStatus(client));
+                    lines.add(TargetHunterModules.getTargetMode().label()
+                            + " | " + TargetHunterModules.getRange() + " blocks");
+                }
                 if (ClientExtrasModules.isCoordinatesHudEnabled()) {
                     BlockPos pos = player.blockPosition();
                     lines.add("XYZ " + pos.getX() + " " + pos.getY() + " " + pos.getZ()
