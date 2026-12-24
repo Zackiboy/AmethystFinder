@@ -41,7 +41,7 @@ jobs:
           module_ids = set(re.findall(r'new ModuleEntry\("([^"]+)"', hud))
           registered_ids = set(re.findall(r'registerModule\("([^"]+)"', keybinds))
           special_ids = {
-              "combat_hud", "minimap", "freecam",
+              "combat_hud", "combat_master", "minimap", "freecam",
               "amethyst_scanner", "block_refill", "container_sound_hunt"
           }
           handlers = set(re.findall(r'case "([^"]+)" ->', keybinds))
