@@ -39,6 +39,8 @@ public final class AmethystFinderKeybinds {
         registerModule("player_radar", "key.amethystfinder.toggle_player_radar", GLFW.GLFW_KEY_KP_3);
         registerModule("shield_breaker", "key.amethystfinder.toggle_shield_breaker", GLFW.GLFW_KEY_G);
         registerModule("advanced_base_clues", "key.amethystfinder.toggle_advanced_base_clues", GLFW.GLFW_KEY_J);
+        registerModule("netherite_finder", "key.amethystfinder.toggle_netherite_finder", GLFW.GLFW_KEY_F5);
+        registerModule("light_finder", "key.amethystfinder.toggle_light_finder", GLFW.GLFW_KEY_F2);
         registerModule("player_esp", "key.amethystfinder.toggle_player_esp", GLFW.GLFW_KEY_KP_6);
         registerModule("mob_esp", "key.amethystfinder.toggle_mob_esp", GLFW.GLFW_KEY_KP_8);
         registerModule("name_protect", "key.amethystfinder.toggle_name_protect", GLFW.GLFW_KEY_KP_9);
@@ -143,6 +145,8 @@ public final class AmethystFinderKeybinds {
             case "storage_esp" -> BaseFinderModules.toggleStorageEsp();
             case "base_clues" -> BaseFinderModules.toggleBaseClues();
             case "storage_hud" -> BaseFinderModules.toggleHud();
+            case "netherite_finder" -> SearchPresetModules.toggleNetheriteFinder();
+            case "light_finder" -> SearchPresetModules.toggleLightFinder();
             case "sus_chunk" -> SusChunkFinderConfig.setEnabled(!SusChunkFinderConfig.isEnabled());
             case "surround" -> CombatModules.setSurroundEnabled(!CombatModules.isSurroundEnabled());
             case "auto_refill" -> AutoRefill.setEnabled(!AutoRefill.isEnabled());
