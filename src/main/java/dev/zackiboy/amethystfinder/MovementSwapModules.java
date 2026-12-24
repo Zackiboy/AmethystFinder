@@ -12,6 +12,11 @@ import net.minecraft.world.item.Items;
 public final class MovementSwapModules {
     private MovementSwapModules() {}
 
+    public static boolean isElytraEquipped(Minecraft client) {
+        return client != null && client.player != null
+                && client.player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
+    }
+
     public static void toggleElytraChestplate(Minecraft client) {
         if (client.player == null || client.gameMode == null || client.screen != null) return;
         Player player = client.player;
