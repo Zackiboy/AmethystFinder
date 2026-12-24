@@ -513,6 +513,8 @@ public final class AmethystFinderHud {
                     new ModuleEntry("base_clues", "Base Clues ESP", BaseFinderModules.isBaseCluesEnabled()),
                     new ModuleEntry("advanced_base_clues", "Advanced Clues", BaseFinderModules.isAdvancedCluesEnabled()),
                     new ModuleEntry("storage_hud", "Storage HUD", BaseFinderModules.isHudEnabled()),
+                    new ModuleEntry("netherite_finder", "Netherite Finder", SearchPresetModules.isNetheriteFinderEnabled()),
+                    new ModuleEntry("light_finder", "Light Finder", SearchPresetModules.isLightFinderEnabled()),
                     new ModuleEntry("sus_chunk", "Sus Chunk Finder", SusChunkFinderConfig.isEnabled()),
                     new ModuleEntry("container_sound_hunt", "Container Sounds", SoundFinderConfig.isModuleEnabled())
             );
