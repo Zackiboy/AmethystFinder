@@ -78,6 +78,11 @@ public final class AutoShieldBreaker {
         selectSlot(client, axeSlot);
     }
 
+    /** Restores a temporary axe selection when the Combat category is paused. */
+    public static void onCombatPaused(Minecraft client) {
+        restore(client);
+    }
+
     public static void clearWorldState() {
         switched = false;
         previousSlot = -1;
