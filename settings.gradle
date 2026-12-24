@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "AmethystFinder"
+rootProject.name = "ShadowClient"

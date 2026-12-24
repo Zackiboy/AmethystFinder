@@ -24,7 +24,15 @@ public final class AmethystFinderWorldInspectorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        try {
+            renderContent(graphics, mouseX, mouseY, partialTick);
+        } catch (Throwable error) {
+            AmethystFinderNavigator.showError(error);
+        }
+    }
+
+    private void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF55CC);
 
         Minecraft client = Minecraft.getInstance();
@@ -62,6 +70,5 @@ public final class AmethystFinderWorldInspectorScreen extends Screen {
             graphics.drawCenteredString(this.font, "Live values update while this screen is open.",
                     this.width / 2, this.height - 54, 0xFFB8B8B8);
         }
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }

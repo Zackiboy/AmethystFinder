@@ -15,7 +15,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
  */
 public final class SoundFinderTracker {
     private static final int MAX_EVENTS = 32;
-    private static final long EVENT_LIFETIME_MILLIS = 12_000L;
+    // Configurable lifetime is read from SoundFinderConfig when markers are pruned.
     private static final ArrayDeque<SoundMarker> RECENT = new ArrayDeque<>();
 
     private SoundFinderTracker() {
@@ -24,7 +24,8 @@ public final class SoundFinderTracker {
     /** SoundManager listener callback, invoked for sounds actually played by the client. */
     public static void onSoundPlayed(SoundInstance sound, WeighedSoundEvents soundSet, float range) {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null || sound.isRelative()) {
+        if (!SoundFinderConfig.isModuleEnabled()
+                || client.level == null || client.player == null || sound.isRelative()) {
             return;
         }
 
@@ -46,6 +47,7 @@ public final class SoundFinderTracker {
     }
 
     public static List<SoundMarker> getRecentMarkers() {
+        if (!SoundFinderConfig.isModuleEnabled()) return List.of();
         synchronized (RECENT) {
             prune(System.currentTimeMillis());
             return List.copyOf(RECENT);
@@ -59,7 +61,7 @@ public final class SoundFinderTracker {
     }
 
     private static void prune(long now) {
-        RECENT.removeIf(marker -> now - marker.heardAtMillis() > EVENT_LIFETIME_MILLIS);
+        RECENT.removeIf(marker -> now - marker.heardAtMillis() > SoundFinderConfig.getMarkerLifetimeMillis());
     }
 
     public record SoundMarker(String soundId, BlockPos position, long heardAtMillis, float audibleRange) {

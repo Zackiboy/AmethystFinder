@@ -2,14 +2,17 @@
   "schemaVersion": 1,
   "id": "amethystfinder",
   "version": "${version}",
-  "name": "AmethystFinder",
-  "description": "Amethyst scanner, block and sound locator, PvP toolkit, spectator watch, and world utilities.",
+  "name": "Shadow Client",
+  "description": "Client-side world utilities and interface tools.",
   "authors": ["Zackiboy"],
   "contact": {
     "sources": "https://github.com/Zackiboy/AmethystFinder"
   },
   "license": "MIT",
   "environment": "client",
+  "mixins": [
+    "amethystfinder.mixins.json"
+  ],
   "entrypoints": {
     "client": ["dev.zackiboy.amethystfinder.AmethystFinderClient"],
     "modmenu": ["dev.zackiboy.amethystfinder.AmethystFinderModMenu"]

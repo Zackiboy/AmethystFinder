@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, one-window-clickgui ]
   pull_request:
     branches: [ main ]
 
@@ -27,19 +27,89 @@ jobs:
       - name: Build mod
         run: gradle build
 
+      - name: Check module keybind and translation coverage
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          hud = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderHud.java").read_text()
+          keybinds = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderKeybinds.java").read_text()
+          locale = json.loads(Path("src/main/resources/assets/amethystfinder/lang/en_us.json").read_text())
+
+          module_ids = set(re.findall(r'new ModuleEntry\("([^"]+)"', hud))
+          registered_ids = set(re.findall(r'registerModule\("([^"]+)"', keybinds))
+          special_ids = {
+              "combat_hud", "combat_master", "minimap", "freecam",
+              "elytra_swap", "key_pearl",
+              "amethyst_scanner", "block_refill", "container_sound_hunt"
+          }
+          handlers = set(re.findall(r'case "([^"]+)" ->', keybinds))
+          missing_bindings = sorted(module_ids - registered_ids - special_ids)
+          missing_handlers = sorted(module_ids - handlers)
+          translation_keys = set(re.findall(
+              r'registerModule\("[^"]+",\s*"([^"]+)"', keybinds
+          ))
+          translation_keys.update({
+              "key.amethystfinder.toggle_minimap",
+              "key.amethystfinder.toggle_combat_hud",
+              "key.amethystfinder.toggle_freecam",
+              "key.amethystfinder.use_pearl",
+              "key.amethystfinder.swap_elytra"
+          })
+          missing_translations = sorted(key for key in translation_keys if key not in locale)
+
+          if missing_bindings or missing_handlers or missing_translations:
+              raise SystemExit(
+                  f"missing bindings={missing_bindings}; "
+                  f"missing toggle handlers={missing_handlers}; "
+                  f"missing translations={missing_translations}"
+              )
+
+          sus = Path("src/main/java/dev/zackiboy/amethystfinder/SusChunkScanner.java").read_text()
+          amethyst = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystChunkScanner.java").read_text()
+          client = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderClient.java").read_text()
+          renderer = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderRenderer.java").read_text()
+          extras = Path("src/main/java/dev/zackiboy/amethystfinder/ClientExtrasModules.java").read_text()
+
+          checks = {
+              "incremental Sus Chunk refresh": "queuePeriodicRefresh();" in sus,
+              "correct packed chunk coordinates": "new ChunkMarker((int) key, (int) (key >> 32)" in sus,
+              "safe amethyst cache iteration": "Iterator<Map.Entry<Long, List<BlockPos>>>" in amethyst and "iterator.remove();" in amethyst,
+              "all-dimension block ESP load": "BlockEspScanner.onChunkLoaded(chunk);" in client,
+              "independent player tracers": "if (!espEnabled && !tracersEnabled)" in renderer,
+              "bounded Mob ESP rendering": "maxRenderedMobs = 128" in renderer and "isSafeEspBounds(bounds)" in renderer,
+              "configurable zoom FOV": "client.options.fov().set(getZoomFov())" in extras,
+              "configurable HUD flags": "coordinatesShowFacing ? " in extras and "if (totemCounterIncludeOffhand)" in extras,
+          }
+          failed = [name for name, passed in checks.items() if not passed]
+          if failed:
+              raise SystemExit(f"module regression checks failed: {failed}")
+
+          print(f"Verified keybind coverage for {len(module_ids)} modules.")
+          print(f"Verified {len(translation_keys)} keybind translations.")
+          print(f"Verified {len(checks)} scanner, HUD and rendering regressions.")
+          PY
+
       - name: Verify packaged mod JAR
         run: |
-          JAR="$(find build/libs -maxdepth 1 -type f -name 'amethystfinder-*.jar' ! -name '*-sources.jar' | head -n 1)"
+          JAR="$(find build/libs -maxdepth 1 -type f -name 'shadow-client-*.jar' ! -name '*-sources.jar' | head -n 1)"
           test -n "$JAR"
           unzip -t "$JAR"
           unzip -p "$JAR" fabric.mod.json > /tmp/fabric.mod.json
           grep -q '"id": "amethystfinder"' /tmp/fabric.mod.json
           grep -q '"minecraft": "~1.21.11"' /tmp/fabric.mod.json
+          for CLASS in KeybindCaptureScreen FullbrightModules LocalIdentityModules AutoRelogModules AutoCrystalModules AutoAnchorMacro SusChunkScanner; do
+            unzip -l "$JAR" | grep -Fq "dev/zackiboy/amethystfinder/$CLASS.class"
+          done
+          unzip -p "$JAR" amethystfinder.mixins.json | grep -q 'LocalDisplayNameMixin'
+          unzip -p "$JAR" assets/amethystfinder/lang/en_us.json | grep -q 'toggle_fullbright'
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AmethystFinder-${{ github.sha }}
-          path: build/libs/*.jar
+          name: ShadowClient-${{ github.sha }}
+          path: build/libs/shadow-client-0.3.0.jar
           if-no-files-found: error
           retention-days: 14

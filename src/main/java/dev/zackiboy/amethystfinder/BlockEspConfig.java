@@ -22,6 +22,8 @@ public final class BlockEspConfig {
             .resolve("amethystfinder-block-esp.properties");
     private static final Map<String, Integer> COLORS = new HashMap<>();
     private static final Set<String> ENABLED = new HashSet<>();
+    private static boolean moduleEnabled = true;
+    private static int renderModeIndex;
     private static volatile Map<Block, Integer> ENABLED_BLOCKS = Map.of();
 
     static {
@@ -30,6 +32,34 @@ public final class BlockEspConfig {
     }
 
     private BlockEspConfig() {
+    }
+
+    public static synchronized boolean isModuleEnabled() {
+        return moduleEnabled;
+    }
+
+    public static synchronized boolean isFullMode() {
+        return Math.floorMod(renderModeIndex, 2) == 1;
+    }
+
+    public static synchronized String getRenderModeLabel() {
+        return isFullMode() ? "Full" : "Outline";
+    }
+
+    public static synchronized void cycleRenderMode() {
+        renderModeIndex = (renderModeIndex + 1) % 2;
+        save();
+    }
+
+    public static synchronized void toggleModuleEnabled() {
+        moduleEnabled = !moduleEnabled;
+        rebuildEnabledBlocks();
+        save();
+        if (moduleEnabled) {
+            BlockEspScanner.rescanLoadedChunks();
+        } else {
+            BlockEspScanner.clearHighlights();
+        }
     }
 
     public static synchronized boolean isEnabled(String id) {
@@ -57,12 +87,39 @@ public final class BlockEspConfig {
         save();
     }
 
+    /** Batch-updates block flags and persists once, used by finder presets. */
+    public static synchronized void setEnabledForIds(Set<String> ids, boolean enabled) {
+        for (String id : ids) {
+            if (enabled) {
+                ENABLED.add(id);
+                COLORS.putIfAbsent(id, DEFAULT_COLOR);
+            } else {
+                ENABLED.remove(id);
+            }
+        }
+        rebuildEnabledBlocks();
+        save();
+    }
+
+    /** Batch-updates colours for a group of registered block IDs. */
+    public static synchronized void setColorForIds(Set<String> ids, int argb) {
+        for (String id : ids) {
+            COLORS.put(id, argb);
+        }
+        rebuildEnabledBlocks();
+        save();
+    }
+
     /** Immutable cached snapshot used by the incremental loaded-chunk scanner. */
     public static Map<Block, Integer> enabledBlocks() {
         return ENABLED_BLOCKS;
     }
 
     private static synchronized void rebuildEnabledBlocks() {
+        if (!moduleEnabled) {
+            ENABLED_BLOCKS = Map.of();
+            return;
+        }
         Map<Block, Integer> result = new HashMap<>();
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
@@ -81,6 +138,8 @@ public final class BlockEspConfig {
         Properties properties = new Properties();
         try (InputStream input = Files.newInputStream(FILE)) {
             properties.load(input);
+            moduleEnabled = Boolean.parseBoolean(properties.getProperty("moduleEnabled", "true"));
+            renderModeIndex = Integer.parseInt(properties.getProperty("renderMode", "0"));
             for (String name : properties.stringPropertyNames()) {
                 if (name.startsWith("color.")) {
                     String id = name.substring("color.".length());
@@ -115,6 +174,8 @@ public final class BlockEspConfig {
 
     private static synchronized void save() {
         Properties properties = new Properties();
+        properties.setProperty("moduleEnabled", Boolean.toString(moduleEnabled));
+        properties.setProperty("renderMode", Integer.toString(renderModeIndex));
         for (Map.Entry<String, Integer> entry : COLORS.entrySet()) {
             properties.setProperty("color." + entry.getKey(),
                     String.format("%08X", entry.getValue()));

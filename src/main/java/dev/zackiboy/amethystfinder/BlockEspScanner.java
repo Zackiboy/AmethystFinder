@@ -10,6 +10,7 @@ import java.util.Queue;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
@@ -102,15 +103,25 @@ public final class BlockEspScanner {
         int yEnd = Math.min(task.nextY + BLOCKS_PER_SLICE, task.chunk.getMaxY() + 1);
         List<Highlight> found = task.found;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        boolean undergroundLightFinder = SearchPresetModules.isLightFinderEnabled();
 
         for (int y = task.nextY; y < yEnd; y++) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     cursor.set(task.chunk.getPos().x * 16 + x, y,
                             task.chunk.getPos().z * 16 + z);
-                    Block block = task.chunk.getBlockState(cursor).getBlock();
+                    var state = task.chunk.getBlockState(cursor);
+                    Block block = state.getBlock();
                     Integer color = enabled.get(block);
-                    if (color != null) {
+
+                    if (undergroundLightFinder && state.getLightEmission() > 0) {
+                        int surfaceY = task.chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                        if (y < surfaceY) {
+                            found.add(new Highlight(cursor.immutable(), block,
+                                    SearchPresetModules.LIGHT_FINDER_COLOR));
+                        }
+                    } else if (color != null
+                            && !(undergroundLightFinder && SearchPresetModules.isLightFinderBlock(block))) {
                         found.add(new Highlight(cursor.immutable(), block, color));
                     }
                 }
@@ -132,14 +143,22 @@ public final class BlockEspScanner {
         return result;
     }
 
+    /** Clears cached scan results without forgetting which chunks are loaded. */
+    public static synchronized void clearHighlights() {
+        HIGHLIGHTS.clear();
+        QUEUE.clear();
+        refreshTicks = 0;
+    }
+
     /** Returns only cached highlights from chunks close enough to be rendered. */
     public static synchronized List<Highlight> getHighlightsNear(
             int centerChunkX, int centerChunkZ, int radiusChunks) {
         List<Highlight> result = new ArrayList<>();
         for (Map.Entry<Long, List<Highlight>> entry : HIGHLIGHTS.entrySet()) {
             long key = entry.getKey();
-            int chunkX = (int) (key >> 32);
-            int chunkZ = (int) key;
+            // ChunkPos.toLong() stores X in the low 32 bits and Z in the high 32 bits.
+            int chunkX = (int) key;
+            int chunkZ = (int) (key >> 32);
             if (Math.abs(chunkX - centerChunkX) <= radiusChunks
                     && Math.abs(chunkZ - centerChunkZ) <= radiusChunks) {
                 result.addAll(entry.getValue());

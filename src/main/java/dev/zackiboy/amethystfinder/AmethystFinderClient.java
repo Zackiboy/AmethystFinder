@@ -1,19 +1,16 @@
 package dev.zackiboy.amethystfinder;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import org.lwjgl.glfw.GLFW;
 
 /** Client entry point for AmethystFinder. */
 public final class AmethystFinderClient implements ClientModInitializer {
@@ -22,71 +19,102 @@ public final class AmethystFinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         AmethystFinderRenderer.register();
-        Minecraft.getInstance().getSoundManager().addListener(SoundFinderTracker::onSoundPlayed);
-        KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("amethystfinder", "general"));
-        KeyMapping openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
+        // The sound manager is not ready during the Fabric client entrypoint.
+        // Register the listener only after Minecraft has completed startup.
+        ClientLifecycleEvents.CLIENT_STARTED.register(
+                client -> client.getSoundManager().addListener(SoundFinderTracker::onSoundPlayed));
+
+        AmethystFinderKeybinds.register();
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             handleWorldChange(world);
+            SusChunkScanner.onChunkLoaded(chunk);
+            // Block ESP powers Light Finder, storage/base ESP and block highlights
+            // in every dimension. Amethyst cluster scanning remains Overworld-only.
+            BlockEspScanner.onChunkLoaded(chunk);
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
-                BlockEspScanner.onChunkLoaded(chunk);
             }
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            SusChunkScanner.onChunkUnloaded(chunk);
+            BlockEspScanner.onChunkUnloaded(chunk);
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkUnloaded(chunk);
-                BlockEspScanner.onChunkUnloaded(chunk);
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             handleWorldChange(client.level);
-            while (openMenu.consumeClick()) {
+            while (AmethystFinderKeybinds.consumeOpenMenu()) {
                 if (client.player != null && client.screen == null) {
-                    client.setScreen(new AmethystFinderMenuScreen());
+                    client.setScreen(new AmethystFinderHudLayoutScreen());
                 }
             }
+            while (AmethystFinderKeybinds.consumeMinimap()) {
+                AmethystFinderUiConfig.toggleMinimap();
+            }
+            while (AmethystFinderKeybinds.consumeCombatHud()) {
+                AmethystFinderPvpToolkitScreen.toggleHud();
+            }
+            while (AmethystFinderKeybinds.consumeCombatMaster()) {
+                CombatMasterSwitch.toggle(client);
+            }
+            while (AmethystFinderKeybinds.consumePearl()) {
+                UtilityAutomationModules.usePearl(client);
+            }
+            while (AmethystFinderKeybinds.consumeElytraSwap()) {
+                MovementSwapModules.toggleElytraChestplate(client);
+            }
+            while (AmethystFinderKeybinds.consumeFreecam()) {
+                FreecamModules.toggle(client);
+            }
+            AmethystFinderKeybinds.processModuleToggles(client);
+            AutoRelogModules.tick(client);
             BlockEspScanner.tick();
+            SusChunkScanner.tick(client);
+            BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
+            if (CombatMasterSwitch.isEnabled()) {
+                AutoTotem.tick(client);
+                AutoAnchorMacro.tick(client);
+                AutoCrystalModules.tick(client);
+                AutoShieldBreaker.tick(client);
+                CombatModules.tick(client);
+            }
+            TargetHunterModules.tick(client);
+            // Auto Sprint lives in Misc, so keep its tick active while Combat is paused.
+            CombatAssistModules.tick(client);
+            UtilityAutomationModules.tick(client);
+            ServerAutomationModules.tick(client);
+            FreecamModules.tick(client);
+            FlyModules.tick(client);
+            BoatFlyModules.tick(client);
+            if (CombatMasterSwitch.isEnabled()) {
+                AutoRefill.tick(client);
+                AntiSpectatorMonitor.tick(client);
+            }
+            ClientExtrasModules.tick(client);
+            MacroModule.tick(client);
         });
 
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath("amethystfinder", "hud"),
                 (graphics, deltaTracker) -> {
                     Minecraft client = Minecraft.getInstance();
-                    if (client.level != null && client.player != null) {
-                        graphics.drawString(client.font, "Amethyst Finder", 8, 8, 0xFFFF55CC, true);
+                    if (client.level != null && client.player != null && !client.options.hideGui) {
+                        AmethystFinderMinimap.render(graphics, client);
+                        ClientExtrasModules.renderHud(graphics, client);
+                        TargetHunterModules.renderHud(graphics, client);
                     }
                 });
 
-        HudElementRegistry.addLast(
-                Identifier.fromNamespaceAndPath("amethystfinder", "pvp_hud"),
-                (graphics, deltaTracker) -> {
-                    Minecraft client = Minecraft.getInstance();
-                    if (!AmethystFinderPvpToolkitScreen.isHudEnabled()
-                            || client.level == null || client.player == null) {
-                        return;
-                    }
-                    var player = client.player;
-                    int cooldown = Math.round(player.getAttackStrengthScale(0.0F) * 100.0F);
-                    graphics.fill(7, 26, 178, 66, 0xB9101726);
-                    graphics.fill(7, 26, 178, 28, 0xFFFF70D2);
-                    graphics.drawString(client.font,
-                            "HP " + Math.round(player.getHealth() * 10.0F) / 10.0F
-                                    + "   ARM " + player.getArmorValue(),
-                            13, 34, 0xFFFFFFFF, true);
-                    graphics.drawString(client.font, "Attack cooldown " + cooldown + "%",
-                            13, 49, cooldown >= 100 ? 0xFF55DD88 : 0xFFFFFFFF, true);
-                    if (client.crosshairPickEntity instanceof Player target && target != player) {
-                        graphics.drawString(client.font,
-                                target.getName().getString() + "  "
-                                        + Math.round(target.getHealth() * 10.0F) / 10.0F + " HP",
-                                13, 58, 0xFFFFD36B, true);
-                    }
-                });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            ClientExtrasModules.restoreZoom(client);
+            FullbrightModules.disable(client);
+            FlyModules.disable(client);
+            BoatFlyModules.disable();
+        });
     }
 
     private static void handleWorldChange(Level level) {
@@ -94,8 +122,20 @@ public final class AmethystFinderClient implements ClientModInitializer {
             lastLevel = level;
             BlockEspScanner.clear();
             AmethystChunkScanner.clear();
+            SusChunkScanner.clear();
             SoundFinderTracker.clear();
+            CombatModules.clearWorldState();
+            AntiSpectatorMonitor.clearWorldState();
             AmethystFinderRenderer.resetWorldState();
+            AutoAnchorMacro.clearWorldState();
+            FreeLookModules.clearWorldState();
+            AutoCrystalModules.clearWorldState();
+            AutoShieldBreaker.clearWorldState();
+            TargetHunterModules.clearWorldState();
+            FreecamModules.disable();
+            FlyModules.disable(Minecraft.getInstance());
+            BoatFlyModules.disable();
+            MacroModule.stop();
         }
     }
 }

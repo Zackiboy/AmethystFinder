@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * Finds fully-grown amethyst clusters in the player's 128x128 Overworld area.
+ * Finds selected amethyst growth stages in loaded chunks near the player.
  * It scans only client-loaded chunks and never requests missing chunk data.
  */
 public final class AmethystChunkScanner {
@@ -35,7 +36,6 @@ public final class AmethystChunkScanner {
     private static int playerChunkZ = Integer.MIN_VALUE;
     private static int validationTicks;
     private static int fullRescanTicks;
-    private static final int FULL_RESCAN_INTERVAL_TICKS = 1200;
 
     private AmethystChunkScanner() {
     }
@@ -135,7 +135,7 @@ public final class AmethystChunkScanner {
         }
 
         // Re-scan loaded chunks periodically so newly grown clusters are found too.
-        if (++fullRescanTicks >= FULL_RESCAN_INTERVAL_TICKS) {
+        if (++fullRescanTicks >= AmethystFinderConfig.getFullRescanIntervalTicks()) {
             fullRescanTicks = 0;
             for (Map.Entry<Long, LevelChunk> entry : LOADED_CHUNKS.entrySet()) {
                 if (isInsideArea(entry.getValue())) {
@@ -173,7 +173,7 @@ public final class AmethystChunkScanner {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
                     cursor.set(chunk.getPos().x * 16 + x, y, chunk.getPos().z * 16 + z);
-                    if (chunk.getBlockState(cursor).is(Blocks.AMETHYST_CLUSTER)) {
+                    if (AmethystFinderConfig.matches(chunk.getBlockState(cursor))) {
                         found.add(cursor.immutable());
                     }
                 }
@@ -189,19 +189,23 @@ public final class AmethystChunkScanner {
     }
 
     private static void validateFoundClusters(Minecraft client) {
-        for (Map.Entry<Long, List<BlockPos>> entry : FOUND_BY_CHUNK.entrySet()) {
+        // Use the iterator for removals: mutating the backing HashMap directly
+        // during enhanced-for iteration can crash when more entries follow.
+        Iterator<Map.Entry<Long, List<BlockPos>>> iterator =
+                FOUND_BY_CHUNK.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<Long, List<BlockPos>> entry = iterator.next();
             List<BlockPos> stillPresent = new ArrayList<>();
             for (BlockPos pos : entry.getValue()) {
-                if (client.level.getBlockState(pos).is(Blocks.AMETHYST_CLUSTER)) {
+                if (AmethystFinderConfig.matches(client.level.getBlockState(pos))) {
                     stillPresent.add(pos);
                 }
             }
 
             if (stillPresent.isEmpty()) {
-                FOUND_BY_CHUNK.remove(entry.getKey(), entry.getValue());
+                iterator.remove();
             } else if (stillPresent.size() != entry.getValue().size()) {
-                FOUND_BY_CHUNK.replace(entry.getKey(), entry.getValue(),
-                        Collections.unmodifiableList(stillPresent));
+                entry.setValue(Collections.unmodifiableList(stillPresent));
             }
         }
     }
