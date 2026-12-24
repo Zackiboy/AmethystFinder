@@ -17,7 +17,7 @@ public final class AmethystFinderHud {
     public record ModuleEntry(String id, String name, boolean enabled) {}
 
     private static final List<String> CATEGORY_IDS =
-            List.of("combat", "misc", "donut", "base_finding", "render", "client", "world");
+            List.of("combat", "misc", "donut", "render", "client", "world");
     private static final int PANEL_WIDTH = 98;
     private static final int HEADER_HEIGHT = 14;
     private static final int MODULE_START = 18;
@@ -426,7 +426,6 @@ public final class AmethystFinderHud {
             case "combat" -> "COMBAT";
             case "misc" -> "MISC";
             case "donut" -> "DONUT";
-            case "base_finding" -> "SEARCH";
             case "render" -> "RENDER";
             case "client" -> "CLIENT";
             case "world" -> "WORLD";
@@ -439,7 +438,6 @@ public final class AmethystFinderHud {
             case "combat" -> 0xFFFF657A;
             case "misc" -> 0xFF62D9A1;
             case "donut" -> 0xFFFFB45C;
-            case "base_finding" -> 0xFF63C7FF;
             case "render" -> 0xFFB28AFF;
             case "client" -> 0xFF75D6E8;
             case "world" -> 0xFFE7D16C;
@@ -507,9 +505,7 @@ public final class AmethystFinderHud {
             case "donut" -> List.of(
                     new ModuleEntry("auto_tpa", "Auto TPA", ServerAutomationModules.isAutoTpaEnabled()),
                     new ModuleEntry("auto_relog", "Auto Relog", AutoRelogModules.isEnabled()),
-                    new ModuleEntry("board", "Player Board", PlayerBoardScreen.isOpen())
-            );
-            case "base_finding" -> List.of(
+                    new ModuleEntry("board", "Player Board", PlayerBoardScreen.isOpen()),
                     new ModuleEntry("storage_esp", "Storage ESP", BaseFinderModules.isStorageEspEnabled()),
                     new ModuleEntry("base_clues", "Base Clues ESP", BaseFinderModules.isBaseCluesEnabled()),
                     new ModuleEntry("advanced_base_clues", "Advanced Clues", BaseFinderModules.isAdvancedCluesEnabled()),
@@ -623,7 +619,7 @@ public final class AmethystFinderHud {
                     }
                 }
             }
-            case "base_finding" -> {
+            case "donut" -> {
                 if (BaseFinderModules.isHudEnabled()) {
                     if (BaseFinderModules.isHudShowCounts()) {
                         lines.add("Storage " + BaseFinderModules.getStorageCount()
