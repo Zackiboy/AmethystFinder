@@ -91,6 +91,7 @@ public final class AmethystFinderKeybinds {
 
     public static void toggleModuleById(String id, Minecraft client) {
         switch (id) {
+            case "combat_master" -> CombatMasterSwitch.toggle(client);
             case "combat_hud" -> AmethystFinderPvpToolkitScreen.toggleHud();
             case "minimap" -> AmethystFinderUiConfig.toggleMinimap();
             case "freecam" -> FreecamModules.toggle(client);
@@ -172,6 +173,7 @@ public final class AmethystFinderKeybinds {
 
     private static KeyMapping mappingForModule(String id) {
         return switch (id) {
+            case "combat_master" -> toggleCombatMaster;
             case "combat_hud" -> toggleCombatHud;
             case "minimap" -> toggleMinimap;
             case "freecam" -> toggleFreecam;
