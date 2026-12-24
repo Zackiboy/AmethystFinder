@@ -29,16 +29,18 @@ public final class AmethystFinderClient implements ClientModInitializer {
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             handleWorldChange(world);
             SusChunkScanner.onChunkLoaded(chunk);
+            // Block ESP powers Light Finder, storage/base ESP and block highlights
+            // in every dimension. Amethyst cluster scanning remains Overworld-only.
+            BlockEspScanner.onChunkLoaded(chunk);
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkLoaded(chunk);
-                BlockEspScanner.onChunkLoaded(chunk);
             }
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
             SusChunkScanner.onChunkUnloaded(chunk);
+            BlockEspScanner.onChunkUnloaded(chunk);
             if (world.dimension() == Level.OVERWORLD) {
                 AmethystChunkScanner.onChunkUnloaded(chunk);
-                BlockEspScanner.onChunkUnloaded(chunk);
             }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
