@@ -66,6 +66,23 @@ public final class SusChunkScanner {
         }
     }
 
+    /**
+     * Queue periodic refreshes without restarting in-progress slices. The old
+     * full reset could starve chunks near the end of a large loaded area because
+     * it restarted the queue before every chunk had completed.
+     */
+    private static void queuePeriodicRefresh() {
+        for (Map.Entry<Long, LevelChunk> entry : LOADED.entrySet()) {
+            long key = entry.getKey();
+            LevelChunk chunk = entry.getValue();
+            if (!insideArea(chunk)) continue;
+            COUNTS.remove(key);
+            if (QUEUED.add(key)) {
+                QUEUE.add(new ScanTask(chunk, chunk.getMinY(), 0));
+            }
+        }
+    }
+
     public static synchronized void tick(Minecraft client) {
         if (client.level == null || client.player == null) {
             clear();
@@ -96,7 +113,7 @@ public final class SusChunkScanner {
 
         if (++refreshTicks >= SusChunkFinderConfig.getRescanIntervalTicks()) {
             refreshTicks = 0;
-            rescanLoadedChunks();
+            queuePeriodicRefresh();
         }
 
         ScanTask task = QUEUE.poll();
@@ -204,7 +221,8 @@ public final class SusChunkScanner {
         for (Map.Entry<Long, Integer> entry : COUNTS.entrySet()) {
             if (entry.getValue() < minimum) continue;
             long key = entry.getKey();
-            result.add(new ChunkMarker((int) (key >> 32), (int) key, entry.getValue()));
+            // ChunkPos.toLong packs X in the low 32 bits and Z in the high 32 bits.
+            result.add(new ChunkMarker((int) key, (int) (key >> 32), entry.getValue()));
         }
         result.sort(Comparator.comparingInt(ChunkMarker::count).reversed()
                 .thenComparingInt(ChunkMarker::chunkX)
