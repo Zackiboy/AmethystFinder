@@ -2,6 +2,7 @@ package dev.zackiboy.amethystfinder;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
@@ -13,6 +14,17 @@ public final class AmethystFinderHudLayoutScreen extends Screen {
     private String draggingId;
     private double dragOffsetX;
     private double dragOffsetY;
+
+    @Override
+    protected void init() {
+        int y = this.height - 34;
+        addRenderableWidget(Button.builder(Component.literal("SAVE CONFIG"),
+                button -> Minecraft.getInstance().setScreen(new ConfigProfilesScreen(this)))
+                .bounds(this.width - 190, y, 88, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("LOAD CONFIG"),
+                button -> Minecraft.getInstance().setScreen(new ConfigProfilesScreen(this)))
+                .bounds(this.width - 96, y, 88, 20).build());
+    }
 
     public AmethystFinderHudLayoutScreen() {
         super(Component.literal("Shadow Client HUD Layout"));
