@@ -70,20 +70,25 @@ public final class AmethystFinderClient implements ClientModInitializer {
             BaseFinderModules.tick(client);
             AmethystChunkScanner.refreshKnownClusters(client);
             SoundFinderTracker.getRecentMarkers();
-            AutoTotem.tick(client);
-            AutoAnchorMacro.tick(client);
-            AutoCrystalModules.tick(client);
-            AutoShieldBreaker.tick(client);
-            CombatModules.tick(client);
+            if (CombatMasterSwitch.isEnabled()) {
+                AutoTotem.tick(client);
+                AutoAnchorMacro.tick(client);
+                AutoCrystalModules.tick(client);
+                AutoShieldBreaker.tick(client);
+                CombatModules.tick(client);
+                TargetHunterModules.tick(client);
+            }
+            // Auto Sprint lives in Misc, so keep its tick active while Combat is paused.
             CombatAssistModules.tick(client);
-            TargetHunterModules.tick(client);
             UtilityAutomationModules.tick(client);
             ServerAutomationModules.tick(client);
             FreecamModules.tick(client);
             FlyModules.tick(client);
             BoatFlyModules.tick(client);
-            AutoRefill.tick(client);
-            AntiSpectatorMonitor.tick(client);
+            if (CombatMasterSwitch.isEnabled()) {
+                AutoRefill.tick(client);
+                AntiSpectatorMonitor.tick(client);
+            }
             ClientExtrasModules.tick(client);
             MacroModule.tick(client);
         });
@@ -95,7 +100,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     if (client.level != null && client.player != null && !client.options.hideGui) {
                         AmethystFinderMinimap.render(graphics, client);
                         ClientExtrasModules.renderHud(graphics, client);
-                        TargetHunterModules.renderHud(graphics, client);
+                        if (CombatMasterSwitch.isEnabled()) {
+                            TargetHunterModules.renderHud(graphics, client);
+                        }
                     }
                 });
 
