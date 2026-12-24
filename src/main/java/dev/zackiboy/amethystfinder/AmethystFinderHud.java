@@ -121,10 +121,16 @@ public final class AmethystFinderHud {
             case "free_look" -> 4;
             case "auto_anchor", "boat_fly" -> 2;
             case "macro", "local_identity", "auto_relog", "low_health_alerts",
-                    "custom_sky", "custom_lighting", "target_hunter" -> 1;
-            case "player_esp", "mob_esp" -> 3;
+                    "custom_sky", "custom_lighting", "target_hunter",
+                    "auto_sprint", "auto_firework", "zoom", "auto_mine", "auto_tool",
+                    "auto_eat", "auto_tpa", "coordinates_hud", "armour_hud",
+                    "totem_counter", "threat_counter" -> 1;
+            case "player_esp" -> 3;
+            case "mob_esp" -> 4;
             case "block_esp" -> 2;
-            case "sus_chunk" -> 5;
+            case "sus_chunk" -> 14;
+            case "storage_hud" -> 3;
+            case "sound_finder", "container_sound_hunt" -> 3;
             case "player_radar", "spectator_alerts", "surround", "block_refill", "fly" -> 1;
             default -> 0;
         };
@@ -192,6 +198,28 @@ public final class AmethystFinderHud {
             return "Keybind: " + (keyName == null ? "Not available" : keyName);
         }
         return switch (id) {
+            case "auto_sprint" -> "Sprint only on ground: " + onOff(CombatAssistModules.isSprintOnlyOnGround());
+            case "auto_firework" -> "Rocket delay: " + UtilityAutomationModules.getFireworkCooldownTicks() + " ticks";
+            case "zoom" -> "Zoom FOV: " + ClientExtrasModules.getZoomFov();
+            case "auto_mine" -> "Mining interval: " + UtilityAutomationModules.getMineIntervalTicks() + " ticks";
+            case "auto_tool" -> "Prefer correct tool: " + onOff(UtilityAutomationModules.isPreferCorrectTool());
+            case "auto_eat" -> "Eat at hunger: " + UtilityAutomationModules.getEatAtHunger();
+            case "auto_tpa" -> "TPA cooldown: " + ServerAutomationModules.getCooldownTicks() + " ticks";
+            case "coordinates_hud" -> "Show facing: " + onOff(ClientExtrasModules.isCoordinatesShowFacing());
+            case "armour_hud" -> "Show empty slots: " + onOff(ClientExtrasModules.isShowEmptyArmourSlots());
+            case "totem_counter" -> "Include offhand: " + onOff(ClientExtrasModules.isTotemCounterIncludeOffhand());
+            case "threat_counter" -> "Threat range: " + ClientExtrasModules.getThreatRange() + " blocks";
+            case "storage_hud" -> switch (index) {
+                case 0 -> "Show counts: " + onOff(BaseFinderModules.isHudShowCounts());
+                case 1 -> "Show nearest: " + onOff(BaseFinderModules.isHudShowNearest());
+                default -> "Refresh: " + BaseFinderModules.getHudRefreshTicks() + " ticks";
+            };
+            case "sound_finder", "container_sound_hunt" -> switch (index) {
+                case 0 -> "Marker lifetime: " + SoundFinderConfig.getMarkerLifetimeSeconds() + " sec";
+                case 1 -> "Render range: " + SoundFinderConfig.getMaxRenderDistance() + " blocks";
+                default -> "Marker colour: #" + String.format(Locale.ROOT, "%06X",
+                        SoundFinderConfig.getMarkerColor() & 0xFFFFFF);
+            };
             case "auto_totem" -> switch (index) {
                 case 0 -> "Health threshold: " + AutoTotem.getThreshold() + " HP";
                 case 1 -> "Swap delay: " + AutoTotem.getSwapDelayTicks() + " ticks";
@@ -220,11 +248,21 @@ public final class AmethystFinderHud {
             case "local_identity" -> "Edit local name and skin";
             case "auto_relog" -> "Configure reconnect target and delays";
             case "sus_chunk" -> switch (index) {
-                case 0 -> "Minimum evidence score: " + SusChunkFinderConfig.getMinimumCount();
-                case 1 -> "Workstations: " + onOff(SusChunkFinderConfig.isWorkstationsEnabled());
-                case 2 -> "Redstone: " + onOff(SusChunkFinderConfig.isRedstoneEnabled());
-                case 3 -> "Artificial lights: " + onOff(SusChunkFinderConfig.isArtificialLightsEnabled());
-                default -> "Tunnel shapes: " + onOff(SusChunkFinderConfig.isTunnelEvidenceEnabled());
+                case 0 -> "Minimum evidence: " + SusChunkFinderConfig.getMinimumCount();
+                case 1 -> "Rescan interval: " + SusChunkFinderConfig.getRescanIntervalTicks() + " ticks";
+                case 2 -> "Chests: " + onOff(SusChunkFinderConfig.isChestsEnabled());
+                case 3 -> "Barrels: " + onOff(SusChunkFinderConfig.isBarrelsEnabled());
+                case 4 -> "Hoppers: " + onOff(SusChunkFinderConfig.isHoppersEnabled());
+                case 5 -> "Shulker boxes: " + onOff(SusChunkFinderConfig.isShulkersEnabled());
+                case 6 -> "Ender chests: " + onOff(SusChunkFinderConfig.isEnderChestsEnabled());
+                case 7 -> "Dispensers: " + onOff(SusChunkFinderConfig.isDispensersEnabled());
+                case 8 -> "Droppers: " + onOff(SusChunkFinderConfig.isDroppersEnabled());
+                case 9 -> "Workstations: " + onOff(SusChunkFinderConfig.isWorkstationsEnabled());
+                case 10 -> "Redstone: " + onOff(SusChunkFinderConfig.isRedstoneEnabled());
+                case 11 -> "Artificial lights: " + onOff(SusChunkFinderConfig.isArtificialLightsEnabled());
+                case 12 -> "Tunnel shapes: " + onOff(SusChunkFinderConfig.isTunnelEvidenceEnabled());
+                default -> "Marker colour: #" + String.format(Locale.ROOT, "%06X",
+                        SusChunkFinderConfig.getMarkerColor() & 0xFFFFFF);
             };
             case "auto_crystal" -> switch (index) {
                 case 0 -> "Targets: " + AutoCrystalModules.getTargetMode().label();
@@ -242,6 +280,7 @@ public final class AmethystFinderHud {
             case "mob_esp" -> switch (index) {
                 case 0 -> "Colour: " + ReconModules.getMobEspColourName();
                 case 1 -> "Box style: " + ReconModules.getMobEspStyleName();
+                case 2 -> "Labels: " + onOff(ReconModules.areMobLabelsEnabled());
                 default -> "Choose mob types";
             };
             case "block_esp" -> index == 0
@@ -261,6 +300,27 @@ public final class AmethystFinderHud {
             return;
         }
         switch (id) {
+            case "auto_sprint" -> CombatAssistModules.toggleSprintOnlyOnGround();
+            case "auto_firework" -> UtilityAutomationModules.cycleFireworkCooldownTicks();
+            case "zoom" -> ClientExtrasModules.cycleZoomFov();
+            case "auto_mine" -> UtilityAutomationModules.cycleMineIntervalTicks();
+            case "auto_tool" -> UtilityAutomationModules.togglePreferCorrectTool();
+            case "auto_eat" -> UtilityAutomationModules.cycleEatAtHunger();
+            case "auto_tpa" -> ServerAutomationModules.cycleCooldownTicks();
+            case "coordinates_hud" -> ClientExtrasModules.toggleCoordinatesShowFacing();
+            case "armour_hud" -> ClientExtrasModules.toggleShowEmptyArmourSlots();
+            case "totem_counter" -> ClientExtrasModules.toggleTotemCounterIncludeOffhand();
+            case "threat_counter" -> ClientExtrasModules.cycleThreatRange();
+            case "storage_hud" -> {
+                if (index == 0) BaseFinderModules.toggleHudShowCounts();
+                else if (index == 1) BaseFinderModules.toggleHudShowNearest();
+                else BaseFinderModules.cycleHudRefreshTicks();
+            }
+            case "sound_finder", "container_sound_hunt" -> {
+                if (index == 0) SoundFinderConfig.cycleMarkerLifetime();
+                else if (index == 1) SoundFinderConfig.cycleMaxRenderDistance();
+                else SoundFinderConfig.cycleMarkerColour();
+            }
             case "auto_totem" -> {
                 if (index == 0) AutoTotem.cycleThreshold();
                 else if (index == 1) AutoTotem.cycleSwapDelayTicks();
@@ -289,11 +349,22 @@ public final class AmethystFinderHud {
             case "local_identity" -> client.setScreen(new LocalIdentityScreen(client.screen));
             case "auto_relog" -> client.setScreen(new AutoRelogScreen(client.screen));
             case "sus_chunk" -> {
-                if (index == 0) SusChunkFinderConfig.cycleMinimumCount();
-                else if (index == 1) SusChunkFinderConfig.toggleWorkstations();
-                else if (index == 2) SusChunkFinderConfig.toggleRedstone();
-                else if (index == 3) SusChunkFinderConfig.toggleArtificialLights();
-                else SusChunkFinderConfig.toggleTunnelEvidence();
+                switch (index) {
+                    case 0 -> SusChunkFinderConfig.cycleMinimumCount();
+                    case 1 -> SusChunkFinderConfig.cycleRescanIntervalTicks();
+                    case 2 -> SusChunkFinderConfig.toggleChests();
+                    case 3 -> SusChunkFinderConfig.toggleBarrels();
+                    case 4 -> SusChunkFinderConfig.toggleHoppers();
+                    case 5 -> SusChunkFinderConfig.toggleShulkers();
+                    case 6 -> SusChunkFinderConfig.toggleEnderChests();
+                    case 7 -> SusChunkFinderConfig.toggleDispensers();
+                    case 8 -> SusChunkFinderConfig.toggleDroppers();
+                    case 9 -> SusChunkFinderConfig.toggleWorkstations();
+                    case 10 -> SusChunkFinderConfig.toggleRedstone();
+                    case 11 -> SusChunkFinderConfig.toggleArtificialLights();
+                    case 12 -> SusChunkFinderConfig.toggleTunnelEvidence();
+                    default -> SusChunkFinderConfig.cycleMarkerColour();
+                }
             }
             case "auto_crystal" -> {
                 if (index == 0) AutoCrystalModules.cycleTargetMode();
@@ -312,6 +383,7 @@ public final class AmethystFinderHud {
             case "mob_esp" -> {
                 if (index == 0) ReconModules.cycleMobEspColour();
                 else if (index == 1) ReconModules.cycleMobEspStyle();
+                else if (index == 2) ReconModules.toggleMobLabels();
                 else client.setScreen(new MobEspScreen());
             }
             case "block_esp" -> {
@@ -575,7 +647,10 @@ public final class AmethystFinderHud {
             case "fly", "player_radar", "spectator_alerts", "surround", "block_refill",
                     "auto_crystal", "auto_anchor", "macro", "player_esp", "mob_esp", "block_esp",
                     "sus_chunk", "local_identity", "auto_relog", "low_health_alerts",
-                    "custom_sky", "custom_lighting", "target_hunter" -> true;
+                    "custom_sky", "custom_lighting", "target_hunter", "auto_sprint",
+                    "auto_firework", "zoom", "auto_mine", "auto_tool", "auto_eat", "auto_tpa",
+                    "coordinates_hud", "armour_hud", "totem_counter", "threat_counter",
+                    "storage_hud", "sound_finder", "container_sound_hunt" -> true;
             default -> false;
         };
     }
