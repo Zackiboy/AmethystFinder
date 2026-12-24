@@ -18,7 +18,8 @@ public final class MovementSwapModules {
     }
 
     public static void toggleElytraChestplate(Minecraft client) {
-        if (client.player == null || client.gameMode == null || client.screen != null) return;
+        if (client.player == null || client.gameMode == null
+                || (client.screen != null && !(client.screen instanceof AmethystFinderHudLayoutScreen))) return;
         Player player = client.player;
 
         ItemStack equipped = player.getItemBySlot(EquipmentSlot.CHEST);
