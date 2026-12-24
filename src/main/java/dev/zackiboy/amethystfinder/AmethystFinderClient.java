@@ -54,6 +54,9 @@ public final class AmethystFinderClient implements ClientModInitializer {
             while (AmethystFinderKeybinds.consumeCombatHud()) {
                 AmethystFinderPvpToolkitScreen.toggleHud();
             }
+            while (AmethystFinderKeybinds.consumeCombatMaster()) {
+                CombatMasterSwitch.toggle(client);
+            }
             while (AmethystFinderKeybinds.consumePearl()) {
                 UtilityAutomationModules.usePearl(client);
             }
