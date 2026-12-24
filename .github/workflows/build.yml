@@ -66,8 +66,30 @@ jobs:
                   f"missing toggle handlers={missing_handlers}; "
                   f"missing translations={missing_translations}"
               )
+
+          sus = Path("src/main/java/dev/zackiboy/amethystfinder/SusChunkScanner.java").read_text()
+          amethyst = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystChunkScanner.java").read_text()
+          client = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderClient.java").read_text()
+          renderer = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderRenderer.java").read_text()
+          extras = Path("src/main/java/dev/zackiboy/amethystfinder/ClientExtrasModules.java").read_text()
+
+          checks = {
+              "incremental Sus Chunk refresh": "queuePeriodicRefresh();" in sus,
+              "correct packed chunk coordinates": "new ChunkMarker((int) key, (int) (key >> 32)" in sus,
+              "safe amethyst cache iteration": "Iterator<Map.Entry<Long, List<BlockPos>>>" in amethyst and "iterator.remove();" in amethyst,
+              "all-dimension block ESP load": "BlockEspScanner.onChunkLoaded(chunk);" in client,
+              "independent player tracers": "if (!espEnabled && !tracersEnabled)" in renderer,
+              "bounded Mob ESP rendering": "maxRenderedMobs = 128" in renderer and "isSafeEspBounds(bounds)" in renderer,
+              "configurable zoom FOV": "client.options.fov().set(getZoomFov())" in extras,
+              "configurable HUD flags": "coordinatesShowFacing ? " in extras and "if (totemCounterIncludeOffhand)" in extras,
+          }
+          failed = [name for name, passed in checks.items() if not passed]
+          if failed:
+              raise SystemExit(f"module regression checks failed: {failed}")
+
           print(f"Verified keybind coverage for {len(module_ids)} modules.")
           print(f"Verified {len(translation_keys)} keybind translations.")
+          print(f"Verified {len(checks)} scanner, HUD and rendering regressions.")
           PY
 
       - name: Verify packaged mod JAR
