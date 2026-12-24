@@ -86,7 +86,7 @@ public final class CombatAssistModules {
             player.setSprinting(true);
         }
 
-        if (!lowHealthAlertsEnabled) {
+        if (!CombatMasterSwitch.isEnabled() || !lowHealthAlertsEnabled) {
             LOW_HEALTH_ALERTED.clear();
             lowHealthRefreshTicks = 0;
             return;
