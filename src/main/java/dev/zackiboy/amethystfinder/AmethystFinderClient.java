@@ -81,8 +81,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
                 AutoCrystalModules.tick(client);
                 AutoShieldBreaker.tick(client);
                 CombatModules.tick(client);
-                TargetHunterModules.tick(client);
             }
+            TargetHunterModules.tick(client);
             // Auto Sprint lives in Misc, so keep its tick active while Combat is paused.
             CombatAssistModules.tick(client);
             UtilityAutomationModules.tick(client);
@@ -105,9 +105,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
                     if (client.level != null && client.player != null && !client.options.hideGui) {
                         AmethystFinderMinimap.render(graphics, client);
                         ClientExtrasModules.renderHud(graphics, client);
-                        if (CombatMasterSwitch.isEnabled()) {
-                            TargetHunterModules.renderHud(graphics, client);
-                        }
+                        TargetHunterModules.renderHud(graphics, client);
                     }
                 });
 
