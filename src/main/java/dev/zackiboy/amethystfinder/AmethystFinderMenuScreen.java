@@ -159,6 +159,11 @@ public final class AmethystFinderMenuScreen extends Screen {
     private void initCombat(int x, int y, int w, int step) {
         int width = this.width - 52;
         int cursor = y;
+        addToggle("COMBAT MASTER SWITCH [" + AmethystFinderKeybinds.combatMasterName() + "]",
+                CombatMasterSwitch.isEnabled(), x, cursor, width,
+                () -> CombatMasterSwitch.toggle(Minecraft.getInstance()));
+        cursor += 24;
+
         cursor = addModuleRow("combat_hud", "Combat HUD",
                 AmethystFinderPvpToolkitScreen.isHudEnabled(),
                 AmethystFinderPvpToolkitScreen::toggleHud, x, cursor, width,
