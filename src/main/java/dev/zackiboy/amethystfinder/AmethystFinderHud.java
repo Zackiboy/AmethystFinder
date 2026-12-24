@@ -474,6 +474,7 @@ public final class AmethystFinderHud {
     }
 
     static List<ModuleEntry> modules(String id) {
+        Minecraft client = Minecraft.getInstance();
         return switch (id) {
             case "combat" -> List.of(
                     new ModuleEntry("combat_master", "Combat Switch", CombatMasterSwitch.isEnabled()),
