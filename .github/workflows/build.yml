@@ -42,6 +42,7 @@ jobs:
           registered_ids = set(re.findall(r'registerModule\("([^"]+)"', keybinds))
           special_ids = {
               "combat_hud", "combat_master", "minimap", "freecam",
+              "elytra_swap", "key_pearl",
               "amethyst_scanner", "block_refill", "container_sound_hunt"
           }
           handlers = set(re.findall(r'case "([^"]+)" ->', keybinds))
@@ -53,7 +54,9 @@ jobs:
           translation_keys.update({
               "key.amethystfinder.toggle_minimap",
               "key.amethystfinder.toggle_combat_hud",
-              "key.amethystfinder.toggle_freecam"
+              "key.amethystfinder.toggle_freecam",
+              "key.amethystfinder.use_pearl",
+              "key.amethystfinder.swap_elytra"
           })
           missing_translations = sorted(key for key in translation_keys if key not in locale)
 
