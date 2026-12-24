@@ -91,7 +91,7 @@ public final class AmethystFinderUiConfig {
             themeIndex = Integer.parseInt(properties.getProperty("theme", "0"));
             minimapEnabled = Boolean.parseBoolean(properties.getProperty("minimap", "false"));
             minimapShowEntities = Boolean.parseBoolean(properties.getProperty("minimapEntities", "true"));
-            for (String id : new String[] { "combat", "misc", "base_finding", "render", "client" }) {
+            for (String id : new String[] { "combat", "misc", "donut", "base_finding", "render", "client", "world" }) {
                 String x = properties.getProperty("hud." + id + ".x");
                 String y = properties.getProperty("hud." + id + ".y");
                 if (x != null && y != null) {
