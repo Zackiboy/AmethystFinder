@@ -57,7 +57,7 @@ public final class TargetHunterModules {
         refreshTicks = 5;
         Player local = client.player;
         double limit = (double) getRange() * getRange();
-        List<Player> candidates = client.level.players().stream()
+        List<? extends Player> candidates = client.level.players().stream()
                 .filter(p -> p != local && p.isAlive() && !p.isSpectator())
                 .filter(p -> local.distanceToSqr(p) <= limit)
                 .sorted(Comparator.comparingDouble(local::distanceToSqr))
