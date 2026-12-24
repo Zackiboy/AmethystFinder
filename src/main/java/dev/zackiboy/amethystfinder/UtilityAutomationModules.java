@@ -175,6 +175,14 @@ public final class UtilityAutomationModules {
         }
     }
 
+    public static boolean hasEnderPearl(Minecraft client) {
+        if (client == null || client.player == null) return false;
+        for (int slot = 0; slot < 36; slot++) {
+            if (client.player.getInventory().getItem(slot).is(Items.ENDER_PEARL)) return true;
+        }
+        return false;
+    }
+
     public static void usePearl(Minecraft client) {
         if (client.player == null || client.level == null || client.gameMode == null
                 || client.screen != null || client.player.isSpectator()) return;
