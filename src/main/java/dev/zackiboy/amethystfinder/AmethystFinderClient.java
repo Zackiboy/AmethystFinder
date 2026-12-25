@@ -22,7 +22,8 @@ public final class AmethystFinderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         AmethystFinderRenderer.register();
-        Minecraft.getInstance().getSoundManager().addListener(SoundFinderTracker::onSoundPlayed);
+        ClientLifecycleEvents.CLIENT_STARTED.register(
+                client -> client.getSoundManager().addListener(SoundFinderTracker::onSoundPlayed));
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("amethystfinder", "general"));
         KeyMapping openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
