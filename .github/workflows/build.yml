@@ -91,7 +91,15 @@ jobs:
           renderer = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderRenderer.java").read_text()
           extras = Path("src/main/java/dev/zackiboy/amethystfinder/ClientExtrasModules.java").read_text()
 
+          keybinds = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystFinderKeybinds.java").read_text()
           checks = {
+              "one-time cleanup of previously saved module keybinds":
+                  "resetSavedModuleBindingsOnce(client)" in client
+                  and "KEYBIND_RESET_MARKER" in keybinds
+                  and "client.options.save();" in keybinds,
+              "menu shortcut survives keybind cleanup":
+                  "openMenu" not in keybinds[keybinds.index("resetSavedModuleBindingsOnce"):keybinds.index("private static KeyMapping register")]
+                  and "GLFW.GLFW_KEY_RIGHT_SHIFT" in keybinds,
               "incremental Sus Chunk refresh": "queuePeriodicRefresh();" in sus,
               "correct packed chunk coordinates": "new ChunkMarker((int) key, (int) (key >> 32)" in sus,
               "safe amethyst cache iteration": "Iterator<Map.Entry<Long, List<BlockPos>>>" in amethyst and "iterator.remove();" in amethyst,
