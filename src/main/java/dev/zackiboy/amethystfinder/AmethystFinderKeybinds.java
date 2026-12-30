@@ -1,8 +1,12 @@
 package dev.zackiboy.amethystfinder;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -15,6 +19,8 @@ public final class AmethystFinderKeybinds {
     private static KeyMapping openMenu, toggleMinimap, toggleCombatHud, toggleCombatMaster, usePearl, swapElytra, toggleFreecam;
     // Player tracers are configured from the Player ESP dropdown, not a separate module.
     private static final Map<String, KeyMapping> MODULE_TOGGLES = new LinkedHashMap<>();
+    private static final Path KEYBIND_RESET_MARKER = FabricLoader.getInstance()
+            .getConfigDir().resolve("shadow-client-module-keybinds-reset-v1.done");
     private AmethystFinderKeybinds() {}
 
     public static void register() {
@@ -73,6 +79,42 @@ public final class AmethystFinderKeybinds {
         registerModule("custom_sky", "key.amethystfinder.toggle_custom_sky", GLFW.GLFW_KEY_UNKNOWN);
         registerModule("custom_lighting", "key.amethystfinder.toggle_custom_lighting", GLFW.GLFW_KEY_UNKNOWN);
         registerModule("target_hunter", "key.amethystfinder.toggle_target_hunter", GLFW.GLFW_KEY_UNKNOWN);
+    }
+
+    /**
+     * Clears module shortcuts left behind in options.txt by older releases.
+     * Run once after Minecraft has loaded its saved options. Right Shift, the
+     * menu-opening shortcut, is deliberately kept so the player can configure keys.
+     */
+    public static void resetSavedModuleBindingsOnce(Minecraft client) {
+        if (client == null || Files.exists(KEYBIND_RESET_MARKER)) return;
+
+        InputConstants.Key unbound =
+                InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_UNKNOWN);
+
+        for (KeyMapping mapping : MODULE_TOGGLES.values()) {
+            mapping.setKey(unbound);
+        }
+        for (KeyMapping mapping : new KeyMapping[] {
+                toggleMinimap, toggleCombatHud, toggleCombatMaster,
+                usePearl, swapElytra, toggleFreecam
+        }) {
+            if (mapping != null) mapping.setKey(unbound);
+        }
+
+        KeyMapping.resetMapping();
+        client.options.save();
+
+        try {
+            Files.createDirectories(KEYBIND_RESET_MARKER.getParent());
+            Files.writeString(KEYBIND_RESET_MARKER,
+                    "Completed one-time cleanup of old Shadow Client module keybinds.\n");
+            System.out.println("[Shadow Client] Cleared old module keybinds. Right Shift still opens the menu.");
+        } catch (IOException exception) {
+            // Without a marker the cleanup safely retries at the next startup.
+            System.err.println("[Shadow Client] Could not save keybind migration marker: "
+                    + exception.getMessage());
+        }
     }
 
     private static KeyMapping register(String translationKey, int defaultKey) {
