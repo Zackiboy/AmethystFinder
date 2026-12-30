@@ -93,7 +93,7 @@ public final class AutoTotem {
     private static int findTotemSlot(Player player) {
         // Inventory indices 0-8 are hotbar slots (menu slots 36-44);
         // indices 9-35 map directly to the main inventory menu slots.
-        for (int inventoryIndex = 0; inventoryIndex < player.getInventory().items.size(); inventoryIndex++) {
+        for (int inventoryIndex = 0; inventoryIndex < 36; inventoryIndex++) {
             if (player.getInventory().getItem(inventoryIndex).is(Items.TOTEM_OF_UNDYING)) {
                 return inventoryIndex < 9 ? inventoryIndex + 36 : inventoryIndex;
             }
