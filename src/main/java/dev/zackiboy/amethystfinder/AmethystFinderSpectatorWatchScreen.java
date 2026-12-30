@@ -30,7 +30,7 @@ public final class AmethystFinderSpectatorWatchScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(0, 0, this.width, this.height, 0xE6101726);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
         graphics.drawCenteredString(this.font, "Nearby spectator entities already tracked by your client",
                 this.width / 2, 44, 0xFFB9C6D8);
