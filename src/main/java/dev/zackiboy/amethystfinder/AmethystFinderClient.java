@@ -21,8 +21,11 @@ public final class AmethystFinderClient implements ClientModInitializer {
         AmethystFinderRenderer.register();
         // The sound manager is not ready during the Fabric client entrypoint.
         // Register the listener only after Minecraft has completed startup.
-        ClientLifecycleEvents.CLIENT_STARTED.register(
-                client -> client.getSoundManager().addListener(SoundFinderTracker::onSoundPlayed));
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            client.getSoundManager().addListener(SoundFinderTracker::onSoundPlayed);
+            // Minecraft has now loaded options.txt; clear old module bindings exactly once.
+            AmethystFinderKeybinds.resetSavedModuleBindingsOnce(client);
+        });
 
         AmethystFinderKeybinds.register();
 
