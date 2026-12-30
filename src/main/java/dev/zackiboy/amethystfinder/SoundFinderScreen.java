@@ -116,7 +116,7 @@ public final class SoundFinderScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(0, 0, this.width, this.height, 0xE6101726);
         int left = this.width / 2 - 205;
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFF55DDFF);
         graphics.drawString(this.font,
