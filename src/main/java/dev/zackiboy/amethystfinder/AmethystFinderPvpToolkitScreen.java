@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** Read-only PvP status page and optional compact combat HUD. */
+/** PvP status page with a defensive Auto Totem option and compact status HUD. */
 public final class AmethystFinderPvpToolkitScreen extends Screen {
     private static boolean hudEnabled;
 
@@ -23,21 +23,46 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
     @Override
     protected void init() {
         addRenderableWidget(Button.builder(
+                Component.literal("Auto Totem: "
+                        + (AmethystFinderConfig.isAutoTotemEnabled() ? "ON" : "OFF")),
+                button -> {
+                    AmethystFinderConfig.setAutoTotemEnabled(
+                            !AmethystFinderConfig.isAutoTotemEnabled());
+                    Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
+                })
+                .bounds(this.width / 2 - 115, this.height - 120, 230, 20).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("Auto Totem delay: "
+                        + AmethystFinderConfig.getAutoTotemDelayTicks() + " ticks (click to cycle)"),
+                button -> {
+                    int nextDelay = (AmethystFinderConfig.getAutoTotemDelayTicks() + 1) % 11;
+                    AmethystFinderConfig.setAutoTotemDelayTicks(nextDelay);
+                    Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
+                })
+                .bounds(this.width / 2 - 115, this.height - 94, 230, 20).build());
+
+        addRenderableWidget(Button.builder(
                 Component.literal("Combat HUD: " + (hudEnabled ? "ON" : "OFF")),
                 button -> {
                     hudEnabled = !hudEnabled;
                     Minecraft.getInstance().setScreen(new AmethystFinderPvpToolkitScreen());
                 })
-                .bounds(this.width / 2 - 115, this.height - 67, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 68, 230, 20).build());
+
         addRenderableWidget(Button.builder(Component.literal("Back to main menu"),
                 button -> Minecraft.getInstance().setScreen(new AmethystFinderMenuScreen()))
-                .bounds(this.width / 2 - 115, this.height - 37, 230, 22).build());
+                .bounds(this.width / 2 - 115, this.height - 42, 230, 20).build());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFFF70D2);
+        graphics.drawCenteredString(this.font,
+                "Auto Totem replaces a consumed offhand totem from your inventory.",
+                this.width / 2, this.height - 136, 0xFFB8D7FF);
+
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) {
             graphics.drawCenteredString(this.font, "Join a world to view combat information.",
@@ -81,9 +106,6 @@ public final class AmethystFinderPvpToolkitScreen extends Screen {
                 graphics.drawString(this.font, "No player currently under your crosshair.",
                         left, y += line, 0xFFB8B8B8);
             }
-            graphics.drawCenteredString(this.font,
-                    "Information only: no auto-clicking, aiming, or combat automation.",
-                    this.width / 2, this.height - 93, 0xFF9DAABD);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
