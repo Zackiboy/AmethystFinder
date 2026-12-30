@@ -28,7 +28,7 @@ public final class AmethystFinderClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("amethystfinder", "general"));
         KeyMapping openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.amethystfinder.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, category));
+                "key.amethystfinder.open_menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             handleWorldChange(world);
