@@ -64,7 +64,7 @@ jobs:
           # Right Shift menu-opening shortcut so users can still open settings.
           binding_lines = [
               line for line in keybinds.splitlines()
-              if "register(" in line or "registerModule(" in line
+              if re.match(r'^\s*(?:[A-Za-z][A-Za-z0-9_]*\s*=\s*register\(|registerModule\()', line)
           ]
           module_defaults_unbound = all(
               "GLFW.GLFW_KEY_UNKNOWN" in line
