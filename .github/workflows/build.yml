@@ -60,12 +60,30 @@ jobs:
           })
           missing_translations = sorted(key for key in translation_keys if key not in locale)
 
+          # Fresh installs should have no module hotkeys assigned. Keep only the
+          # Right Shift menu-opening shortcut so users can still open settings.
+          binding_lines = [
+              line for line in keybinds.splitlines()
+              if "register(" in line or "registerModule(" in line
+          ]
+          module_defaults_unbound = all(
+              "GLFW.GLFW_KEY_UNKNOWN" in line
+              for line in binding_lines
+              if "open_movable_menu" not in line
+          )
+          menu_shortcut_preserved = any(
+              "open_movable_menu" in line and "GLFW.GLFW_KEY_RIGHT_SHIFT" in line
+              for line in binding_lines
+          )
+
           if missing_bindings or missing_handlers or missing_translations:
               raise SystemExit(
                   f"missing bindings={missing_bindings}; "
                   f"missing toggle handlers={missing_handlers}; "
                   f"missing translations={missing_translations}"
               )
+          if not module_defaults_unbound or not menu_shortcut_preserved:
+              raise SystemExit("fresh-install keybind defaults are not all unbound")
 
           sus = Path("src/main/java/dev/zackiboy/amethystfinder/SusChunkScanner.java").read_text()
           amethyst = Path("src/main/java/dev/zackiboy/amethystfinder/AmethystChunkScanner.java").read_text()
@@ -90,6 +108,7 @@ jobs:
           print(f"Verified keybind coverage for {len(module_ids)} modules.")
           print(f"Verified {len(translation_keys)} keybind translations.")
           print(f"Verified {len(checks)} scanner, HUD and rendering regressions.")
+          print("Verified all fresh-install module keybinds are unbound; Right Shift opens the menu.")
           PY
 
       - name: Verify packaged mod JAR
